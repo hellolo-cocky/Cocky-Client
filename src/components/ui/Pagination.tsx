@@ -7,16 +7,23 @@ type PaginationProps = {
   className?: string
 }
 
+const WINDOW_SIZE = 5
+
+function pageWindow(page: number, totalPages: number) {
+  const start = Math.max(0, Math.min(page - Math.floor(WINDOW_SIZE / 2), totalPages - WINDOW_SIZE))
+  const length = Math.min(WINDOW_SIZE, totalPages)
+  return Array.from({ length }, (_, index) => start + index)
+}
+
 export default function Pagination({ page, totalPages, onChange, className }: PaginationProps) {
   if (totalPages <= 1) return null
-  const pages = Array.from({ length: totalPages }, (_, index) => index)
 
   return (
     <nav className={clsx('inline-flex items-center gap-[4px] rounded-control bg-surface px-[8px] py-[6px] shadow-card', className)} aria-label="페이지 이동">
       <button type="button" className="size-[36px] rounded-chip text-[14px] font-bold text-muted disabled:opacity-40" onClick={() => onChange(page - 1)} disabled={page === 0} aria-label="이전 페이지">
         ‹
       </button>
-      {pages.map((item) => (
+      {pageWindow(page, totalPages).map((item) => (
         <button
           key={item}
           type="button"
