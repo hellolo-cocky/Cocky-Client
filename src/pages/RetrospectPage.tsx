@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
-import { learningApi, retrospectApi, submissionsApi } from '../api/services'
+import { learningApi, retrospectApi } from '../api/services'
 import RetrospectForm from '../components/retrospect/RetrospectForm'
 import WrongNoteRow, { type WrongNote } from '../components/retrospect/WrongNoteRow'
 import PageHeading from '../components/ui/PageHeading'
@@ -9,6 +9,7 @@ import Pill from '../components/ui/Pill'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { toLevel } from '../lib/problem'
 import { startOfWeek } from '../lib/schedule'
+import { loadSubmissionHistory } from '../lib/submissionHistory'
 import type { PeriodFeedback, Retrospect, RetrospectMood, RetrospectRequest, SubmissionSummary } from '../api/types'
 
 type TabValue = 'all' | 'wrong' | 'goal' | 'retrospect'
@@ -61,10 +62,9 @@ export default function RetrospectPage() {
   useEffect(() => {
     let active = true
     setError('')
-    submissionsApi
-      .history(0, 100)
-      .then((data) => {
-        if (active) setSubmissions(data.content)
+    loadSubmissionHistory()
+      .then((content) => {
+        if (active) setSubmissions(content)
       })
       .catch((cause) => {
         if (active) setError(getApiErrorMessage(cause, '제출 기록을 불러오지 못했어요.'))

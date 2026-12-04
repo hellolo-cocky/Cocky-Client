@@ -15,6 +15,7 @@ import SearchFilterCard, { type LevelFilter } from '../components/home/SearchFil
 import SolvingPanel, { type SolvingProblem, type SubmissionView } from '../components/home/SolvingPanel'
 import { useSundayMode } from '../hooks/useSundayMode'
 import { toLevel } from '../lib/problem'
+import { loadSubmissionHistory } from '../lib/submissionHistory'
 import { countStreakDays } from '../lib/streak'
 import { weekdayCounts } from '../lib/weekdays'
 
@@ -66,9 +67,9 @@ export default function HomePage() {
   const [submitError, setSubmitError] = useState('')
 
   const loadRecord = useCallback(async (isActive: () => boolean = () => true) => {
-    const [history, feedback] = await Promise.allSettled([submissionsApi.history(0, 50), learningApi.periodicFeedback('WEEKLY')])
+    const [history, feedback] = await Promise.allSettled([loadSubmissionHistory(), learningApi.periodicFeedback('WEEKLY')])
     if (!isActive()) return
-    setSubmissions(history.status === 'fulfilled' ? history.value.content : [])
+    setSubmissions(history.status === 'fulfilled' ? history.value : [])
     setWeekly(feedback.status === 'fulfilled' ? feedback.value : null)
   }, [])
 
