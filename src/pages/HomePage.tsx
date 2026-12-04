@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { getApiErrorMessage } from '../api/client'
 import { learningApi, problemsApi, rankingsApi, submissionsApi } from '../api/services'
-import type { PeriodFeedback, ProblemListItem, RoundProblems, SubmissionSummary } from '../api/types'
+import type { PeriodFeedback, ProblemListItem, RankingEntry, RoundProblems, SubmissionSummary } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import ExploreCards from '../components/home/ExploreCards'
 import HomeHero from '../components/home/HomeHero'
@@ -14,6 +14,7 @@ import SearchFilterCard, { type LevelFilter } from '../components/home/SearchFil
 import SolvingPanel, { type SolvingProblem, type SubmissionView } from '../components/home/SolvingPanel'
 import { toLevel } from '../lib/problem'
 import { countStreakDays } from '../lib/streak'
+import { weekdayCounts } from '../lib/weekdays'
 
 const languageLabel: Record<string, string> = { PYTHON: 'Python', C: 'C', JAVA: 'Java' }
 const defaultCode = 'import sys\na, b = map(int, input().split())\nprint(a + b)'
@@ -48,7 +49,8 @@ export default function HomePage() {
   const [problems, setProblems] = useState<ProblemListItem[]>([])
   const [submissions, setSubmissions] = useState<SubmissionSummary[]>([])
   const [weekly, setWeekly] = useState<PeriodFeedback | null>(null)
-  const [rankLabel, setRankLabel] = useState('랭킹 집계 중')
+  const [rankings, setRankings] = useState<RankingEntry[]>([])
+  const [myRanking, setMyRanking] = useState<RankingEntry | null>(null)
 
   const [keyword, setKeyword] = useState('')
   const [appliedKeyword, setAppliedKeyword] = useState('')
@@ -60,6 +62,12 @@ export default function HomePage() {
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
 
+  const loadRecord = useCallback(async () => {
+    const [history, feedback] = await Promise.allSettled([submissionsApi.history(0, 50), learningApi.periodicFeedback('WEEKLY')])
+    setSubmissions(history.status === 'fulfilled' ? history.value.content : [])
+    setWeekly(feedback.status === 'fulfilled' ? feedback.value : null)
+  }, [])
+
   useEffect(() => {
     if (!isAuthenticated) {
       setRound(null)
@@ -69,24 +77,31 @@ export default function HomePage() {
     }
     let active = true
     problemsApi.currentRound().then((result) => active && setRound(result)).catch(() => active && setRound(null))
-    submissionsApi.history(0, 50).then((result) => active && setSubmissions(result.content)).catch(() => active && setSubmissions([]))
-    learningApi.periodicFeedback('WEEKLY').then((result) => active && setWeekly(result)).catch(() => active && setWeekly(null))
+    void loadRecord()
     return () => {
       active = false
     }
-  }, [isAuthenticated])
+  }, [isAuthenticated, loadRecord])
 
   useEffect(() => {
-    if (!isAuthenticated || !user) return
+    if (!isAuthenticated || !user) {
+      setRankings([])
+      setMyRanking(null)
+      return
+    }
     let active = true
     rankingsApi
       .list('WEEKLY')
       .then((result) => {
         if (!active) return
-        const mine = result.rankings.find((entry) => entry.userId === user.id || entry.nickname === user.name)
-        setRankLabel(mine ? `전체 ${mine.rank}위` : '랭킹 집계 중')
+        setRankings(result.rankings)
+        setMyRanking(result.rankings.find((entry) => entry.userId === user.id) ?? null)
       })
-      .catch(() => active && setRankLabel('랭킹 집계 중'))
+      .catch(() => {
+        if (!active) return
+        setRankings([])
+        setMyRanking(null)
+      })
     return () => {
       active = false
     }
@@ -124,7 +139,10 @@ export default function HomePage() {
     [round, tagsByProblemId],
   )
 
-  const latestSubmission = submissions[0]
+  const latestSubmission = useMemo(
+    () => [...submissions].sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime())[0],
+    [submissions],
+  )
 
   const solvingProblem = useMemo<SolvingProblem | null>(() => {
     if (!latestSubmission) return null
@@ -146,25 +164,33 @@ export default function HomePage() {
   const roundSize = round?.problems.length ?? 0
   const progressPercent = roundSize === 0 ? 0 : Math.min(100, Math.round((weeklySolved / roundSize) * 100))
   const streakDays = useMemo(() => countStreakDays(submissions.map((item) => item.submittedAt)), [submissions])
+  const weekdays = useMemo(() => weekdayCounts(submissions.map((item) => item.submittedAt)), [submissions])
+  const rankLabel = myRanking ? `전체 ${myRanking.rank}위` : '랭킹 집계 중'
 
   const handleSubmit = useCallback(async () => {
-    if (!solvingProblem) return
+    if (!solvingProblem || !latestSubmission) return
     setSubmitting(true)
     setSubmitError('')
     try {
-      const result = await submissionsApi.submit({ problemId: solvingProblem.id, language: 'PYTHON', code })
+      const result = await submissionsApi.submit({ problemId: solvingProblem.id, language: latestSubmission.language, code })
       setSubmission({ verdict: result.verdict, score: result.score, passedCount: result.passedCount, totalCount: result.totalCount })
+      await loadRecord()
     } catch (error) {
       setSubmitError(getApiErrorMessage(error, '제출하지 못했습니다.'))
       setSubmission(null)
     } finally {
       setSubmitting(false)
     }
-  }, [code, solvingProblem])
+  }, [code, latestSubmission, loadRecord, solvingProblem])
 
   return (
     <div className="flex flex-col pb-[60px]">
-      <HomeHero />
+      <HomeHero
+        rankings={rankings}
+        myRanking={myRanking}
+        weekdays={weekdays}
+        lastFeedback={weekly?.aiSummary || null}
+      />
 
       <div className="mt-[20px]">
         <HomeInfoStrip
