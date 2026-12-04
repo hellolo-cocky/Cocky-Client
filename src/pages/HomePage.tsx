@@ -1,34 +1,96 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
-import '../App.css'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { getApiErrorMessage } from '../api/client'
-import { learningApi, problemsApi, submissionsApi } from '../api/services'
-import type { SubmissionResult } from '../api/types'
+import { learningApi, problemsApi, rankingsApi, submissionsApi } from '../api/services'
+import type { PeriodFeedback, ProblemListItem, RoundProblems, SubmissionSummary } from '../api/types'
 import { useAuth } from '../auth/useAuth'
+import ExploreCards from '../components/home/ExploreCards'
+import HomeHero from '../components/home/HomeHero'
+import HomeInfoStrip from '../components/home/HomeInfoStrip'
+import HomeSection from '../components/home/HomeSection'
+import ProblemRow from '../components/home/ProblemRow'
+import RecommendedCard from '../components/home/RecommendedCard'
+import RecordPanel, { type RatioSegment } from '../components/home/RecordPanel'
+import SearchFilterCard, { type LevelFilter } from '../components/home/SearchFilterCard'
+import SolvingPanel, { type SolvingProblem, type SubmissionView } from '../components/home/SolvingPanel'
+import { toLevel } from '../lib/problem'
+import { countStreakDays } from '../lib/streak'
 
-type Problem = {
-  number: string
-  title: string
-  tags: string[]
-  level: 'Bronze' | 'Normal' | 'Gold'
-  language?: string
+const languageLabel: Record<string, string> = { PYTHON: 'Python', C: 'C', JAVA: 'Java' }
+const defaultCode = 'import sys\na, b = map(int, input().split())\nprint(a + b)'
+
+function difficultyFilter(level: LevelFilter) {
+  if (level === 'Bronze') return 'EASY'
+  if (level === 'Normal') return 'NORMAL'
+  if (level === 'Gold') return 'HARD'
+  return undefined
 }
 
-const levels = ['전체', 'Bronze', 'Normal', 'Gold'] as const
+function toSegments(stats: Record<string, number> | undefined, order: { key: string; label: string; color: string }[]) {
+  return order.map<RatioSegment>(({ key, label, color }) => ({ label, value: stats?.[key] ?? stats?.[label] ?? 0, color }))
+}
+
+const difficultySegments = [
+  { key: 'EASY', label: 'Bronze', color: '#a3734a' },
+  { key: 'NORMAL', label: 'Normal', color: '#6b87bd' },
+  { key: 'HARD', label: 'Gold', color: '#d9a342' },
+]
+
+const languageSegments = [
+  { key: 'PYTHON', label: 'Python', color: '#3873d9' },
+  { key: 'C', label: 'C', color: '#738cad' },
+  { key: 'JAVA', label: 'Java', color: '#e57333' },
+]
 
 export default function HomePage() {
-  const navigate = useNavigate()
-  const { user, isAuthenticated, refresh } = useAuth()
-  const [query, setQuery] = useState('')
-  const [level, setLevel] = useState<(typeof levels)[number]>('전체')
-  const [sortPopular, setSortPopular] = useState(false)
-  const [problems, setProblems] = useState<Problem[]>([])
-  const [problemError, setProblemError] = useState('')
-  const [profileError, setProfileError] = useState('')
-  const [code, setCode] = useState('import sys\na, b = map(int, input().split())\nprint(a + b)')
-  const [inlineSubmission, setInlineSubmission] = useState<SubmissionResult | null>(null)
-  const [inlineError, setInlineError] = useState('')
-  const [activeProblemId, setActiveProblemId] = useState(1001)
+  const { user, isAuthenticated } = useAuth()
+
+  const [round, setRound] = useState<RoundProblems | null>(null)
+  const [problems, setProblems] = useState<ProblemListItem[]>([])
+  const [submissions, setSubmissions] = useState<SubmissionSummary[]>([])
+  const [weekly, setWeekly] = useState<PeriodFeedback | null>(null)
+  const [rankLabel, setRankLabel] = useState('랭킹 집계 중')
+
+  const [keyword, setKeyword] = useState('')
+  const [appliedKeyword, setAppliedKeyword] = useState('')
+  const [level, setLevel] = useState<LevelFilter>('전체')
+  const [popularFirst, setPopularFirst] = useState(false)
+
+  const [code, setCode] = useState(defaultCode)
+  const [submission, setSubmission] = useState<SubmissionView | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setRound(null)
+      setSubmissions([])
+      setWeekly(null)
+      return
+    }
+    let active = true
+    problemsApi.currentRound().then((result) => active && setRound(result)).catch(() => active && setRound(null))
+    submissionsApi.history(0, 50).then((result) => active && setSubmissions(result.content)).catch(() => active && setSubmissions([]))
+    learningApi.periodicFeedback('WEEKLY').then((result) => active && setWeekly(result)).catch(() => active && setWeekly(null))
+    return () => {
+      active = false
+    }
+  }, [isAuthenticated])
+
+  useEffect(() => {
+    if (!isAuthenticated || !user) return
+    let active = true
+    rankingsApi
+      .list('WEEKLY')
+      .then((result) => {
+        if (!active) return
+        const mine = result.rankings.find((entry) => entry.userId === user.id || entry.nickname === user.name)
+        setRankLabel(mine ? `전체 ${mine.rank}위` : '랭킹 집계 중')
+      })
+      .catch(() => active && setRankLabel('랭킹 집계 중'))
+    return () => {
+      active = false
+    }
+  }, [isAuthenticated, user])
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -36,179 +98,202 @@ export default function HomePage() {
       return
     }
     let active = true
-    const difficulty = level === 'Bronze' ? 'EASY' : level === 'Normal' ? 'NORMAL' : level === 'Gold' ? 'HARD' : undefined
     problemsApi
-      .list({ page: 0, size: 20, difficulty, keyword: query.trim() || undefined, sort: sortPopular ? 'POPULAR' : 'LATEST' })
-      .then((result) => {
-        if (!active) return
-        setProblems(
-          result.content.map((item) => ({
-            number: String(item.problemId),
-            title: item.title,
-            tags: item.tags || [],
-            language: item.language,
-            level: item.difficulty === 'EASY' ? 'Bronze' : item.difficulty === 'HARD' ? 'Gold' : 'Normal',
-          })),
-        )
-        setProblemError('')
-      })
-      .catch((error) => {
-        if (active) setProblemError(getApiErrorMessage(error, '문제 목록을 불러오지 못했습니다.'))
-      })
+      .list({ page: 0, size: 4, keyword: appliedKeyword || undefined, difficulty: difficultyFilter(level), sort: popularFirst ? 'POPULAR' : 'LATEST' })
+      .then((result) => active && setProblems(result.content))
+      .catch(() => active && setProblems([]))
     return () => {
       active = false
     }
-  }, [isAuthenticated, level, query, sortPopular])
+  }, [appliedKeyword, isAuthenticated, level, popularFirst])
 
-  useEffect(() => {
-    const firstProblem = problems[0]
-    if (firstProblem) setActiveProblemId((current) => (current === 1001 ? Number(firstProblem.number) : current))
+  const tagsByProblemId = useMemo(() => {
+    const map = new Map<number, string[]>()
+    for (const problem of problems) map.set(problem.problemId, problem.tags)
+    return map
   }, [problems])
 
-  const submitHomeCode = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setInlineError('')
-    try {
-      setInlineSubmission(await submissionsApi.submit({ problemId: activeProblemId, language: 'PYTHON', code }))
-    } catch (error) {
-      setInlineError(getApiErrorMessage(error, '제출하지 못했습니다.'))
-    }
-  }
+  const recommended = useMemo(
+    () =>
+      (round?.problems ?? []).slice(0, 4).map((problem) => ({
+        id: problem.problemId,
+        title: problem.title,
+        level: toLevel(problem.difficulty),
+        tags: tagsByProblemId.get(problem.problemId) ?? [languageLabel[problem.language] ?? problem.language],
+      })),
+    [round, tagsByProblemId],
+  )
 
-  const toggleAnonymous = async () => {
-    if (!user) return
-    setProfileError('')
-    try {
-      await learningApi.setAnonymous(!user.isAnonymousDefault)
-      await refresh()
-    } catch (error) {
-      setProfileError(getApiErrorMessage(error, '익명 설정을 변경하지 못했습니다.'))
+  const latestSubmission = submissions[0]
+
+  const solvingProblem = useMemo<SolvingProblem | null>(() => {
+    if (!latestSubmission) return null
+    return {
+      id: latestSubmission.problemId,
+      title: latestSubmission.problemTitle,
+      level: toLevel(latestSubmission.difficulty),
+      description: `${languageLabel[latestSubmission.language] ?? latestSubmission.language}로 마지막에 제출한 문제예요.`,
     }
-  }
+  }, [latestSubmission])
+
+  const shownSubmission = useMemo<SubmissionView | null>(() => {
+    if (submission) return submission
+    if (!latestSubmission) return null
+    return { verdict: latestSubmission.verdict, score: latestSubmission.score }
+  }, [latestSubmission, submission])
+
+  const weeklySolved = useMemo(() => Object.values(weekly?.difficultyStats ?? {}).reduce((sum, value) => sum + value, 0), [weekly])
+  const roundSize = round?.problems.length ?? 0
+  const progressPercent = roundSize === 0 ? 0 : Math.min(100, Math.round((weeklySolved / roundSize) * 100))
+  const streakDays = useMemo(() => countStreakDays(submissions.map((item) => item.submittedAt)), [submissions])
+
+  const handleSubmit = useCallback(async () => {
+    if (!solvingProblem) return
+    setSubmitting(true)
+    setSubmitError('')
+    try {
+      const result = await submissionsApi.submit({ problemId: solvingProblem.id, language: 'PYTHON', code })
+      setSubmission({ verdict: result.verdict, score: result.score, passedCount: result.passedCount, totalCount: result.totalCount })
+    } catch (error) {
+      setSubmitError(getApiErrorMessage(error, '제출하지 못했습니다.'))
+      setSubmission(null)
+    } finally {
+      setSubmitting(false)
+    }
+  }, [code, solvingProblem])
 
   return (
-    <div className="home-page" id="home">
-      <section className="hero-row" aria-label="홈 소개">
-        <div className="hero-card">
-          <div className="eyebrow">오늘도 한 문제, 콕키와 함께</div>
-          <h1>코딩 문제를 풀고 실력을 키워보세요.</h1>
-          <p>문제 탐색부터 풀이까지 한 번에 이어집니다.</p>
-        </div>
+    <div className="flex flex-col pb-[60px]">
+      <HomeHero />
 
-        <aside className="profile-column">
-          <section className="profile-card" aria-label="내 프로필">
-            <h2>내 프로필</h2>
-            <strong>{user ? `안녕하세요! ${user.name} 님` : '로그인 후 이용할 수 있어요'}</strong>
-            <span>{user ? `${user.grade}학년 ${user.classNo}반 · ${user.department}` : '학생 계정으로 로그인해주세요'}</span>
-            {user && (
-              <button className="anonymous-toggle" type="button" onClick={toggleAnonymous}>
-                {user.isAnonymousDefault ? '랭킹 익명 해제' : '랭킹에서 익명으로'}
-              </button>
-            )}
-            {profileError && (
-              <p className="profile-error" role="alert">
-                {profileError}
+      <div className="mt-[20px]">
+        <HomeInfoStrip
+          items={[
+            { title: '오늘 추천', description: `${roundSize}문제 준비됨` },
+            { title: '이번 주 풀이', description: `${weeklySolved}문제 완료` },
+            { title: '진행률', description: `이번 주 ${progressPercent}%` },
+            { title: '내 랭킹', description: rankLabel },
+          ]}
+        />
+      </div>
+
+      <div className="mt-[120px] flex flex-col gap-[140px]">
+        <HomeSection
+          title="오늘의 추천 문제"
+          description={
+            <>
+              오늘 풀기 좋은 문제 4개를 골랐어요.
+              <br />
+              어제 푼 유형과 겹치지 않게 섞었어요.
+            </>
+          }
+          link={{ label: '전체 문제 보기', to: '/problems' }}
+        >
+          {recommended.length ? (
+            <div className="flex flex-wrap gap-[16px]">
+              {recommended.map((problem) => (
+                <RecommendedCard key={problem.id} problem={problem} />
+              ))}
+            </div>
+          ) : (
+            <p className="rounded-card bg-surface px-[28px] py-[32px] text-[15px] text-muted shadow-card">
+              {isAuthenticated ? '이번 회차에 준비된 추천 문제가 없어요.' : '로그인하면 오늘의 추천 문제를 볼 수 있어요.'}
+            </p>
+          )}
+        </HomeSection>
+
+        <HomeSection
+          title="문제 찾기"
+          description={
+            <>
+              제목, 태그, 번호로 찾고
+              <br />
+              난이도와 정답률로 걸러보세요.
+            </>
+          }
+          link={{ label: '문제 목록으로', to: '/problems' }}
+        >
+          <SearchFilterCard
+            keyword={keyword}
+            onKeywordChange={setKeyword}
+            onSubmit={() => setAppliedKeyword(keyword.trim())}
+            level={level}
+            onLevelChange={setLevel}
+            sortLabel={popularFirst ? '인기순' : '최신순'}
+            onSortToggle={() => setPopularFirst((value) => !value)}
+          />
+          <div className="mt-[16px] flex flex-col gap-[12px]">
+            {problems.length ? (
+              problems.map((problem) => (
+                <ProblemRow
+                  key={problem.problemId}
+                  problem={{ id: problem.problemId, title: problem.title, level: toLevel(problem.difficulty), tags: problem.tags }}
+                />
+              ))
+            ) : (
+              <p className="rounded-card bg-surface px-[28px] py-[32px] text-[15px] text-muted shadow-card">
+                {isAuthenticated ? '조건에 맞는 문제가 없어요.' : '로그인하면 문제를 찾아볼 수 있어요.'}
               </p>
             )}
-          </section>
-        </aside>
-      </section>
-
-      <section className="problem-section" id="problems">
-        <div className="section-heading">
-          <h2>Problem</h2>
-          <span className="section-caption">내 수준에 맞는 문제를 찾아보세요</span>
-        </div>
-        <div className="filter-bar">
-          <form className="search-form" onSubmit={(event) => event.preventDefault()} role="search">
-            <input aria-label="문제 검색" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="문제 제목, 태그, 번호로 검색" />
-            <button className="primary-button search-button" type="submit">
-              검색
-            </button>
-          </form>
-          <div className="level-filters" aria-label="난이도 필터">
-            {levels.map((item) => (
-              <button key={item} className={level === item ? 'level-option selected' : 'level-option'} type="button" aria-pressed={level === item} onClick={() => setLevel(item)}>
-                {item}
-              </button>
-            ))}
           </div>
-          <button className="sort-button" type="button" onClick={() => setSortPopular((value) => !value)}>
-            {sortPopular ? '인기순' : '최신순'}
-          </button>
-        </div>
-        <div className="problem-grid" aria-live="polite">
-          {!isAuthenticated ? (
-            <p className="empty-state">문제 목록을 보려면 먼저 로그인해주세요.</p>
-          ) : problemError ? (
-            <p className="empty-state" role="alert">
-              {problemError}
-            </p>
-          ) : problems.length ? (
-            problems.map((problem) => (
-              <article
-                className="problem-card"
-                key={problem.number}
-                role="button"
-                tabIndex={0}
-                onClick={() => navigate(`/problems/${problem.number}`)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault()
-                    navigate(`/problems/${problem.number}`)
-                  }
-                }}
-              >
-                <div className="problem-main">
-                  <h3>
-                    {problem.number}번 {problem.title}
-                  </h3>
-                  <div className="tag-list">
-                    {problem.tags.map((tag) => (
-                      <span className="tag" key={tag}>
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div className="problem-meta">
-                  <span className={`rank ${problem.level.toLowerCase()}`}>{problem.level}</span>
-                </div>
-              </article>
-            ))
-          ) : (
-            <p className="empty-state">검색 조건에 맞는 문제가 없습니다.</p>
-          )}
-        </div>
-      </section>
+        </HomeSection>
 
-      <section className="active-section" id="active-problem">
-        <div className="active-grid">
-          <form className="editor-card" onSubmit={submitHomeCode}>
-            <label htmlFor="solution-code">Python</label>
-            <textarea
-              id="solution-code"
-              className="code-editor"
-              value={code}
-              onChange={(event) => {
-                setCode(event.target.value)
-                setInlineSubmission(null)
-              }}
-              spellCheck={false}
-            />
-            <button className="editor-submit" type="submit">
-              제출하기
-            </button>
-          </form>
-          <section className="result-card" aria-live="polite">
-            <h3>제출 결과</h3>
-            <span className="accepted-badge">{inlineSubmission?.verdict ?? '—'}</span>
-            <p className="result-footnote">
-              {inlineError || (inlineSubmission ? `${inlineSubmission.passedCount}/${inlineSubmission.totalCount} 테스트 케이스 통과` : '아직 제출 기록이 없습니다.')}
-            </p>
-          </section>
-        </div>
-      </section>
+        <HomeSection
+          title="지금 풀고 있는 문제"
+          description={
+            <>
+              하던 문제를 이어서 풀고
+              <br />
+              바로 제출 결과를 확인해요.
+            </>
+          }
+        >
+          <SolvingPanel
+            problem={solvingProblem}
+            submission={shownSubmission}
+            error={submitError}
+            code={code}
+            onCodeChange={setCode}
+            onSubmit={handleSubmit}
+            submitting={submitting}
+          />
+        </HomeSection>
+
+        <HomeSection
+          title="내 기록"
+          description={
+            <>
+              이번 주에 푼 문제와
+              <br />
+              난이도·언어 비율을 한눈에 봐요.
+            </>
+          }
+        >
+          <RecordPanel
+            name={user?.name ?? '로그인이 필요해요'}
+            affiliation={user ? `${user.grade}학년 ${user.classNo}반 · ${user.department}` : '학생 계정으로 로그인해주세요'}
+            rankLabel={rankLabel}
+            weeklySolved={weeklySolved}
+            progressPercent={progressPercent}
+            streakDays={streakDays}
+            difficulty={toSegments(weekly?.difficultyStats, difficultySegments)}
+            languages={toSegments(weekly?.languageStats, languageSegments)}
+          />
+        </HomeSection>
+
+        <HomeSection
+          title="더 둘러보기"
+          description={
+            <>
+              학습 로드맵과 랭킹으로
+              <br />
+              다음 목표를 정해 보세요.
+            </>
+          }
+        >
+          <ExploreCards />
+        </HomeSection>
+      </div>
     </div>
   )
 }
