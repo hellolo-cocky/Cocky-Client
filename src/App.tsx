@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout'
-import BoardPage from './BoardPage'
+import BoardPage from './pages/BoardPage'
 import HomePage from './pages/HomePage'
 import LearningPage from './LearningPage'
 import LoginPage from './pages/LoginPage'
@@ -8,20 +8,10 @@ import FeedbackPage from './pages/FeedbackPage'
 import JudgeResultPage from './pages/JudgeResultPage'
 import ProblemDetailPage from './pages/ProblemDetailPage'
 import ProblemsPage from './pages/ProblemsPage'
-import RankingPage from './RankingPage'
+import RankingPage from './pages/RankingPage'
 import SchedulePage from './pages/SchedulePage'
 import SignupPage from './pages/SignupPage'
 import SolvePage from './pages/SolvePage'
-
-function RankingRoute() {
-  const navigate = useNavigate()
-  return <RankingPage onBack={() => navigate('/')} />
-}
-
-function BoardRoute() {
-  const navigate = useNavigate()
-  return <BoardPage onBack={() => navigate('/')} />
-}
 
 function RetrospectRoute() {
   const navigate = useNavigate()
@@ -47,10 +37,10 @@ export default function App() {
         <Route path="/submissions/:submissionId" element={<JudgeResultPage />} />
         <Route path="/submissions/:submissionId/feedback" element={<FeedbackPage />} />
         <Route path="/schedule" element={<SchedulePage />} />
+        <Route path="/ranking" element={<RankingPage />} />
+        <Route path="/board" element={<BoardPage />} />
       </Route>
       <Route path="/problems/:problemId/solve" element={<SolvePage />} />
-      <Route path="/ranking" element={<RankingRoute />} />
-      <Route path="/board" element={<BoardRoute />} />
       <Route path="/retrospect" element={<RetrospectRoute />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

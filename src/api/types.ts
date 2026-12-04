@@ -116,3 +116,18 @@ export type PeriodFeedback = {
   aiSummary: string
   studyRecommend: string | null
 }
+
+export type BoardCategory = 'QUESTION' | 'INFO' | 'NOTICE'
+
+export type BoardPost = {
+  postId: number
+  category: BoardCategory
+  title: string
+  summary: string
+  authorName: string
+  createdAt: string
+  commentCount: number
+  viewCount: number
+}
+
+export type BoardPostPage = { content: BoardPost[]; page: number; totalPages: number }

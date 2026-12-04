@@ -1,0 +1,194 @@
+import clsx from 'clsx'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { getApiErrorMessage } from '../api/client'
+import { learningApi, rankingsApi } from '../api/services'
+import Podium from '../components/ranking/Podium'
+import PageHeading from '../components/ui/PageHeading'
+import Tabs, { type TabItem } from '../components/ui/Tabs'
+import { daysUntil, initials, monthlyRevealAt, monthlyRevealLabel, twoDayRangeLabel, weekRangeLabel } from '../lib/ranking'
+import type { PeriodType, RankingEntry, UserMe } from '../api/types'
+
+const tabs: TabItem<PeriodType>[] = [
+  { value: 'TWO_DAY', label: '2일' },
+  { value: 'WEEKLY', label: '주간' },
+  { value: 'MONTHLY', label: '월간 🔒' },
+]
+
+function isPeriod(value: string | null): value is PeriodType {
+  return value === 'TWO_DAY' || value === 'WEEKLY' || value === 'MONTHLY'
+}
+
+export default function RankingPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const periodParam = searchParams.get('period')
+  const period: PeriodType = isPeriod(periodParam) ? periodParam : 'WEEKLY'
+
+  const [entries, setEntries] = useState<RankingEntry[]>([])
+  const [user, setUser] = useState<UserMe | null>(null)
+  const [error, setError] = useState('')
+
+  const now = useMemo(() => new Date(), [])
+  const revealAt = useMemo(() => monthlyRevealAt(now), [now])
+  const monthlyLocked = period === 'MONTHLY' && now.getTime() < revealAt.getTime()
+
+  useEffect(() => {
+    let active = true
+    learningApi
+      .user()
+      .then((data) => {
+        if (active) setUser(data)
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (monthlyLocked) return
+    let active = true
+    setError('')
+    rankingsApi
+      .list(period)
+      .then((data) => {
+        if (active) setEntries(data.rankings)
+      })
+      .catch((cause) => {
+        if (!active) return
+        setEntries([])
+        setError(getApiErrorMessage(cause, '랭킹을 불러오지 못했어요.'))
+      })
+    return () => {
+      active = false
+    }
+  }, [period, monthlyLocked])
+
+  const rangeLabel = period === 'WEEKLY' ? weekRangeLabel(now) : period === 'TWO_DAY' ? twoDayRangeLabel(now) : `${now.getMonth() + 1}월`
+  const mine = user ? entries.find((entry) => entry.userId === user.id) : undefined
+  const topScore = entries.find((entry) => entry.rank === 1)?.score ?? null
+  const rest = entries.filter((entry) => entry.rank > 3)
+
+  return (
+    <div className="pt-[8px]">
+      <PageHeading title="랭킹" description="같은 문제는 마지막 제출 점수만 합산해요." />
+
+      <div className="mt-[22px] flex items-center">
+        <Tabs items={tabs} value={period} onChange={(value) => setSearchParams(value === 'WEEKLY' ? {} : { period: value }, { replace: true })} />
+        <span className="ml-auto text-[14px] font-semibold text-muted">{rangeLabel}</span>
+      </div>
+
+      {monthlyLocked ? (
+        <section className="mt-[22px] flex min-h-[330px] flex-col items-center justify-center rounded-card bg-surface px-[40px] py-[64px] text-center shadow-card">
+          <span className="flex size-[56px] items-center justify-center rounded-full bg-[#f1ecfd] text-[22px]" aria-hidden="true">
+            🔒
+          </span>
+          <h2 className="mt-[22px] text-[20px] font-bold text-ink">월간 랭킹은 4번째 주 일요일에 공개돼요</h2>
+          <p className="mt-[12px] text-[14px] text-muted">한 달 동안의 점수를 모아 마지막 주 일요일 0시에 한 번에 보여줘요.</p>
+
+          <p className="mt-[26px] inline-flex items-center gap-[12px] rounded-control bg-[#6d33c4] px-[22px] py-[16px] text-white">
+            <span className="text-[14px] font-semibold">공개까지</span>
+            <strong className="text-[22px] font-extrabold">D-{daysUntil(revealAt, now)}</strong>
+            <span className="text-[14px] font-semibold">{monthlyRevealLabel(revealAt)}</span>
+          </p>
+
+          <button
+            type="button"
+            onClick={() => setSearchParams({}, { replace: true })}
+            className="mt-[26px] h-[44px] rounded-control border border-line bg-surface px-[22px] text-[14px] font-bold text-ink"
+          >
+            주간 랭킹 보기
+          </button>
+        </section>
+      ) : (
+        <>
+          {error && (
+            <p className="mt-[20px] text-[14px] text-danger" role="alert">
+              {error}
+            </p>
+          )}
+
+          <div className="mt-[22px] flex items-start gap-[16px]">
+            <div className="min-w-0 flex-1">
+              <Podium entries={entries} />
+
+              <section className="mt-[18px] rounded-card bg-surface px-[18px] py-[18px] shadow-card">
+                <table className="w-full table-fixed border-collapse">
+                  <thead>
+                    <tr className="text-left text-[13px] text-subtle">
+                      <th className="w-[70px] px-[12px] pb-[14px] font-medium">순위</th>
+                      <th className="px-[12px] pb-[14px] font-medium">이름</th>
+                      <th className="w-[110px] px-[12px] pb-[14px] font-medium">해결 문제</th>
+                      <th className="w-[90px] px-[12px] pb-[14px] font-medium">변동</th>
+                      <th className="w-[100px] px-[12px] pb-[14px] text-right font-medium">점수</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rest.map((entry) => {
+                      const isMine = user !== null && entry.userId === user.id
+                      return (
+                        <tr key={entry.userId} className={clsx('text-[14px]', isMine && 'bg-brand-soft')}>
+                          <td className={clsx('rounded-l-control px-[12px] py-[14px] font-bold', isMine ? 'text-brand' : 'text-ink')}>{entry.rank}</td>
+                          <td className="px-[12px] py-[14px]">
+                            <span className="flex items-center gap-[12px]">
+                              <span className={clsx('flex size-[32px] items-center justify-center rounded-full text-[12px] font-bold text-white', isMine ? 'bg-brand' : 'bg-line-strong')}>
+                                {initials(entry.nickname)}
+                              </span>
+                              <strong className={clsx('font-bold', isMine ? 'text-brand' : 'text-ink')}>
+                                {entry.nickname}
+                                {isMine && ' (나)'}
+                              </strong>
+                            </span>
+                          </td>
+                          <td className="px-[12px] py-[14px] text-muted">—</td>
+                          <td className="px-[12px] py-[14px] text-muted">-</td>
+                          <td className={clsx('rounded-r-control px-[12px] py-[14px] text-right font-bold', isMine ? 'text-brand' : 'text-ink')}>{entry.score}점</td>
+                        </tr>
+                      )
+                    })}
+                    {rest.length === 0 && (
+                      <tr>
+                        <td colSpan={5} className="px-[12px] py-[30px] text-center text-[14px] text-muted">
+                          아직 순위가 없어요.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </section>
+            </div>
+
+            <aside className="w-[348px] shrink-0 rounded-card bg-surface px-[28px] py-[26px] shadow-card">
+              <h2 className="text-[15px] font-bold text-ink">내 순위</h2>
+              {mine ? (
+                <>
+                  <strong className="mt-[16px] block text-[44px] leading-[1.1] font-extrabold text-ink">
+                    {mine.rank}
+                    <span className="ml-[6px] text-[20px] font-bold text-muted">위</span>
+                  </strong>
+
+                  <dl className="mt-[26px] flex flex-col gap-[14px] border-t border-line pt-[22px] text-[14px]">
+                    <div className="flex items-center justify-between">
+                      <dt className="text-muted">해결 문제</dt>
+                      <dd className="font-bold text-ink">—</dd>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <dt className="text-muted">점수</dt>
+                      <dd className="font-bold text-ink">{mine.score}점</dd>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <dt className="text-muted">1위와 차이</dt>
+                      <dd className="font-bold text-ink">{topScore === null ? '—' : `${Math.max(0, topScore - mine.score)}점`}</dd>
+                    </div>
+                  </dl>
+                </>
+              ) : (
+                <p className="mt-[18px] text-[14px] text-muted">{user ? '이번 기간에는 아직 순위가 없어요.' : '로그인하면 내 순위를 볼 수 있어요.'}</p>
+              )}
+            </aside>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
