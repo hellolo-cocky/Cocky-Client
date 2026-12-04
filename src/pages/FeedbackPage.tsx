@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { submissionsApi } from '../api/services'
 import CriterionCard from '../components/feedback/CriterionCard'
 import Pill from '../components/ui/Pill'
 import { AI_SCORE_MAX, splitFeedbackComment } from '../lib/feedback'
+import { scoreRule } from '../lib/judge'
+import { toLevel } from '../lib/problem'
 import { languageLabel } from '../lib/language'
 import { verdictLabel } from '../lib/verdict'
 import type { SubmissionDetail } from '../api/types'
@@ -18,6 +20,7 @@ export default function FeedbackPage() {
   const [submission, setSubmission] = useState<SubmissionDetail | null>(null)
   const [feedback, setFeedback] = useState<AiFeedback | null>(null)
   const [state, setState] = useState<FeedbackState>('loading')
+  const requestTokenRef = useRef(0)
   const [error, setError] = useState('')
 
   const id = Number(submissionId)
@@ -46,9 +49,12 @@ export default function FeedbackPage() {
 
   const loadFeedback = useCallback(async () => {
     if (!valid) return
+    const token = requestTokenRef.current + 1
+    requestTokenRef.current = token
     setState('loading')
     try {
       const data = await submissionsApi.feedback(id)
+      if (requestTokenRef.current !== token) return
       if (!data) {
         setState('pending')
         return
@@ -56,7 +62,7 @@ export default function FeedbackPage() {
       setFeedback(data)
       setState('ready')
     } catch {
-      setState('failed')
+      if (requestTokenRef.current === token) setState('failed')
     }
   }, [id, valid])
 
@@ -83,6 +89,7 @@ export default function FeedbackPage() {
 
   const accepted = submission.verdict === 'AC'
   const baseScore = submission.aiScore === null ? submission.score : submission.score - submission.aiScore
+  const baseMax = scoreRule[toLevel(submission.difficulty)].base
 
   return (
     <div className="pt-[8px]">
@@ -131,7 +138,7 @@ export default function FeedbackPage() {
             <dl className="mt-[22px] flex flex-col gap-[14px] text-[14px]">
               <div className="flex items-center justify-between">
                 <dt className="text-muted">기본 점수</dt>
-                <dd className="font-bold text-ink">{baseScore.toFixed(2)}</dd>
+                <dd className="font-bold text-ink">{baseScore.toFixed(2)} / {baseMax}</dd>
               </div>
               <div className="flex items-center justify-between">
                 <dt className="text-muted">AI 점수</dt>
