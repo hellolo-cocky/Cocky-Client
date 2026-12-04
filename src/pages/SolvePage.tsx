@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { learningApi, problemsApi, submissionsApi } from '../api/services'
@@ -30,6 +30,7 @@ export default function SolvePage() {
     return isLanguage(requested) ? requested : 'PYTHON'
   })
   const [code, setCode] = useState('')
+  const seededCodeRef = useRef('')
   const [lines, setLines] = useState<RunLine[]>([])
   const [running, setRunning] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -75,6 +76,14 @@ export default function SolvePage() {
     }
   }, [id])
 
+  const seedCode = useCallback((next: string) => {
+    setCode((previous) => {
+      if (previous.trim() && previous !== seededCodeRef.current) return previous
+      seededCodeRef.current = next
+      return next
+    })
+  }, [])
+
   useEffect(() => {
     if (!Number.isInteger(id)) return
     let active = true
@@ -88,16 +97,15 @@ export default function SolvePage() {
         return submissionsApi.detail(mine.submissionId)
       })
       .then((detail) => {
-        if (!active) return
-        setCode(detail?.code ?? templates[language])
+        if (active) seedCode(detail?.code ?? templates[language])
       })
       .catch(() => {
-        if (active) setCode(templates[language])
+        if (active) seedCode(templates[language])
       })
     return () => {
       active = false
     }
-  }, [id, language])
+  }, [id, language, seedCode])
 
   const sections = useMemo(() => (problem ? parseProblemContent(problem.content) : []), [problem])
 
@@ -138,12 +146,16 @@ export default function SolvePage() {
   const submit = useCallback(async () => {
     if (!problem) return
     setSubmitting(true)
+    setLines([{ tone: 'muted', text: '채점 서버에 코드를 보냈어요' }])
     try {
       const result = await submissionsApi.submit({ problemId: problem.problemId, language, code })
       setFailure(null)
+      setLines((previous) => [...previous, { tone: 'success', text: '채점을 마쳤어요' }])
       navigate(`/submissions/${result.submissionId}`)
     } catch (cause) {
-      setFailure(getApiErrorMessage(cause, '채점 서버가 응답하지 않아요.\n잠시 후 다시 제출해 주세요.'))
+      const message = getApiErrorMessage(cause, '채점 서버가 응답하지 않아요.')
+      setLines((previous) => [...previous, { tone: 'danger', text: message }])
+      setFailure(`${message}\n잠시 후 다시 제출해 주세요.`)
     } finally {
       setSubmitting(false)
     }
