@@ -53,6 +53,7 @@ export default function ProblemDetailPage() {
 
     let active = true
     setError('')
+    setProblem(null)
     problemsApi
       .detail(id)
       .then((detail) => {

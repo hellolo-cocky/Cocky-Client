@@ -2,6 +2,12 @@ export type ProblemSection = { title: string; body: string }
 
 const knownTitles = ['문제', '입력', '출력', '제한', '힌트', '노트', '예제 입력', '예제 출력']
 
+function isNumberedTitle(text: string, title: string) {
+  if (!text.startsWith(`${title} `)) return false
+  const suffix = text.slice(title.length + 1).trim()
+  return suffix.length > 0 && /^[0-9]+$/.test(suffix)
+}
+
 function headingOf(line: string): string | null {
   const trimmed = line.trim()
   if (!trimmed) return null
@@ -11,7 +17,7 @@ function headingOf(line: string): string | null {
     .replace(/^\*\*(.+)\*\*$/, '$1')
     .trim()
   if (!text || text.length > 20) return null
-  if (knownTitles.some((title) => text === title || text.startsWith(`${title} `))) return text
+  if (knownTitles.some((title) => text === title || isNumberedTitle(text, title))) return text
   return isMarkdownHeading ? text : null
 }
 

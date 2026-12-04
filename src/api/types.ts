@@ -15,7 +15,7 @@ export type ProblemSummary = {
 }
 
 export type ProblemListItem = ProblemSummary & { tags: string[] }
-export type ProblemPage = { content: ProblemListItem[]; page: number; totalPages: number }
+export type ProblemPage = { content: ProblemListItem[]; page: number; totalPages: number; totalElements?: number }
 export type ProblemDetail = ProblemSummary & {
   content: string
   tags?: string[]

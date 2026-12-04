@@ -54,6 +54,7 @@ export default function ProblemsPage() {
   const [recommended, setRecommended] = useState<ProblemListRowItem[]>([])
   const [problems, setProblems] = useState<ProblemListRowItem[]>([])
   const [totalPages, setTotalPages] = useState(0)
+  const [totalCount, setTotalCount] = useState<number | null>(null)
   const [page, setPage] = useState(0)
   const [submissions, setSubmissions] = useState<SubmissionSummary[]>([])
   const [keywordInput, setKeywordInput] = useState('')
@@ -64,12 +65,14 @@ export default function ProblemsPage() {
   const [loading, setLoading] = useState(false)
 
   const changeTab = (value: TabValue) => {
+    setError('')
     setSearchParams(value === 'recommended' ? {} : { tab: value }, { replace: true })
   }
 
   useEffect(() => {
     if (tab !== 'recommended') return
     let active = true
+    setError('')
     problemsApi
       .currentRound()
       .then((round) => {
@@ -100,11 +103,13 @@ export default function ProblemsPage() {
         if (!active) return
         setProblems(data.content.map(toRow))
         setTotalPages(data.totalPages)
+        setTotalCount(data.totalElements ?? (data.totalPages <= 1 ? data.content.length : null))
       })
       .catch((cause) => {
         if (!active) return
         setProblems([])
         setTotalPages(0)
+        setTotalCount(null)
         setError(getApiErrorMessage(cause, '문제 목록을 불러오지 못했어요.'))
       })
       .finally(() => {
@@ -118,6 +123,7 @@ export default function ProblemsPage() {
   useEffect(() => {
     if (tab !== 'recent') return
     let active = true
+    setError('')
     submissionsApi
       .history(0, 10)
       .then((data) => {
@@ -206,9 +212,9 @@ export default function ProblemsPage() {
             }}
           />
 
-          {keyword && !loading && problems.length > 0 && (
+          {keyword && !loading && totalCount !== null && problems.length > 0 && (
             <p className="mt-[20px] text-[14px] font-bold text-ink">
-              '{keyword}' 검색 결과 {problems.length}개
+              '{keyword}' 검색 결과 {totalCount}개
             </p>
           )}
 

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import LevelLabel from '../ui/LevelLabel'
 import Pill from '../ui/Pill'
+import { languageLabel } from '../../lib/language'
 import type { ProblemLevel } from '../../lib/problem'
 
 export type ProblemListRowItem = {
@@ -23,7 +24,7 @@ export default function ProblemListRow({ problem }: { problem: ProblemListRowIte
           {problem.tags.slice(0, 3).map((tag) => (
             <Pill key={tag}>{tag}</Pill>
           ))}
-          <Pill tone="brand">{problem.language}</Pill>
+          <Pill tone="brand">{languageLabel(problem.language)}</Pill>
         </div>
       </div>
 
