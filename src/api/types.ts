@@ -19,10 +19,12 @@ export type ProblemPage = { content: ProblemListItem[]; page: number; totalPages
 export type ProblemDetail = ProblemSummary & {
   content: string
   tags?: string[]
-  timeLimitSec?: number
+  timeLimitMs?: number
   memoryLimitMb?: number
-  accuracy?: number
+  acceptanceRate?: number | null
   submissionCount?: number
+  acceptedUserCount?: number
+  attemptedUserCount?: number
 }
 export type RoundProblems = { roundId: number; problems: ProblemSummary[] }
 

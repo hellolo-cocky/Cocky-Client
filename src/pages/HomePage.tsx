@@ -13,7 +13,6 @@ import RecordPanel, { type RatioSegment } from '../components/home/RecordPanel'
 import SearchFilterCard, { type LevelFilter } from '../components/home/SearchFilterCard'
 import SolvingPanel, { type SolvingProblem, type SubmissionView } from '../components/home/SolvingPanel'
 import { toLevel } from '../lib/problem'
-import { loadSubmissionHistory } from '../lib/submissionHistory'
 import { countStreakDays } from '../lib/streak'
 import { weekdayCounts } from '../lib/weekdays'
 
@@ -64,9 +63,9 @@ export default function HomePage() {
   const [submitError, setSubmitError] = useState('')
 
   const loadRecord = useCallback(async (isActive: () => boolean = () => true) => {
-    const [history, feedback] = await Promise.allSettled([loadSubmissionHistory(), learningApi.periodicFeedback('WEEKLY')])
+    const [history, feedback] = await Promise.allSettled([submissionsApi.history({ size: 100 }), learningApi.periodicFeedback('WEEKLY')])
     if (!isActive()) return
-    setSubmissions(history.status === 'fulfilled' ? history.value : [])
+    setSubmissions(history.status === 'fulfilled' ? history.value.content : [])
     setWeekly(feedback.status === 'fulfilled' ? feedback.value : null)
   }, [])
 
@@ -141,10 +140,7 @@ export default function HomePage() {
     [round, tagsByProblemId],
   )
 
-  const latestSubmission = useMemo(
-    () => [...submissions].sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime())[0],
-    [submissions],
-  )
+  const latestSubmission = submissions[0]
 
   const solvingProblem = useMemo<SolvingProblem | null>(() => {
     if (!latestSubmission) return null

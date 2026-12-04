@@ -10,7 +10,6 @@ import SolveTopBar from '../components/solve/SolveTopBar'
 import { isLanguage, sourceFileName } from '../lib/judge'
 import { toLevel } from '../lib/problem'
 import { isExampleSection, parseProblemContent } from '../lib/problemContent'
-import { loadSubmissionHistory } from '../lib/submissionHistory'
 import type { Language, ProblemDetail } from '../api/types'
 
 const templates: Record<Language, string> = {
@@ -88,11 +87,10 @@ export default function SolvePage() {
   useEffect(() => {
     if (!Number.isInteger(id)) return
     let active = true
-    loadSubmissionHistory()
-      .then((content) => {
-        const mine = content
-          .filter((item) => item.problemId === id && item.language === language)
-          .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))[0]
+    submissionsApi
+      .history({ problemId: id, size: 20 })
+      .then((data) => {
+        const mine = data.content.find((item) => item.language === language)
         if (!mine) return null
         return submissionsApi.detail(mine.submissionId)
       })
