@@ -4,18 +4,14 @@ import type { SubmissionSummary } from '../api/types'
 const PAGE_SIZE = 100
 const MAX_PAGES = 5
 
-function dedupe(items: SubmissionSummary[]) {
-  const unique = new Map<number, SubmissionSummary>()
-  for (const item of items) unique.set(item.submissionId, item)
-  return [...unique.values()]
-}
+export type HistoryQuery = { problemId?: number; from?: string; to?: string }
 
-/** 제출 내역 정렬 순서를 보장받지 못해서, 기록이 빠지지 않도록 여러 페이지를 모아요. */
-export async function loadSubmissionHistory(maxPages = MAX_PAGES) {
-  const first = await submissionsApi.history(0, PAGE_SIZE)
+/** 전체 기간 집계가 필요한 화면에서만 써요. 목록은 서버가 최신순으로 내려줘요. */
+export async function loadSubmissionHistory(query: HistoryQuery = {}, maxPages = MAX_PAGES) {
+  const first = await submissionsApi.history({ ...query, page: 0, size: PAGE_SIZE })
   const pages = Math.min(first.totalPages, maxPages)
-  if (pages <= 1) return dedupe(first.content)
+  if (pages <= 1) return first.content
 
-  const rest = await Promise.allSettled(Array.from({ length: pages - 1 }, (_, index) => submissionsApi.history(index + 1, PAGE_SIZE)))
-  return dedupe(rest.reduce<SubmissionSummary[]>((all, item) => (item.status === 'fulfilled' ? all.concat(item.value.content) : all), first.content))
+  const rest = await Promise.allSettled(Array.from({ length: pages - 1 }, (_, index) => submissionsApi.history({ ...query, page: index + 1, size: PAGE_SIZE })))
+  return rest.reduce<SubmissionSummary[]>((all, item) => (item.status === 'fulfilled' ? all.concat(item.value.content) : all), first.content)
 }
