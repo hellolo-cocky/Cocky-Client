@@ -125,9 +125,9 @@ export default function ProblemsPage() {
     let active = true
     setError('')
     submissionsApi
-      .history(0, 10)
+      .history({ size: 10 })
       .then((data) => {
-        if (active) setSubmissions([...data.content].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)))
+        if (active) setSubmissions(data.content)
       })
       .catch((cause) => {
         if (active) setError(getApiErrorMessage(cause, '최근 풀이를 불러오지 못했어요.'))
