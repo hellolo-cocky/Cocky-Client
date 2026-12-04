@@ -98,7 +98,7 @@ export default function RetrospectPage() {
     const entries = Object.entries(stats)
     const max = entries.reduce((value, [, count]) => Math.max(value, count), 0)
     return entries.map(([key, count], index) => ({
-      label: toLevel(key),
+      label: key === 'EASY' || key === 'NORMAL' || key === 'HARD' ? toLevel(key) : key,
       count,
       ratio: max === 0 ? 0 : (count / max) * 100,
       color: barColors[index % barColors.length],
