@@ -2,14 +2,13 @@ import clsx from 'clsx'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
-import { learningApi, problemsApi } from '../api/services'
+import { learningApi, problemsApi, submissionsApi } from '../api/services'
 import ExampleBlock from '../components/problem/ExampleBlock'
 import LevelPill from '../components/ui/LevelPill'
 import Pill from '../components/ui/Pill'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { toLevel } from '../lib/problem'
 import { isExampleSection, parseProblemContent } from '../lib/problemContent'
-import { loadSubmissionHistory } from '../lib/submissionHistory'
 import { verdictLabel } from '../lib/verdict'
 import type { CurrentRound, Language, ProblemDetail, SubmissionSummary } from '../api/types'
 
@@ -91,10 +90,10 @@ export default function ProblemDetailPage() {
   useEffect(() => {
     if (tab !== 'submissions' || !Number.isInteger(id)) return
     let active = true
-    loadSubmissionHistory()
-      .then((content) => {
-        if (!active) return
-        setSubmissions(content.filter((item) => item.problemId === id).sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)))
+    submissionsApi
+      .history({ problemId: id, size: 20 })
+      .then((data) => {
+        if (active) setSubmissions(data.content)
       })
       .catch(() => undefined)
     return () => {
@@ -134,9 +133,13 @@ export default function ProblemDetailPage() {
   if (!problem) return <p className="pt-[40px] text-[15px] text-muted">문제를 불러오는 중이에요.</p>
 
   const stats = [
-    { label: '시간 제한', value: problem.timeLimitSec === undefined ? '—' : `${problem.timeLimitSec}초` },
+    { label: '시간 제한', value: problem.timeLimitMs === undefined ? '—' : `${problem.timeLimitMs / 1000}초` },
     { label: '메모리 제한', value: problem.memoryLimitMb === undefined ? '—' : `${problem.memoryLimitMb} MB` },
-    { label: '정답률', value: problem.accuracy === undefined ? '—' : `${problem.accuracy.toFixed(1)}%` },
+    {
+      label: '정답률',
+      value: problem.acceptanceRate === undefined || problem.acceptanceRate === null ? '—' : `${problem.acceptanceRate.toFixed(1)}%`,
+      hint: problem.attemptedUserCount === undefined ? undefined : `${problem.acceptedUserCount ?? 0}/${problem.attemptedUserCount}명`,
+    },
     { label: '제출', value: problem.submissionCount === undefined ? '—' : problem.submissionCount.toLocaleString('ko-KR') },
   ]
 
@@ -164,6 +167,7 @@ export default function ProblemDetailPage() {
             <div key={stat.label}>
               <span className="block text-[12px] font-medium text-subtle">{stat.label}</span>
               <strong className="text-[18px] font-bold text-ink">{stat.value}</strong>
+              {stat.hint && <span className="mt-[2px] block text-[12px] text-subtle">{stat.hint}</span>}
             </div>
           ))}
         </div>
