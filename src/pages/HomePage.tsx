@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import '../App.css'
-import { getApiErrorMessage, tokenStore } from '../api/client'
+import { getApiErrorMessage } from '../api/client'
 import { learningApi, problemsApi, submissionsApi } from '../api/services'
 import type { SubmissionResult } from '../api/types'
 import { useAuth } from '../auth/useAuth'
@@ -18,7 +18,7 @@ const levels = ['전체', 'Bronze', 'Normal', 'Gold'] as const
 
 export default function HomePage() {
   const navigate = useNavigate()
-  const { user, refresh } = useAuth()
+  const { user, isAuthenticated, refresh } = useAuth()
   const [query, setQuery] = useState('')
   const [level, setLevel] = useState<(typeof levels)[number]>('전체')
   const [sortPopular, setSortPopular] = useState(false)
@@ -31,7 +31,10 @@ export default function HomePage() {
   const [activeProblemId, setActiveProblemId] = useState(1001)
 
   useEffect(() => {
-    if (!tokenStore.getAccess()) return
+    if (!isAuthenticated) {
+      setProblems([])
+      return
+    }
     let active = true
     const difficulty = level === 'Bronze' ? 'EASY' : level === 'Normal' ? 'NORMAL' : level === 'Gold' ? 'HARD' : undefined
     problemsApi
@@ -55,7 +58,7 @@ export default function HomePage() {
     return () => {
       active = false
     }
-  }, [level, query, sortPopular, user])
+  }, [isAuthenticated, level, query, sortPopular])
 
   useEffect(() => {
     const firstProblem = problems[0]
@@ -135,7 +138,7 @@ export default function HomePage() {
           </button>
         </div>
         <div className="problem-grid" aria-live="polite">
-          {!tokenStore.getAccess() ? (
+          {!isAuthenticated ? (
             <p className="empty-state">문제 목록을 보려면 먼저 로그인해주세요.</p>
           ) : problemError ? (
             <p className="empty-state" role="alert">
