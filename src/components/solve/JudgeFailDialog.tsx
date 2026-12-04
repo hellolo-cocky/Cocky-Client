@@ -1,0 +1,49 @@
+import { useEffect, useRef } from 'react'
+
+type JudgeFailDialogProps = {
+  title: string
+  description: string
+  onEdit: () => void
+  onRetry: () => void
+  retrying?: boolean
+}
+
+export default function JudgeFailDialog({ title, description, onEdit, onRetry, retrying }: JudgeFailDialogProps) {
+  const retryRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    retryRef.current?.focus()
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onEdit()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [onEdit])
+
+  return (
+    <div className="fixed inset-0 z-100 flex items-center justify-center bg-ink/45 px-[24px]">
+      <div className="w-[400px] rounded-card bg-surface px-[36px] py-[34px] text-center shadow-card" role="alertdialog" aria-modal="true" aria-label={title}>
+        <span className="mx-auto flex size-[60px] items-center justify-center rounded-full bg-danger-soft text-[24px] font-bold text-danger" aria-hidden="true">
+          !
+        </span>
+        <h2 className="mt-[22px] text-[19px] font-bold text-ink">{title}</h2>
+        <p className="mt-[12px] text-[14px] leading-[1.6] whitespace-pre-line text-muted">{description}</p>
+
+        <div className="mt-[26px] flex gap-[12px]">
+          <button type="button" onClick={onEdit} className="h-[46px] flex-1 rounded-control border border-line bg-surface text-[15px] font-bold text-ink">
+            코드 수정
+          </button>
+          <button
+            ref={retryRef}
+            type="button"
+            onClick={onRetry}
+            disabled={retrying}
+            className="h-[46px] flex-1 rounded-control bg-brand text-[15px] font-bold text-white disabled:opacity-60"
+          >
+            {retrying ? '제출 중' : '다시 제출'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,211 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { getApiErrorMessage } from '../api/client'
+import { submissionsApi } from '../api/services'
+import CriterionCard from '../components/feedback/CriterionCard'
+import Pill from '../components/ui/Pill'
+import { AI_SCORE_MAX, splitFeedbackComment } from '../lib/feedback'
+import { scoreRule } from '../lib/judge'
+import { toLevel } from '../lib/problem'
+import { languageLabel } from '../lib/language'
+import { verdictLabel } from '../lib/verdict'
+import type { SubmissionDetail } from '../api/types'
+
+type AiFeedback = { timeComplexityScore: number; readabilityScore: number; originalityScore: number; comment: string }
+type FeedbackState = 'loading' | 'ready' | 'pending' | 'failed'
+
+export default function FeedbackPage() {
+  const { submissionId } = useParams()
+  const navigate = useNavigate()
+  const [submission, setSubmission] = useState<SubmissionDetail | null>(null)
+  const [feedback, setFeedback] = useState<AiFeedback | null>(null)
+  const [state, setState] = useState<FeedbackState>('loading')
+  const requestTokenRef = useRef(0)
+  const [error, setError] = useState('')
+
+  const id = Number(submissionId)
+  const valid = Boolean(submissionId) && Number.isInteger(id) && id > 0
+
+  useEffect(() => {
+    if (!valid) {
+      setError('존재하지 않는 제출이에요.')
+      return
+    }
+
+    let active = true
+    setError('')
+    setSubmission(null)
+    submissionsApi
+      .detail(id)
+      .then((detail) => {
+        if (active) setSubmission(detail)
+      })
+      .catch((cause) => {
+        if (active) setError(getApiErrorMessage(cause, '제출 정보를 불러오지 못했어요.'))
+      })
+    return () => {
+      active = false
+    }
+  }, [id, valid])
+
+  const loadFeedback = useCallback(async () => {
+    if (!valid) return
+    const token = requestTokenRef.current + 1
+    requestTokenRef.current = token
+    setState('loading')
+    try {
+      const data = await submissionsApi.feedback(id)
+      if (requestTokenRef.current !== token) return
+      if (!data) {
+        setState('pending')
+        return
+      }
+      setFeedback(data)
+      setState('ready')
+    } catch {
+      if (requestTokenRef.current === token) setState('failed')
+    }
+  }, [id, valid])
+
+  useEffect(() => {
+    void loadFeedback()
+  }, [loadFeedback])
+
+  const parsed = useMemo(() => splitFeedbackComment(feedback?.comment), [feedback])
+
+  const totalScore = useMemo(() => {
+    if (!feedback) return null
+    return feedback.timeComplexityScore + feedback.readabilityScore + feedback.originalityScore
+  }, [feedback])
+
+  if (error) {
+    return (
+      <p className="pt-[40px] text-[15px] text-danger" role="alert">
+        {error}
+      </p>
+    )
+  }
+
+  if (!submission) return <p className="pt-[40px] text-[15px] text-muted">제출 정보를 불러오는 중이에요.</p>
+
+  const accepted = submission.verdict === 'AC'
+  const baseScore = submission.aiScore === null ? submission.score : submission.score - submission.aiScore
+  const baseMax = scoreRule[toLevel(submission.difficulty)].base
+
+  return (
+    <div className="pt-[8px]">
+      <Link to={`/submissions/${submission.submissionId}`} className="text-[14px] font-semibold text-muted">
+        ‹ 채점 결과
+      </Link>
+      <h1 className="mt-[12px] text-[32px] font-bold text-ink">
+        {submission.problemId}번 {submission.problemTitle} AI 피드백
+      </h1>
+      <p className="mt-[12px] text-[14px] text-muted">
+        {accepted ? 'Accepted' : verdictLabel(submission.verdict)} · {languageLabel(submission.language)} · {new Date(submission.submittedAt).toLocaleString('ko-KR')} 제출
+      </p>
+
+      <div className="mt-[26px] flex items-start gap-[20px]">
+        {state === 'ready' && totalScore !== null ? (
+          <section className="w-[348px] shrink-0 rounded-card bg-surface px-[28px] py-[26px] shadow-card">
+            <h2 className="text-[15px] font-bold text-muted">총 AI 피드백 점수</h2>
+            <strong className="mt-[14px] block text-[46px] leading-[1.1] font-extrabold text-ink">
+              {totalScore.toFixed(2)}
+              <span className="ml-[10px] text-[17px] font-bold text-subtle">/ {AI_SCORE_MAX}점</span>
+            </strong>
+            <div className="mt-[22px] h-[8px] w-full overflow-hidden rounded-full bg-pill">
+              <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, (totalScore / AI_SCORE_MAX) * 100)}%` }} />
+            </div>
+
+            <div className="mt-[26px] border-t border-line pt-[22px]">
+              <h3 className="text-[15px] font-bold text-ink">한 줄 요약</h3>
+              <p className="mt-[12px] text-[14px] leading-[1.7] whitespace-pre-line text-muted">{parsed.summary || '요약이 아직 없어요.'}</p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => navigate('/problems')}
+              className="mt-[26px] h-[52px] w-full rounded-control bg-ink text-[15px] font-bold text-white"
+            >
+              다음 문제 풀기
+            </button>
+          </section>
+        ) : (
+          <section className="w-[348px] shrink-0 rounded-card bg-surface px-[28px] py-[26px] shadow-card">
+            <h2 className="text-[15px] font-bold text-ink">채점 결과</h2>
+            <Pill tone={accepted ? 'success' : 'danger'} className="mt-[14px]">
+              {accepted ? '✓ Accepted' : verdictLabel(submission.verdict)}
+            </Pill>
+
+            <dl className="mt-[22px] flex flex-col gap-[14px] text-[14px]">
+              <div className="flex items-center justify-between">
+                <dt className="text-muted">기본 점수</dt>
+                <dd className="font-bold text-ink">{baseScore.toFixed(2)} / {baseMax}</dd>
+              </div>
+              <div className="flex items-center justify-between">
+                <dt className="text-muted">AI 점수</dt>
+                <dd className="font-bold text-ink">{submission.aiScore === null ? '—' : submission.aiScore.toFixed(2)}</dd>
+              </div>
+              <div className="flex items-center justify-between">
+                <dt className="text-muted">제출 시각</dt>
+                <dd className="font-bold text-ink">{new Date(submission.submittedAt).toLocaleString('ko-KR')}</dd>
+              </div>
+            </dl>
+          </section>
+        )}
+
+        <div className="flex min-w-0 flex-1 flex-col gap-[14px]">
+          {state === 'ready' && feedback && (
+            <>
+              <CriterionCard title="시간복잡도 효율" score={feedback.timeComplexityScore} />
+              <CriterionCard title="코드 가독성" score={feedback.readabilityScore} />
+              <CriterionCard title="풀이 독창성" score={feedback.originalityScore} />
+
+              {parsed.suggestedCode && (
+                <section className="rounded-card bg-[#111827] px-[28px] py-[24px]">
+                  <h3 className="text-[14px] font-bold text-[#9aa6bd]">이렇게 바꿔 보세요</h3>
+                  <pre className="mt-[16px] overflow-x-auto font-mono text-[13px] leading-[1.9] text-[#e5ebf5]">{parsed.suggestedCode}</pre>
+                </section>
+              )}
+            </>
+          )}
+
+          {state === 'loading' && (
+            <section className="flex min-h-[380px] items-center justify-center rounded-card bg-surface shadow-card">
+              <p className="text-[15px] text-muted">AI 피드백을 불러오는 중이에요.</p>
+            </section>
+          )}
+
+          {state !== 'loading' && state !== 'ready' && (
+            <section className="flex min-h-[380px] flex-col items-center justify-center rounded-card bg-surface px-[40px] py-[60px] text-center shadow-card">
+              <span
+                className={`flex size-[58px] items-center justify-center rounded-full text-[22px] font-bold ${state === 'pending' ? 'bg-brand-soft text-brand' : 'bg-danger-soft text-danger'}`}
+                aria-hidden="true"
+              >
+                {state === 'pending' ? '…' : '!'}
+              </span>
+              <h2 className="mt-[22px] text-[19px] font-bold text-ink">{state === 'pending' ? 'AI 피드백을 만들고 있어요' : 'AI 피드백을 만들지 못했어요'}</h2>
+              <p className="mt-[12px] text-[14px] text-muted">
+                {state === 'pending' ? '조금만 기다렸다가 다시 확인해 주세요.' : '채점 결과는 저장됐어요. 피드백은 잠시 후 다시 만들 수 있어요.'}
+              </p>
+
+              <div className="mt-[26px] flex gap-[12px]">
+                <button
+                  type="button"
+                  onClick={() => navigate(`/submissions/${submission.submissionId}`)}
+                  className="h-[46px] rounded-control border border-line bg-surface px-[22px] text-[15px] font-bold text-ink"
+                >
+                  결과만 보기
+                </button>
+                <button type="button" onClick={() => void loadFeedback()} className="h-[46px] rounded-control bg-brand px-[22px] text-[15px] font-bold text-white">
+                  {state === 'pending' ? '다시 확인' : '다시 생성'}
+                </button>
+              </div>
+
+              {state === 'failed' && <p className="mt-[20px] text-[12px] text-subtle">여러 번 실패하면 관리자에게 알려 주세요.</p>}
+            </section>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
