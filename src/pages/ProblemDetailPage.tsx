@@ -1,0 +1,244 @@
+import clsx from 'clsx'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { getApiErrorMessage } from '../api/client'
+import { learningApi, problemsApi, submissionsApi } from '../api/services'
+import ExampleBlock from '../components/problem/ExampleBlock'
+import LevelPill from '../components/ui/LevelPill'
+import Pill from '../components/ui/Pill'
+import Tabs, { type TabItem } from '../components/ui/Tabs'
+import { toLevel } from '../lib/problem'
+import { isExampleSection, parseProblemContent } from '../lib/problemContent'
+import { verdictLabel } from '../lib/verdict'
+import type { CurrentRound, Language, ProblemDetail, SubmissionSummary } from '../api/types'
+
+type DetailTab = 'problem' | 'submissions'
+
+const detailTabs: TabItem<DetailTab>[] = [
+  { value: 'problem', label: '문제' },
+  { value: 'submissions', label: '제출 현황' },
+]
+
+const languages: { value: Language; label: string }[] = [
+  { value: 'PYTHON', label: 'Python' },
+  { value: 'C', label: 'C' },
+  { value: 'JAVA', label: 'Java' },
+]
+
+function formatRoundTime(value?: string) {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return '—'
+  const weekday = ['일', '월', '화', '수', '목', '금', '토'][date.getDay()]
+  return `${date.getMonth() + 1}월 ${date.getDate()}일 (${weekday}) ${date.getHours()}시`
+}
+
+export default function ProblemDetailPage() {
+  const { problemId } = useParams()
+  const navigate = useNavigate()
+  const [problem, setProblem] = useState<ProblemDetail | null>(null)
+  const [round, setRound] = useState<CurrentRound | null>(null)
+  const [submissions, setSubmissions] = useState<SubmissionSummary[]>([])
+  const [language, setLanguage] = useState<Language>('PYTHON')
+  const [tab, setTab] = useState<DetailTab>('problem')
+  const [error, setError] = useState('')
+
+  const id = Number(problemId)
+
+  useEffect(() => {
+    if (!problemId || !Number.isInteger(id) || id <= 0) {
+      setError('존재하지 않는 문제예요.')
+      return
+    }
+
+    let active = true
+    setError('')
+    problemsApi
+      .detail(id)
+      .then((detail) => {
+        if (!active) return
+        setProblem(detail)
+        setLanguage(detail.language)
+      })
+      .catch((cause) => {
+        if (active) setError(getApiErrorMessage(cause, '문제를 불러오지 못했어요.'))
+      })
+    return () => {
+      active = false
+    }
+  }, [id, problemId])
+
+  useEffect(() => {
+    let active = true
+    learningApi
+      .currentRound()
+      .then((data) => {
+        if (active) setRound(data)
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (tab !== 'submissions' || !Number.isInteger(id)) return
+    let active = true
+    submissionsApi
+      .history(0, 50)
+      .then((data) => {
+        if (!active) return
+        setSubmissions(data.content.filter((item) => item.problemId === id).sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)))
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [tab, id])
+
+  const sections = useMemo(() => (problem ? parseProblemContent(problem.content) : []), [problem])
+
+  const body = useMemo(() => {
+    const nodes: { kind: 'text' | 'examples'; items: { title: string; body: string }[] }[] = []
+    for (let index = 0; index < sections.length; index += 1) {
+      const section = sections[index]
+      if (!isExampleSection(section.title)) {
+        nodes.push({ kind: 'text', items: [section] })
+        continue
+      }
+      const next = sections[index + 1]
+      if (next && isExampleSection(next.title)) {
+        nodes.push({ kind: 'examples', items: [section, next] })
+        index += 1
+      } else {
+        nodes.push({ kind: 'examples', items: [section] })
+      }
+    }
+    return nodes
+  }, [sections])
+
+  if (error) {
+    return (
+      <p className="pt-[40px] text-[15px] text-danger" role="alert">
+        {error}
+      </p>
+    )
+  }
+
+  if (!problem) return <p className="pt-[40px] text-[15px] text-muted">문제를 불러오는 중이에요.</p>
+
+  const stats = [
+    { label: '시간 제한', value: problem.timeLimitSec === undefined ? '—' : `${problem.timeLimitSec}초` },
+    { label: '메모리 제한', value: problem.memoryLimitMb === undefined ? '—' : `${problem.memoryLimitMb} MB` },
+    { label: '정답률', value: problem.accuracy === undefined ? '—' : `${problem.accuracy.toFixed(1)}%` },
+    { label: '제출', value: problem.submissionCount === undefined ? '—' : problem.submissionCount.toLocaleString('ko-KR') },
+  ]
+
+  return (
+    <div className="pt-[8px]">
+      <Link to="/problems?tab=list" className="text-[14px] font-semibold text-muted">
+        ‹ 문제 목록
+      </Link>
+
+      <div className="mt-[14px] flex items-start">
+        <div>
+          <LevelPill level={toLevel(problem.difficulty)} />
+          <h1 className="mt-[12px] text-[32px] font-bold text-ink">
+            {problem.problemId}번 {problem.title}
+          </h1>
+          <div className="mt-[14px] flex gap-[6px]">
+            {(problem.tags ?? []).map((tag) => (
+              <Pill key={tag}>{tag}</Pill>
+            ))}
+          </div>
+        </div>
+
+        <div className="ml-auto flex gap-[56px] pt-[26px]">
+          {stats.map((stat) => (
+            <div key={stat.label}>
+              <span className="block text-[12px] font-medium text-subtle">{stat.label}</span>
+              <strong className="text-[18px] font-bold text-ink">{stat.value}</strong>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <Tabs className="mt-[24px]" items={detailTabs} value={tab} onChange={setTab} />
+
+      <div className="mt-[18px] flex items-start gap-[20px]">
+        <section className="min-h-[620px] flex-1 rounded-card bg-surface px-[30px] py-[30px] shadow-card">
+          {tab === 'problem' ? (
+            <div className="flex flex-col gap-[30px]">
+              {body.map((node, index) =>
+                node.kind === 'text' ? (
+                  <div key={`${node.items[0].title}-${index}`}>
+                    <h2 className="text-[17px] font-bold text-ink">{node.items[0].title}</h2>
+                    <p className="mt-[12px] text-[15px] leading-[1.8] whitespace-pre-wrap text-ink">{node.items[0].body}</p>
+                  </div>
+                ) : (
+                  <div key={`${node.items[0].title}-${index}`} className="grid grid-cols-2 gap-[20px]">
+                    {node.items.map((item) => (
+                      <ExampleBlock key={item.title} title={item.title} body={item.body} />
+                    ))}
+                  </div>
+                ),
+              )}
+              {body.length === 0 && <p className="text-[15px] text-muted">문제 내용이 아직 없어요.</p>}
+            </div>
+          ) : (
+            <div className="flex flex-col gap-[12px]">
+              {submissions.map((submission) => (
+                <div key={submission.submissionId} className="flex items-center rounded-control bg-pill px-[18px] py-[14px]">
+                  <span className="text-[14px] font-bold text-ink">{verdictLabel(submission.verdict)}</span>
+                  <span className="ml-[14px] text-[13px] text-muted">{submission.language}</span>
+                  <span className="ml-auto text-[13px] text-subtle">{new Date(submission.submittedAt).toLocaleString('ko-KR')}</span>
+                </div>
+              ))}
+              {submissions.length === 0 && <p className="text-[15px] text-muted">아직 이 문제에 제출한 기록이 없어요.</p>}
+            </div>
+          )}
+        </section>
+
+        <aside className="w-[420px] shrink-0 rounded-card bg-surface px-[28px] py-[28px] shadow-card">
+          <h2 className="text-[16px] font-bold text-ink">언어 선택</h2>
+          <div className="mt-[16px] flex gap-[10px]">
+            {languages.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                aria-pressed={item.value === language}
+                onClick={() => setLanguage(item.value)}
+                className={clsx(
+                  'rounded-full px-[20px] py-[9px] text-[14px] font-bold',
+                  item.value === language ? 'border border-brand bg-brand-soft text-brand' : 'border border-line bg-surface text-ink',
+                )}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-[24px] border-t border-line pt-[20px]">
+            <div className="flex items-center justify-between text-[14px]">
+              <span className="text-muted">공개</span>
+              <strong className="font-bold text-ink">{formatRoundTime(round?.openAt)}</strong>
+            </div>
+            <div className="mt-[12px] flex items-center justify-between text-[14px]">
+              <span className="text-muted">마감</span>
+              <strong className="font-bold text-ink">{formatRoundTime(round?.closeAt)}</strong>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => navigate(`/problems/${problem.problemId}/solve?language=${language}`)}
+            className="mt-[24px] h-[56px] w-full rounded-control bg-brand text-[16px] font-bold text-white"
+          >
+            풀이 시작
+          </button>
+          <p className="mt-[14px] text-center text-[13px] text-subtle">풀이를 시작하면 마감까지 다시 들어올 수 있어요.</p>
+        </aside>
+      </div>
+    </div>
+  )
+}
