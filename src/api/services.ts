@@ -35,8 +35,9 @@ export const submissionsApi = {
   run(request: { language: SubmissionRequest['language']; code: string; stdin?: string }) {
     return api.post<CodeRunResult>('/run', request).then(({ data }) => data)
   },
-  history(page = 0, size = 20) {
-    return api.get<SubmissionPage>('/submissions/me', { params: { page, size } }).then(({ data }) => data)
+  history(params: { page?: number; size?: number; problemId?: number; from?: string; to?: string } = {}) {
+    const { page = 0, size = 20, problemId, from, to } = params
+    return api.get<SubmissionPage>('/submissions/me', { params: { page, size, problemId, from, to } }).then(({ data }) => data)
   },
   detail(submissionId: number) {
     return api.get<SubmissionDetail>(`/submissions/me/${submissionId}`).then(({ data }) => data)
