@@ -15,9 +15,26 @@ export type ProblemSummary = {
 }
 
 export type ProblemListItem = ProblemSummary & { tags: string[] }
-export type ProblemPage = { content: ProblemListItem[]; page: number; totalPages: number }
-export type ProblemDetail = ProblemSummary & { content: string }
+export type ProblemPage = { content: ProblemListItem[]; page: number; totalPages: number; totalElements?: number }
+export type ProblemDetail = ProblemSummary & {
+  content: string
+  tags?: string[]
+  timeLimitMs?: number
+  memoryLimitMb?: number
+  acceptanceRate?: number | null
+  submissionCount?: number
+  acceptedUserCount?: number
+  attemptedUserCount?: number
+}
 export type RoundProblems = { roundId: number; problems: ProblemSummary[] }
+
+export type SignUpRequest = {
+  name: string
+  loginId: string
+  password: string
+  generation: number
+  department: string
+}
 
 export type SubmissionRequest = {
   problemId: number
@@ -78,7 +95,7 @@ export type SubmissionDetail = SubmissionSummary & {
   comment: string | null
 }
 
-export type RankingEntry = { rank: number; userId: number; nickname: string; score: number }
+export type RankingEntry = { rank: number; userId: number; nickname: string; score: number; rankChange?: number | null; solvedCount?: number }
 export type RankingList = { rankings: RankingEntry[] }
 export type CurrentRound = { roundId: number; openAt: string; closeAt: string; isSunday: boolean }
 export type Topic = { topicOrder: number; topic: string }
@@ -100,4 +117,35 @@ export type PeriodFeedback = {
   wrongTypeStats: Record<string, number>
   aiSummary: string
   studyRecommend: string | null
+}
+
+export type BoardCategory = 'QUESTION' | 'INFO' | 'NOTICE'
+
+export type BoardPost = {
+  postId: number
+  category: BoardCategory
+  title: string
+  summary: string
+  authorName: string
+  createdAt: string
+  commentCount: number
+  viewCount: number
+}
+
+export type BoardPostPage = { content: BoardPost[]; page: number; totalPages: number }
+
+export type RetrospectMood = 'GOOD' | 'SOSO' | 'HARD'
+
+export type Retrospect = {
+  retrospectId: number
+  weekStart: string
+  mood: RetrospectMood
+  wentWell: string
+  nextPlan: string
+}
+
+export type RetrospectRequest = {
+  mood: RetrospectMood
+  wentWell: string
+  nextPlan: string
 }
