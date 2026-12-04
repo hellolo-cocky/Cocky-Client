@@ -95,7 +95,7 @@ export type SubmissionDetail = SubmissionSummary & {
   comment: string | null
 }
 
-export type RankingEntry = { rank: number; userId: number; nickname: string; score: number }
+export type RankingEntry = { rank: number; userId: number; nickname: string; score: number; rankChange?: number | null; solvedCount?: number }
 export type RankingList = { rankings: RankingEntry[] }
 export type CurrentRound = { roundId: number; openAt: string; closeAt: string; isSunday: boolean }
 export type Topic = { topicOrder: number; topic: string }
