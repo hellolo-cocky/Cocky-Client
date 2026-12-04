@@ -19,10 +19,12 @@ export type ProblemPage = { content: ProblemListItem[]; page: number; totalPages
 export type ProblemDetail = ProblemSummary & {
   content: string
   tags?: string[]
-  timeLimitSec?: number
+  timeLimitMs?: number
   memoryLimitMb?: number
-  accuracy?: number
+  acceptanceRate?: number | null
   submissionCount?: number
+  acceptedUserCount?: number
+  attemptedUserCount?: number
 }
 export type RoundProblems = { roundId: number; problems: ProblemSummary[] }
 
@@ -93,7 +95,7 @@ export type SubmissionDetail = SubmissionSummary & {
   comment: string | null
 }
 
-export type RankingEntry = { rank: number; userId: number; nickname: string; score: number }
+export type RankingEntry = { rank: number; userId: number; nickname: string; score: number; rankChange?: number | null; solvedCount?: number }
 export type RankingList = { rankings: RankingEntry[] }
 export type CurrentRound = { roundId: number; openAt: string; closeAt: string; isSunday: boolean }
 export type Topic = { topicOrder: number; topic: string }

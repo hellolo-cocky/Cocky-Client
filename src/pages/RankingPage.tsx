@@ -6,7 +6,7 @@ import { learningApi, rankingsApi } from '../api/services'
 import Podium from '../components/ranking/Podium'
 import PageHeading from '../components/ui/PageHeading'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
-import { daysUntil, initials, monthlyRevealAt, monthlyRevealLabel, twoDayRangeLabel, weekRangeLabel } from '../lib/ranking'
+import { daysUntil, initials, monthlyRevealAt, monthlyRevealLabel, rankChangeLabel, twoDayRangeLabel, weekRangeLabel } from '../lib/ranking'
 import type { PeriodType, RankingEntry, UserMe } from '../api/types'
 
 function buildTabs(monthlyLocked: boolean): TabItem<PeriodType>[] {
@@ -15,6 +15,13 @@ function buildTabs(monthlyLocked: boolean): TabItem<PeriodType>[] {
     { value: 'WEEKLY', label: '주간' },
     { value: 'MONTHLY', label: monthlyLocked ? '월간 🔒' : '월간' },
   ]
+}
+
+const rankChangeToneClass = {
+  up: 'text-success',
+  down: 'text-danger',
+  brand: 'text-brand',
+  muted: 'text-muted',
 }
 
 function isPeriod(value: string | null): value is PeriodType {
@@ -143,8 +150,10 @@ export default function RankingPage() {
                               </strong>
                             </span>
                           </td>
-                          <td className="px-[12px] py-[14px] text-muted">—</td>
-                          <td className="px-[12px] py-[14px] text-muted">-</td>
+                          <td className="px-[12px] py-[14px] text-muted">{entry.solvedCount === undefined ? '—' : `${entry.solvedCount}문제`}</td>
+                          <td className={clsx('px-[12px] py-[14px] font-bold', rankChangeToneClass[rankChangeLabel(entry.rankChange).tone])}>
+                            {rankChangeLabel(entry.rankChange).text}
+                          </td>
                           <td className={clsx('rounded-r-control px-[12px] py-[14px] text-right font-bold', isMine ? 'text-brand' : 'text-ink')}>{entry.score}점</td>
                         </tr>
                       )
@@ -173,7 +182,11 @@ export default function RankingPage() {
                   <dl className="mt-[26px] flex flex-col gap-[14px] border-t border-line pt-[22px] text-[14px]">
                     <div className="flex items-center justify-between">
                       <dt className="text-muted">해결 문제</dt>
-                      <dd className="font-bold text-ink">—</dd>
+                      <dd className="font-bold text-ink">{mine.solvedCount === undefined ? '—' : `${mine.solvedCount}문제`}</dd>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <dt className="text-muted">지난 기간보다</dt>
+                      <dd className={clsx('font-bold', rankChangeToneClass[rankChangeLabel(mine.rankChange).tone])}>{rankChangeLabel(mine.rankChange).text}</dd>
                     </div>
                     <div className="flex items-center justify-between">
                       <dt className="text-muted">점수</dt>

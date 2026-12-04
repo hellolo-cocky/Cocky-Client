@@ -36,3 +36,11 @@ export function daysUntil(target: Date, now: Date) {
 export function monthlyRevealLabel(target: Date) {
   return `${target.getMonth() + 1}월 ${target.getDate()}일 (일) 0시`
 }
+
+export function rankChangeLabel(rankChange: number | null | undefined) {
+  if (rankChange === undefined) return { text: '-', tone: 'muted' as const }
+  if (rankChange === null) return { text: 'NEW', tone: 'brand' as const }
+  if (rankChange > 0) return { text: `▲${rankChange}`, tone: 'up' as const }
+  if (rankChange < 0) return { text: `▼${Math.abs(rankChange)}`, tone: 'down' as const }
+  return { text: '-', tone: 'muted' as const }
+}
