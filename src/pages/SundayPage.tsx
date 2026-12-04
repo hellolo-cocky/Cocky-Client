@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
-import { learningApi, rankingsApi, submissionsApi } from '../api/services'
+import { learningApi, rankingsApi } from '../api/services'
 import Podium from '../components/ranking/Podium'
 import SundayFeedbackRow from '../components/sunday/SundayFeedbackRow'
 import SundayNotice from '../components/sunday/SundayNotice'
@@ -12,6 +12,7 @@ import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { useSundayMode } from '../hooks/useSundayMode'
 import { initials, weekRangeLabel } from '../lib/ranking'
 import { startOfWeek } from '../lib/schedule'
+import { loadSubmissionHistory } from '../lib/submissionHistory'
 import type { RankingEntry, SubmissionSummary, UserMe } from '../api/types'
 
 type ViewValue = 'feedback' | 'ranking'
@@ -22,21 +23,9 @@ const tabs: TabItem<ViewValue>[] = [
 ]
 
 const PAGE_SIZE = 5
-const HISTORY_SIZE = 100
-const HISTORY_MAX_PAGES = 5
 
 function isView(value: string | null): value is ViewValue {
   return value === 'feedback' || value === 'ranking'
-}
-
-/** 제출 내역 정렬 순서를 보장받지 못해서, 이번 주 제출을 놓치지 않도록 여러 페이지를 모아요. */
-async function loadHistory() {
-  const first = await submissionsApi.history(0, HISTORY_SIZE)
-  const pages = Math.min(first.totalPages, HISTORY_MAX_PAGES)
-  if (pages <= 1) return first.content
-
-  const rest = await Promise.allSettled(Array.from({ length: pages - 1 }, (_, index) => submissionsApi.history(index + 1, HISTORY_SIZE)))
-  return rest.reduce<SubmissionSummary[]>((all, item) => (item.status === 'fulfilled' ? all.concat(item.value.content) : all), first.content)
 }
 
 export default function SundayPage() {
@@ -91,7 +80,7 @@ export default function SundayPage() {
   useEffect(() => {
     let active = true
     setHistoryError('')
-    loadHistory()
+    loadSubmissionHistory()
       .then((content) => {
         if (active) setSubmissions(content)
       })
