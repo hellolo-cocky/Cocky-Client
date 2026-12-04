@@ -97,11 +97,21 @@ export default function RetrospectPage() {
     const stats = feedback?.difficultyStats ?? {}
     const entries = Object.entries(stats)
     const max = entries.reduce((value, [, count]) => Math.max(value, count), 0)
-    return entries.map(([label, count], index) => ({ label, count, ratio: max === 0 ? 0 : (count / max) * 100, color: barColors[index % barColors.length] }))
+    return entries.map(([key, count], index) => ({
+      label: toLevel(key),
+      count,
+      ratio: max === 0 ? 0 : (count / max) * 100,
+      color: barColors[index % barColors.length],
+    }))
   }, [feedback])
 
   const wrongNotes = useMemo<WrongNote[]>(() => {
-    const solvedProblems = new Set(submissions.filter((item) => item.verdict === 'AC').map((item) => item.problemId))
+    const latestAcceptedAt = new Map<number, string>()
+    for (const item of submissions) {
+      if (item.verdict !== 'AC') continue
+      const current = latestAcceptedAt.get(item.problemId)
+      if (!current || current.localeCompare(item.submittedAt) < 0) latestAcceptedAt.set(item.problemId, item.submittedAt)
+    }
     const seen = new Set<number>()
     const notes: WrongNote[] = []
     for (const item of [...submissions].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))) {
@@ -113,11 +123,16 @@ export default function RetrospectPage() {
         problemTitle: item.problemTitle,
         level: toLevel(item.difficulty),
         verdict: item.verdict,
-        solved: solvedProblems.has(item.problemId),
+        solved: (latestAcceptedAt.get(item.problemId) ?? '').localeCompare(item.submittedAt) > 0,
       })
     }
     return notes
   }, [submissions])
+
+  const thisWeekRetrospect = useMemo(
+    () => retrospects.find((item) => new Date(item.weekStart).getTime() >= weekStart.getTime()) ?? null,
+    [retrospects, weekStart],
+  )
 
   const lastRetrospect = useMemo(() => {
     const previous = retrospects.filter((item) => new Date(item.weekStart).getTime() < weekStart.getTime())
@@ -205,6 +220,8 @@ export default function RetrospectPage() {
 
               {writing ? (
                 <RetrospectForm busy={saving} error={formError} onCancel={() => setWriting(false)} onSubmit={saveRetrospect} />
+              ) : thisWeekRetrospect ? (
+                <p className="mt-[24px] text-[14px] text-muted">이번 주 회고를 이미 남겼어요.</p>
               ) : (
                 <button
                   type="button"
