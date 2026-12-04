@@ -38,6 +38,7 @@ export default function ProblemDetailPage() {
   const navigate = useNavigate()
   const [problem, setProblem] = useState<ProblemDetail | null>(null)
   const [round, setRound] = useState<CurrentRound | null>(null)
+  const [inCurrentRound, setInCurrentRound] = useState(false)
   const [submissions, setSubmissions] = useState<SubmissionSummary[]>([])
   const [language, setLanguage] = useState<Language>('PYTHON')
   const [tab, setTab] = useState<DetailTab>('problem')
@@ -70,17 +71,21 @@ export default function ProblemDetailPage() {
   }, [id, problemId])
 
   useEffect(() => {
+    if (!Number.isInteger(id)) return
     let active = true
-    learningApi
-      .currentRound()
-      .then((data) => {
-        if (active) setRound(data)
+    setTab('problem')
+    setInCurrentRound(false)
+    Promise.all([learningApi.currentRound(), problemsApi.currentRound()])
+      .then(([current, roundProblems]) => {
+        if (!active) return
+        setRound(current)
+        setInCurrentRound(roundProblems.problems.some((item) => item.problemId === id))
       })
       .catch(() => undefined)
     return () => {
       active = false
     }
-  }, [])
+  }, [id])
 
   useEffect(() => {
     if (tab !== 'submissions' || !Number.isInteger(id)) return
@@ -222,11 +227,11 @@ export default function ProblemDetailPage() {
           <div className="mt-[24px] border-t border-line pt-[20px]">
             <div className="flex items-center justify-between text-[14px]">
               <span className="text-muted">공개</span>
-              <strong className="font-bold text-ink">{formatRoundTime(round?.openAt)}</strong>
+              <strong className="font-bold text-ink">{inCurrentRound ? formatRoundTime(round?.openAt) : '—'}</strong>
             </div>
             <div className="mt-[12px] flex items-center justify-between text-[14px]">
               <span className="text-muted">마감</span>
-              <strong className="font-bold text-ink">{formatRoundTime(round?.closeAt)}</strong>
+              <strong className="font-bold text-ink">{inCurrentRound ? formatRoundTime(round?.closeAt) : '—'}</strong>
             </div>
           </div>
 
@@ -237,7 +242,7 @@ export default function ProblemDetailPage() {
           >
             풀이 시작
           </button>
-          <p className="mt-[14px] text-center text-[13px] text-subtle">풀이를 시작하면 마감까지 다시 들어올 수 있어요.</p>
+          <p className="mt-[14px] text-center text-[13px] text-subtle">{inCurrentRound ? '풀이를 시작하면 마감까지 다시 들어올 수 있어요.' : '이번 회차 문제가 아니라 연습으로 풀어볼 수 있어요.'}</p>
         </aside>
       </div>
     </div>

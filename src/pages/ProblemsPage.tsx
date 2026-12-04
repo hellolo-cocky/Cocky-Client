@@ -62,7 +62,7 @@ export default function ProblemsPage() {
   const [level, setLevel] = useState<LevelFilter>('전체')
   const [sort, setSort] = useState<SortOption>('accuracyAsc')
   const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
 
   const changeTab = (value: TabValue) => {
     setError('')
