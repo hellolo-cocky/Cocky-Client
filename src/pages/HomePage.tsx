@@ -62,8 +62,9 @@ export default function HomePage() {
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
 
-  const loadRecord = useCallback(async () => {
+  const loadRecord = useCallback(async (isActive: () => boolean = () => true) => {
     const [history, feedback] = await Promise.allSettled([submissionsApi.history(0, 50), learningApi.periodicFeedback('WEEKLY')])
+    if (!isActive()) return
     setSubmissions(history.status === 'fulfilled' ? history.value.content : [])
     setWeekly(feedback.status === 'fulfilled' ? feedback.value : null)
   }, [])
@@ -77,7 +78,7 @@ export default function HomePage() {
     }
     let active = true
     problemsApi.currentRound().then((result) => active && setRound(result)).catch(() => active && setRound(null))
-    void loadRecord()
+    void loadRecord(() => active)
     return () => {
       active = false
     }
@@ -166,6 +167,21 @@ export default function HomePage() {
   const streakDays = useMemo(() => countStreakDays(submissions.map((item) => item.submittedAt)), [submissions])
   const weekdays = useMemo(() => weekdayCounts(submissions.map((item) => item.submittedAt)), [submissions])
   const rankLabel = myRanking ? `전체 ${myRanking.rank}위` : '랭킹 집계 중'
+
+  useEffect(() => {
+    if (!latestSubmission) {
+      setCode(defaultCode)
+      return
+    }
+    let active = true
+    submissionsApi
+      .detail(latestSubmission.submissionId)
+      .then((detail) => active && setCode(detail.code || defaultCode))
+      .catch(() => active && setCode(defaultCode))
+    return () => {
+      active = false
+    }
+  }, [latestSubmission])
 
   const handleSubmit = useCallback(async () => {
     if (!solvingProblem || !latestSubmission) return

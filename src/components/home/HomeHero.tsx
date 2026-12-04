@@ -129,7 +129,7 @@ function SundayPreview({ weekdays, lastFeedback }: { weekdays: HeroWeekday[]; la
           {weekdays.map((day, index) => (
             <div key={day.label} className={clsx('h-[72px] w-[52px] rounded-control pt-[10px] text-center', index === 6 ? 'bg-[#0d6b6b] text-white' : 'bg-pill')}>
               <span className={clsx('block text-[13px] font-semibold', index === 6 ? 'text-white' : 'text-muted')}>{day.label}</span>
-              <span className={clsx('mt-[6px] block text-[20px] font-bold', index === 6 ? 'text-[13px] text-white' : 'text-ink')}>{index === 6 ? '열람' : day.count}</span>
+              <span className={clsx('mt-[6px] block font-bold', index === 6 ? 'text-[13px] text-white' : 'text-[20px] text-ink')}>{index === 6 ? '열람' : day.count}</span>
             </div>
           ))}
         </div>
