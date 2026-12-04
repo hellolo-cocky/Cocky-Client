@@ -2,13 +2,14 @@ import clsx from 'clsx'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
-import { learningApi, problemsApi, submissionsApi } from '../api/services'
+import { learningApi, problemsApi } from '../api/services'
 import ExampleBlock from '../components/problem/ExampleBlock'
 import LevelPill from '../components/ui/LevelPill'
 import Pill from '../components/ui/Pill'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { toLevel } from '../lib/problem'
 import { isExampleSection, parseProblemContent } from '../lib/problemContent'
+import { loadSubmissionHistory } from '../lib/submissionHistory'
 import { verdictLabel } from '../lib/verdict'
 import type { CurrentRound, Language, ProblemDetail, SubmissionSummary } from '../api/types'
 
@@ -90,11 +91,10 @@ export default function ProblemDetailPage() {
   useEffect(() => {
     if (tab !== 'submissions' || !Number.isInteger(id)) return
     let active = true
-    submissionsApi
-      .history(0, 50)
-      .then((data) => {
+    loadSubmissionHistory()
+      .then((content) => {
         if (!active) return
-        setSubmissions(data.content.filter((item) => item.problemId === id).sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)))
+        setSubmissions(content.filter((item) => item.problemId === id).sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)))
       })
       .catch(() => undefined)
     return () => {

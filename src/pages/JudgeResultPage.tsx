@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { submissionsApi } from '../api/services'
@@ -6,6 +6,7 @@ import Pill from '../components/ui/Pill'
 import { languageLabel } from '../lib/language'
 import { maxScore, scoreRule } from '../lib/judge'
 import { toLevel, type ProblemLevel } from '../lib/problem'
+import { loadSubmissionHistory } from '../lib/submissionHistory'
 import { verdictLabel } from '../lib/verdict'
 import type { SubmissionDetail, SubmissionSummary } from '../api/types'
 
@@ -23,37 +24,39 @@ export default function JudgeResultPage() {
   const [submission, setSubmission] = useState<SubmissionDetail | null>(null)
   const [history, setHistory] = useState<SubmissionSummary[]>([])
   const [error, setError] = useState('')
+  const [refreshing, setRefreshing] = useState(false)
+  const detailTokenRef = useRef(0)
 
   const id = Number(submissionId)
 
-  useEffect(() => {
-    if (!submissionId || !Number.isInteger(id) || id <= 0) {
+  const valid = Boolean(submissionId) && Number.isInteger(id) && id > 0
+
+  const loadDetail = useCallback(async () => {
+    if (!valid) {
       setError('존재하지 않는 제출이에요.')
       return
     }
-
-    let active = true
+    const token = detailTokenRef.current + 1
+    detailTokenRef.current = token
     setError('')
-    setSubmission(null)
-    submissionsApi
-      .detail(id)
-      .then((detail) => {
-        if (active) setSubmission(detail)
-      })
-      .catch((cause) => {
-        if (active) setError(getApiErrorMessage(cause, '채점 결과를 불러오지 못했어요.'))
-      })
-    return () => {
-      active = false
+    try {
+      const detail = await submissionsApi.detail(id)
+      if (detailTokenRef.current === token) setSubmission(detail)
+    } catch (cause) {
+      if (detailTokenRef.current === token) setError(getApiErrorMessage(cause, '채점 결과를 불러오지 못했어요.'))
     }
-  }, [id, submissionId])
+  }, [id, valid])
+
+  useEffect(() => {
+    setSubmission(null)
+    void loadDetail()
+  }, [loadDetail])
 
   useEffect(() => {
     let active = true
-    submissionsApi
-      .history(0, 100)
-      .then((data) => {
-        if (active) setHistory(data.content)
+    loadSubmissionHistory()
+      .then((content) => {
+        if (active) setHistory(content)
       })
       .catch(() => undefined)
     return () => {
@@ -82,7 +85,14 @@ export default function JudgeResultPage() {
 
   const level = toLevel(submission.difficulty)
   const accepted = submission.verdict === 'AC'
+  const pending = submission.verdict === 'PENDING'
   const total = maxScore(level)
+
+  const refresh = async () => {
+    setRefreshing(true)
+    await loadDetail()
+    setRefreshing(false)
+  }
 
   return (
     <div className="pt-[8px]">
@@ -92,23 +102,35 @@ export default function JudgeResultPage() {
       <h1 className="mt-[12px] text-[32px] font-bold text-ink">채점 결과</h1>
 
       <section
-        className={`mt-[26px] flex items-center rounded-card px-[36px] py-[34px] ${accepted ? 'bg-[linear-gradient(104deg,#e9f8ef_0%,#f4fbf7_100%)]' : 'bg-[linear-gradient(104deg,#fdeeee_0%,#fdf6f6_100%)]'}`}
+        className={`mt-[26px] flex items-center rounded-card px-[36px] py-[34px] ${pending ? 'bg-[linear-gradient(104deg,#eef1f7_0%,#f8f9fc_100%)]' : accepted ? 'bg-[linear-gradient(104deg,#e9f8ef_0%,#f4fbf7_100%)]' : 'bg-[linear-gradient(104deg,#fdeeee_0%,#fdf6f6_100%)]'}`}
       >
         <span
-          className={`flex size-[52px] shrink-0 items-center justify-center rounded-full text-[22px] font-bold text-white ${accepted ? 'bg-success' : 'bg-danger'}`}
+          className={`flex size-[52px] shrink-0 items-center justify-center rounded-full text-[22px] font-bold text-white ${pending ? 'bg-line-strong' : accepted ? 'bg-success' : 'bg-danger'}`}
           aria-hidden="true"
         >
-          {accepted ? '✓' : '!'}
+          {pending ? '◷' : accepted ? '✓' : '!'}
         </span>
 
         <div className="ml-[24px]">
-          <h2 className={`text-[26px] font-extrabold ${accepted ? 'text-success' : 'text-danger'}`}>{accepted ? 'Accepted' : verdictLabel(submission.verdict)}</h2>
+          <h2 className={`text-[26px] font-extrabold ${pending ? 'text-ink' : accepted ? 'text-success' : 'text-danger'}`}>
+            {accepted ? 'Accepted' : verdictLabel(submission.verdict)}
+          </h2>
           <p className="mt-[8px] text-[14px] text-muted">
-            {accepted ? '모든 테스트를 통과했어요' : '다시 제출해 볼 수 있어요'} · {languageLabel(submission.language)} ·{' '}
+            {pending ? '채점이 끝나면 점수가 올라와요' : accepted ? '모든 테스트를 통과했어요' : '다시 제출해 볼 수 있어요'} · {languageLabel(submission.language)} ·{' '}
             {new Date(submission.submittedAt).toLocaleString('ko-KR')}
           </p>
 
           <div className="mt-[18px] flex gap-[10px]">
+            {pending && (
+              <button
+                type="button"
+                onClick={refresh}
+                disabled={refreshing}
+                className="h-[42px] rounded-control bg-ink px-[20px] text-[14px] font-bold text-white disabled:opacity-55"
+              >
+                {refreshing ? '확인 중' : '채점 결과 새로고침'}
+              </button>
+            )}
             <Link
               to={`/submissions/${submission.submissionId}/feedback`}
               className="h-[42px] rounded-control bg-brand px-[20px] text-[14px] leading-[42px] font-bold text-white"
