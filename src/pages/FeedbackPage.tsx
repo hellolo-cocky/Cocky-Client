@@ -34,6 +34,7 @@ export default function FeedbackPage() {
 
     let active = true
     setError('')
+    setSubmission(null)
     submissionsApi
       .detail(id)
       .then((detail) => {
