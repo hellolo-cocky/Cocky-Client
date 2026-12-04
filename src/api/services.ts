@@ -2,7 +2,7 @@ import { api, tokenStore } from './client'
 import type {
   CodeRunResult, CurrentRound, FeedbackPeriod, PeriodFeedback, ProblemDetail, ProblemPage,
   BoardPost, BoardPostPage, BoardCategory,
-  RankingList, RankingScope, PeriodType, RoundProblems, SubmissionDetail, SubmissionPage,
+  RankingList, RankingScope, PeriodType, Retrospect, RetrospectRequest, RoundProblems, SubmissionDetail, SubmissionPage,
   SignUpRequest, SubmissionRequest, SubmissionResult, Topic, UserMe,
 } from './types'
 
@@ -79,6 +79,15 @@ export const boardApi = {
   },
   popular() {
     return api.get<BoardPost[]>('/posts/popular').then(({ data }) => data)
+  },
+}
+
+export const retrospectApi = {
+  recent(size = 2) {
+    return api.get<Retrospect[]>('/retrospects/me', { params: { size } }).then(({ data }) => data)
+  },
+  write(request: RetrospectRequest) {
+    return api.post<Retrospect>('/retrospects', request).then(({ data }) => data)
   },
 }
 

@@ -131,3 +131,19 @@ export type BoardPost = {
 }
 
 export type BoardPostPage = { content: BoardPost[]; page: number; totalPages: number }
+
+export type RetrospectMood = 'GOOD' | 'SOSO' | 'HARD'
+
+export type Retrospect = {
+  retrospectId: number
+  weekStart: string
+  mood: RetrospectMood
+  wentWell: string
+  nextPlan: string
+}
+
+export type RetrospectRequest = {
+  mood: RetrospectMood
+  wentWell: string
+  nextPlan: string
+}

@@ -1,22 +1,17 @@
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout'
 import BoardPage from './pages/BoardPage'
-import HomePage from './pages/HomePage'
-import LearningPage from './LearningPage'
-import LoginPage from './pages/LoginPage'
 import FeedbackPage from './pages/FeedbackPage'
+import HomePage from './pages/HomePage'
 import JudgeResultPage from './pages/JudgeResultPage'
+import LoginPage from './pages/LoginPage'
+import RetrospectPage from './pages/RetrospectPage'
 import ProblemDetailPage from './pages/ProblemDetailPage'
 import ProblemsPage from './pages/ProblemsPage'
 import RankingPage from './pages/RankingPage'
 import SchedulePage from './pages/SchedulePage'
 import SignupPage from './pages/SignupPage'
 import SolvePage from './pages/SolvePage'
-
-function RetrospectRoute() {
-  const navigate = useNavigate()
-  return <LearningPage onBack={() => navigate('/')} />
-}
 
 export default function App() {
   const location = useLocation()
@@ -39,9 +34,9 @@ export default function App() {
         <Route path="/schedule" element={<SchedulePage />} />
         <Route path="/ranking" element={<RankingPage />} />
         <Route path="/board" element={<BoardPage />} />
+        <Route path="/retrospect" element={<RetrospectPage />} />
       </Route>
       <Route path="/problems/:problemId/solve" element={<SolvePage />} />
-      <Route path="/retrospect" element={<RetrospectRoute />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
