@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
-import { learningApi, rankingsApi } from '../api/services'
+import { learningApi, rankingsApi, submissionsApi } from '../api/services'
 import Podium from '../components/ranking/Podium'
 import SundayFeedbackRow from '../components/sunday/SundayFeedbackRow'
 import SundayNotice from '../components/sunday/SundayNotice'
@@ -10,9 +10,9 @@ import PageHeading from '../components/ui/PageHeading'
 import Pagination from '../components/ui/Pagination'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { useSundayMode } from '../hooks/useSundayMode'
-import { initials, weekRangeLabel } from '../lib/ranking'
+import { initials, rankChangeLabel, weekRangeLabel } from '../lib/ranking'
+import { toIsoOffset } from '../lib/datetime'
 import { startOfWeek } from '../lib/schedule'
-import { loadSubmissionHistory } from '../lib/submissionHistory'
 import type { RankingEntry, SubmissionSummary, UserMe } from '../api/types'
 
 type ViewValue = 'feedback' | 'ranking'
@@ -23,6 +23,13 @@ const tabs: TabItem<ViewValue>[] = [
 ]
 
 const PAGE_SIZE = 5
+
+const rankChangeToneClass = {
+  up: 'text-success',
+  down: 'text-danger',
+  brand: 'text-brand',
+  muted: 'text-muted',
+}
 
 function isView(value: string | null): value is ViewValue {
   return value === 'feedback' || value === 'ranking'
@@ -43,6 +50,7 @@ export default function SundayPage() {
 
   const now = useMemo(() => new Date(), [])
   const weekStart = useMemo(() => startOfWeek(now), [now])
+  const weekEnd = useMemo(() => new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 7), [weekStart])
 
   useEffect(() => {
     let active = true
@@ -80,9 +88,10 @@ export default function SundayPage() {
   useEffect(() => {
     let active = true
     setHistoryError('')
-    loadSubmissionHistory()
-      .then((content) => {
-        if (active) setSubmissions(content)
+    submissionsApi
+      .history({ from: toIsoOffset(weekStart), to: toIsoOffset(weekEnd), size: 100 })
+      .then((data) => {
+        if (active) setSubmissions(data.content)
       })
       .catch((cause) => {
         if (!active) return
@@ -92,15 +101,9 @@ export default function SundayPage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [weekEnd, weekStart])
 
-  const weekSubmissions = useMemo(() => {
-    const unique = new Map<number, SubmissionSummary>()
-    for (const item of submissions) {
-      if (new Date(item.submittedAt).getTime() >= weekStart.getTime()) unique.set(item.submissionId, item)
-    }
-    return [...unique.values()].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))
-  }, [submissions, weekStart])
+  const weekSubmissions = submissions
 
   const totalPages = Math.max(1, Math.ceil(weekSubmissions.length / PAGE_SIZE))
   const safePage = Math.min(page, totalPages - 1)
@@ -109,12 +112,13 @@ export default function SundayPage() {
   const mine = user ? entries.find((entry) => entry.userId === user.id) : undefined
   const rest = entries.filter((entry) => entry.rank > 3)
   const weeklySolved = useMemo(() => {
+    if (mine?.solvedCount !== undefined) return mine.solvedCount
     const solved = new Set<number>()
     for (const item of weekSubmissions) {
       if (item.verdict === 'AC') solved.add(item.problemId)
     }
     return solved.size
-  }, [weekSubmissions])
+  }, [mine, weekSubmissions])
 
   return (
     <div className="pt-[8px]">
@@ -188,7 +192,7 @@ export default function SundayPage() {
                     </div>
                     <div className="flex items-center justify-between">
                       <dt className="text-muted">지난주보다</dt>
-                      <dd className="font-bold text-ink">—</dd>
+                      <dd className={clsx('font-bold', rankChangeToneClass[rankChangeLabel(mine.rankChange).tone])}>{rankChangeLabel(mine.rankChange).text}</dd>
                     </div>
                   </dl>
                 </>
