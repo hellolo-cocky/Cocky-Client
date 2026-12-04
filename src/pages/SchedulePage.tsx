@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { getApiErrorMessage } from '../api/client'
 import { learningApi, problemsApi } from '../api/services'
 import DayCard from '../components/schedule/DayCard'
 import TopicCard from '../components/schedule/TopicCard'
@@ -29,7 +30,7 @@ export default function SchedulePage() {
   const [problems, setProblems] = useState<ProblemSummary[] | null>(null)
   const [topic, setTopic] = useState<Topic | null>(null)
   const [nextTopic, setNextTopic] = useState<Topic | null>(null)
-  const [roundFailed, setRoundFailed] = useState(false)
+  const [loadError, setLoadError] = useState('')
 
   const now = useMemo(() => new Date(), [])
   const week = useMemo(() => buildWeek(now), [now])
@@ -42,8 +43,8 @@ export default function SchedulePage() {
       .then((data) => {
         if (active) setRound(data)
       })
-      .catch(() => {
-        if (active) setRoundFailed(true)
+      .catch((cause) => {
+        if (active) setLoadError(getApiErrorMessage(cause, '일정을 불러오지 못했어요.'))
       })
 
     problemsApi
@@ -51,8 +52,8 @@ export default function SchedulePage() {
       .then((data) => {
         if (active) setProblems(data.problems)
       })
-      .catch(() => {
-        if (active) setProblems([])
+      .catch((cause) => {
+        if (active) setLoadError(getApiErrorMessage(cause, '회차 문제를 불러오지 못했어요.'))
       })
 
     learningApi
@@ -80,7 +81,7 @@ export default function SchedulePage() {
     return result
   }, [problems])
 
-  const generationFailed = roundFailed || (round !== null && !round.isSunday && problems !== null && problems.length === 0)
+  const generationFailed = round !== null && !round.isSunday && problems !== null && problems.length === 0
 
   const topicCards = useMemo(() => {
     const currentOrder = topic?.topicOrder ?? 1
@@ -89,7 +90,8 @@ export default function SchedulePage() {
       const offset = order - currentOrder
       const start = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + offset * 7)
       const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6)
-      const label = order === currentOrder ? (topic?.topic ?? null) : order === currentOrder + 1 ? (nextTopic?.topic ?? null) : null
+      const nextOrder = (currentOrder % CYCLE_WEEKS) + 1
+      const label = order === currentOrder ? (topic?.topic ?? null) : order === nextOrder ? (nextTopic?.topic ?? null) : null
       return { order, topic: label, range: formatRange(start, end), current: order === currentOrder }
     })
   }, [monday, nextTopic, topic])
@@ -113,6 +115,12 @@ export default function SchedulePage() {
           </span>
         )}
       </div>
+
+      {loadError && (
+        <p className="mt-[20px] text-[14px] text-danger" role="alert">
+          {loadError}
+        </p>
+      )}
 
       {tab === 'week' ? (
         <>

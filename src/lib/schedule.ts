@@ -39,7 +39,7 @@ export function buildWeek(now: Date): ScheduleDay[] {
     let status: DayStatus
     if (kind === 'rest') status = 'readonly'
     else if (past) status = 'closed'
-    else if (isToday) status = kind === 'open' ? 'running' : 'closed'
+    else if (isToday) status = 'running'
     else status = 'upcoming'
 
     return { date, name: weekdayNames[index], kind, status, isToday }
