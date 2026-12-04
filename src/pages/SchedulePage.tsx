@@ -87,7 +87,7 @@ export default function SchedulePage() {
     const currentOrder = topic?.topicOrder ?? 1
     return Array.from({ length: CYCLE_WEEKS }, (_, index) => {
       const order = index + 1
-      const offset = order - currentOrder
+      const offset = (((order - currentOrder) % CYCLE_WEEKS) + CYCLE_WEEKS) % CYCLE_WEEKS
       const start = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + offset * 7)
       const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6)
       const nextOrder = (currentOrder % CYCLE_WEEKS) + 1
