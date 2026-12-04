@@ -1,0 +1,70 @@
+import clsx from 'clsx'
+import type { FormEvent } from 'react'
+import type { ProblemLevel } from '../../lib/problem'
+
+export type LevelFilter = '전체' | ProblemLevel
+
+const levelFilters: LevelFilter[] = ['전체', 'Bronze', 'Normal', 'Gold']
+
+const filterClass: Record<LevelFilter, string> = {
+  전체: 'text-ink',
+  Bronze: 'text-bronze',
+  Normal: 'text-normal',
+  Gold: 'text-gold',
+}
+
+type SearchFilterCardProps = {
+  keyword: string
+  onKeywordChange: (keyword: string) => void
+  onSubmit: () => void
+  level: LevelFilter
+  onLevelChange: (level: LevelFilter) => void
+  sortLabel: string
+  onSortToggle: () => void
+}
+
+export default function SearchFilterCard({ keyword, onKeywordChange, onSubmit, level, onLevelChange, sortLabel, onSortToggle }: SearchFilterCardProps) {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    onSubmit()
+  }
+
+  return (
+    <form className="h-[132px] w-full rounded-card bg-surface px-[24px] py-[24px] shadow-card" onSubmit={handleSubmit} role="search">
+      <div className="flex h-[44px] items-center rounded-control bg-pill pr-[8px] pl-[16px]">
+        <span className="text-[18px] font-bold text-subtle" aria-hidden="true">
+          ⌕
+        </span>
+        <input
+          className="ml-[12px] h-full flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-subtle"
+          placeholder="문제 제목, 태그, 번호로 검색"
+          aria-label="문제 검색"
+          value={keyword}
+          onChange={(event) => onKeywordChange(event.target.value)}
+        />
+        <button type="submit" className="h-[32px] w-[68px] rounded-chip bg-ink text-[13px] font-bold text-white">
+          검색
+        </button>
+      </div>
+
+      <div className="mt-[16px] flex items-center">
+        <div className="flex gap-[9px]">
+          {levelFilters.map((item) => (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={item === level}
+              onClick={() => onLevelChange(item)}
+              className={clsx('rounded-full px-[16px] py-[7px] text-[13px] font-bold', item === level ? 'bg-ink text-white' : clsx('bg-pill', filterClass[item]))}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+        <button type="button" onClick={onSortToggle} className="ml-auto rounded-full bg-pill px-[16px] py-[7px] text-[13px] font-bold text-ink">
+          {sortLabel} ▾
+        </button>
+      </div>
+    </form>
+  )
+}
