@@ -80,7 +80,7 @@ export default function SignupPage() {
   return (
     <AuthShell>
       <h1 className="text-[30px] font-bold text-ink">회원가입</h1>
-      <p className="mt-[14px] text-[15px] text-muted">입력한 내용을 다시 확인해 주세요.</p>
+      <p className="mt-[14px] text-[15px] text-muted">Cocky에서 사용할 계정을 만들어 주세요.</p>
 
       {alert && <AuthAlert title={alert.title} description={alert.description} />}
 

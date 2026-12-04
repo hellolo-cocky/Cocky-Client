@@ -8,10 +8,12 @@ const REFRESH_TOKEN_KEY = 'cocky.refreshToken'
 export const api = axios.create({ baseURL: API_BASE_URL, headers: { 'Content-Type': 'application/json' } })
 const refreshClient = axios.create({ baseURL: API_BASE_URL, headers: { 'Content-Type': 'application/json' } })
 
+const isPersistentSession = () => localStorage.getItem(ACCESS_TOKEN_KEY) !== null
+
 export const tokenStore = {
   getAccess: () => localStorage.getItem(ACCESS_TOKEN_KEY) || sessionStorage.getItem(ACCESS_TOKEN_KEY),
   getRefresh: () => localStorage.getItem(REFRESH_TOKEN_KEY) || sessionStorage.getItem(REFRESH_TOKEN_KEY),
-  set: (accessToken: string, refreshToken: string, keepSignedIn = false) => {
+  set: (accessToken: string, refreshToken: string, keepSignedIn = isPersistentSession()) => {
     tokenStore.clear()
     const storage = keepSignedIn ? localStorage : sessionStorage
     storage.setItem(ACCESS_TOKEN_KEY, accessToken)

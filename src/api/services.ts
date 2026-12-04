@@ -18,7 +18,7 @@ export const authApi = {
 
 export const accountApi = {
   async signIn(loginId: string, password: string, keepSignedIn = false) {
-    const { data } = await api.post<{ accessToken: string; refreshToken: string }>('/auth/signin', { loginId, password })
+    const { data } = await api.post<{ accessToken: string; refreshToken: string }>('/auth/login', { loginId, password })
     tokenStore.set(data.accessToken, data.refreshToken, keepSignedIn)
     return data
   },

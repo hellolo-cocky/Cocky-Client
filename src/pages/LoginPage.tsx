@@ -124,9 +124,13 @@ export default function LoginPage() {
 
         <div className="mt-[26px] flex items-center">
           <Checkbox label="로그인 유지" checked={keepSignedIn} onChange={setKeepSignedIn} />
-          <Link to="/login" className="ml-auto text-[14px] font-semibold text-muted">
+          <button
+            type="button"
+            onClick={() => setAlert({ title: '비밀번호 찾기는 준비 중이에요', description: 'DataGSM 계정으로 로그인하거나 관리자에게 문의해 주세요.' })}
+            className="ml-auto text-[14px] font-semibold text-muted"
+          >
             비밀번호 찾기
-          </Link>
+          </button>
         </div>
 
         <button type="submit" disabled={busy} className="mt-[26px] h-[52px] w-full rounded-control bg-brand text-[16px] font-bold text-white disabled:opacity-60">
