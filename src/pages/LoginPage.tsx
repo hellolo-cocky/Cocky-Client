@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { accountApi, authApi } from '../api/services'
@@ -20,40 +20,41 @@ export default function LoginPage() {
   const [alert, setAlert] = useState<{ title: string; description?: string } | null>(null)
   const [busy, setBusy] = useState(false)
 
+  const oauthHandledRef = useRef(false)
+
   useEffect(() => {
+    if (oauthHandledRef.current) return
+    oauthHandledRef.current = true
+
     const params = new URLSearchParams(window.location.search)
     const code = params.get('code')
     if (!code) {
       const oauthError = params.get('error')
-      if (oauthError) setAlert({ title: 'DataGSM 인증을 완료하지 못했어요', description: params.get('error_description') || undefined })
+      if (oauthError) {
+        setAlert({ title: 'DataGSM 인증을 완료하지 못했어요', description: params.get('error_description') || undefined })
+        window.history.replaceState({}, '', '/login')
+      }
       return
     }
 
     const receivedState = params.get('state')
     const savedState = sessionStorage.getItem(OAUTH_STATE_KEY)
     sessionStorage.removeItem(OAUTH_STATE_KEY)
+    window.history.replaceState({}, '', '/login')
     if (!receivedState || !savedState || receivedState !== savedState) {
       setAlert({ title: '인증 상태가 일치하지 않아요', description: '처음부터 다시 로그인해 주세요.' })
       return
     }
 
-    let active = true
     setBusy(true)
     authApi
       .signIn(code)
       .then(() => refresh())
-      .then(() => {
-        if (active) navigate('/', { replace: true })
-      })
+      .then(() => navigate('/', { replace: true }))
       .catch((error) => {
-        if (active) setAlert({ title: '로그인하지 못했어요', description: getApiErrorMessage(error, '잠시 후 다시 시도해 주세요.') })
+        setAlert({ title: '로그인하지 못했어요', description: getApiErrorMessage(error, '잠시 후 다시 시도해 주세요.') })
       })
-      .finally(() => {
-        if (active) setBusy(false)
-      })
-    return () => {
-      active = false
-    }
+      .finally(() => setBusy(false))
   }, [navigate, refresh])
 
   const startDataGsmLogin = () => {

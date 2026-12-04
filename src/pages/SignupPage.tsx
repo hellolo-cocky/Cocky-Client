@@ -26,6 +26,7 @@ export default function SignupPage() {
   const [department, setDepartment] = useState<Department | null>(null)
   const [agreed, setAgreed] = useState(false)
   const [loginIdError, setLoginIdError] = useState('')
+  const [loginIdChecked, setLoginIdChecked] = useState(false)
   const [alert, setAlert] = useState<{ title: string; description?: string } | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -34,6 +35,7 @@ export default function SignupPage() {
   const canSubmit =
     Boolean(name.trim()) &&
     Boolean(loginId.trim()) &&
+    loginIdChecked &&
     !loginIdError &&
     !passwordError &&
     !confirmError &&
@@ -50,8 +52,10 @@ export default function SignupPage() {
     }
     try {
       const available = await accountApi.checkLoginId(loginId.trim())
+      setLoginIdChecked(available)
       setLoginIdError(available ? '' : '이미 사용 중인 아이디에요.')
     } catch (error) {
+      setLoginIdChecked(false)
       setLoginIdError(getApiErrorMessage(error, '아이디를 확인하지 못했어요.'))
     }
   }
@@ -94,6 +98,7 @@ export default function SignupPage() {
           value={loginId}
           onChange={(event) => {
             setLoginId(event.target.value)
+            setLoginIdChecked(false)
             setLoginIdError('')
           }}
           autoComplete="username"
