@@ -3,10 +3,11 @@ import AppLayout from './components/layout/AppLayout'
 import BoardPage from './BoardPage'
 import HomePage from './pages/HomePage'
 import LearningPage from './LearningPage'
-import LoginRoute from './pages/LoginRoute'
+import LoginPage from './pages/LoginPage'
 import ProblemDetailRoute from './pages/ProblemDetailRoute'
 import RankingPage from './RankingPage'
 import SchedulePage from './SchedulePage'
+import SignupPage from './pages/SignupPage'
 import SolveRoute from './pages/SolveRoute'
 
 function RankingRoute() {
@@ -41,8 +42,9 @@ export default function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
       </Route>
-      <Route path="/login" element={<LoginRoute />} />
       <Route path="/problems/:problemId" element={<ProblemDetailRoute />} />
       <Route path="/problems/:problemId/solve" element={<SolveRoute />} />
       <Route path="/ranking" element={<RankingRoute />} />

@@ -2,7 +2,6 @@ import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
-import Button from '../ui/Button'
 
 const navItems = [
   { to: '/', label: '문제', end: true },
@@ -81,9 +80,13 @@ export default function AppHeader() {
               )}
             </>
           ) : (
-            <Button variant="outline" onClick={() => navigate('/login')}>
+            <button
+              type="button"
+              onClick={() => navigate('/login')}
+              className="h-[44px] w-[96px] rounded-chip bg-[#374151] text-[13px] font-bold text-white"
+            >
               로그인
-            </Button>
+            </button>
           )}
         </div>
       </div>

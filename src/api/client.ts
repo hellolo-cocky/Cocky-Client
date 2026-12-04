@@ -9,15 +9,19 @@ export const api = axios.create({ baseURL: API_BASE_URL, headers: { 'Content-Typ
 const refreshClient = axios.create({ baseURL: API_BASE_URL, headers: { 'Content-Type': 'application/json' } })
 
 export const tokenStore = {
-  getAccess: () => sessionStorage.getItem(ACCESS_TOKEN_KEY),
-  getRefresh: () => sessionStorage.getItem(REFRESH_TOKEN_KEY),
-  set: (accessToken: string, refreshToken: string) => {
-    sessionStorage.setItem(ACCESS_TOKEN_KEY, accessToken)
-    sessionStorage.setItem(REFRESH_TOKEN_KEY, refreshToken)
+  getAccess: () => localStorage.getItem(ACCESS_TOKEN_KEY) || sessionStorage.getItem(ACCESS_TOKEN_KEY),
+  getRefresh: () => localStorage.getItem(REFRESH_TOKEN_KEY) || sessionStorage.getItem(REFRESH_TOKEN_KEY),
+  set: (accessToken: string, refreshToken: string, keepSignedIn = false) => {
+    tokenStore.clear()
+    const storage = keepSignedIn ? localStorage : sessionStorage
+    storage.setItem(ACCESS_TOKEN_KEY, accessToken)
+    storage.setItem(REFRESH_TOKEN_KEY, refreshToken)
   },
   clear: () => {
-    sessionStorage.removeItem(ACCESS_TOKEN_KEY)
-    sessionStorage.removeItem(REFRESH_TOKEN_KEY)
+    for (const storage of [localStorage, sessionStorage]) {
+      storage.removeItem(ACCESS_TOKEN_KEY)
+      storage.removeItem(REFRESH_TOKEN_KEY)
+    }
   },
 }
 
