@@ -22,9 +22,21 @@ const tabs: TabItem<ViewValue>[] = [
 ]
 
 const PAGE_SIZE = 5
+const HISTORY_SIZE = 100
+const HISTORY_MAX_PAGES = 5
 
 function isView(value: string | null): value is ViewValue {
   return value === 'feedback' || value === 'ranking'
+}
+
+/** 제출 내역 정렬 순서를 보장받지 못해서, 이번 주 제출을 놓치지 않도록 여러 페이지를 모아요. */
+async function loadHistory() {
+  const first = await submissionsApi.history(0, HISTORY_SIZE)
+  const pages = Math.min(first.totalPages, HISTORY_MAX_PAGES)
+  if (pages <= 1) return first.content
+
+  const rest = await Promise.all(Array.from({ length: pages - 1 }, (_, index) => submissionsApi.history(index + 1, HISTORY_SIZE)))
+  return rest.reduce<SubmissionSummary[]>((all, item) => all.concat(item.content), first.content)
 }
 
 export default function SundayPage() {
@@ -38,6 +50,7 @@ export default function SundayPage() {
   const [submissions, setSubmissions] = useState<SubmissionSummary[]>([])
   const [page, setPage] = useState(0)
   const [error, setError] = useState('')
+  const [historyError, setHistoryError] = useState('')
 
   const now = useMemo(() => new Date(), [])
   const weekStart = useMemo(() => startOfWeek(now), [now])
@@ -77,26 +90,28 @@ export default function SundayPage() {
 
   useEffect(() => {
     let active = true
-    submissionsApi
-      .history(0, 100)
-      .then((data) => {
-        if (active) setSubmissions(data.content)
+    setHistoryError('')
+    loadHistory()
+      .then((content) => {
+        if (active) setSubmissions(content)
       })
-      .catch(() => {
-        if (active) setSubmissions([])
+      .catch((cause) => {
+        if (!active) return
+        setSubmissions([])
+        setHistoryError(getApiErrorMessage(cause, '제출 기록을 불러오지 못했어요.'))
       })
     return () => {
       active = false
     }
   }, [])
 
-  const weekSubmissions = useMemo(
-    () =>
-      submissions
-        .filter((item) => new Date(item.submittedAt).getTime() >= weekStart.getTime())
-        .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)),
-    [submissions, weekStart],
-  )
+  const weekSubmissions = useMemo(() => {
+    const unique = new Map<number, SubmissionSummary>()
+    for (const item of submissions) {
+      if (new Date(item.submittedAt).getTime() >= weekStart.getTime()) unique.set(item.submissionId, item)
+    }
+    return [...unique.values()].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))
+  }, [submissions, weekStart])
 
   const totalPages = Math.max(1, Math.ceil(weekSubmissions.length / PAGE_SIZE))
   const safePage = Math.min(page, totalPages - 1)
@@ -196,11 +211,17 @@ export default function SundayPage() {
         </>
       ) : (
         <>
+          {historyError && (
+            <p className="mt-[20px] text-[14px] text-danger" role="alert">
+              {historyError}
+            </p>
+          )}
+
           <div className="mt-[20px] flex flex-col gap-[12px]">
             {pageItems.map((submission) => (
               <SundayFeedbackRow key={submission.submissionId} submission={submission} />
             ))}
-            {weekSubmissions.length === 0 && (
+            {weekSubmissions.length === 0 && !historyError && (
               <div className="flex min-h-[260px] items-center justify-center rounded-card bg-surface text-[15px] text-muted shadow-card">이번 주에 제출한 문제가 없어요.</div>
             )}
           </div>
