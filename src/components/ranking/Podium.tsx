@@ -16,7 +16,7 @@ const avatarClass: Record<number, string> = {
 
 function PodiumCard({ entry, place }: { entry: RankingEntry | undefined; place: number }) {
   return (
-    <article className={clsx('flex flex-col items-center rounded-card bg-surface px-[24px] shadow-card', place === 1 ? 'py-[30px]' : 'py-[42px]')}>
+    <article className={clsx('flex flex-col items-center rounded-card bg-surface px-[24px] shadow-card', place === 1 ? 'py-[42px]' : 'py-[30px]')}>
       <span className={clsx('flex size-[26px] items-center justify-center rounded-full text-[13px] font-bold', badgeClass[place])}>{place}</span>
       <span className={clsx('mt-[14px] flex items-center justify-center rounded-full text-[15px] font-bold', place === 1 ? 'size-[54px]' : 'size-[48px]', avatarClass[place])}>
         {entry ? initials(entry.nickname) : '—'}
