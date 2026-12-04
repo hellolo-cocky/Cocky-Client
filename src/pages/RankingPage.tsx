@@ -51,6 +51,7 @@ export default function RankingPage() {
     if (monthlyLocked) return
     let active = true
     setError('')
+    setEntries([])
     rankingsApi
       .list(period)
       .then((data) => {

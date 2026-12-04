@@ -51,6 +51,7 @@ export default function BoardPage() {
     let active = true
     setLoading(true)
     setError('')
+    setPosts([])
     boardApi
       .list({ category: filter === 'ALL' ? undefined : filter, keyword: keyword || undefined, page: 0, size: 10 })
       .then((data) => {
