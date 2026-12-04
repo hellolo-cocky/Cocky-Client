@@ -36,6 +36,7 @@ export default function SolvePage() {
   const [submitting, setSubmitting] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
   const [loadError, setLoadError] = useState('')
+  const [readonly, setReadonly] = useState(false)
 
   const id = Number(problemId)
 
@@ -69,6 +70,7 @@ export default function SolvePage() {
       .then(([current, roundProblems]) => {
         if (!active) return
         setDeadline(roundProblems.problems.some((item) => item.problemId === id) ? current.closeAt : null)
+        setReadonly(current.isSunday)
       })
       .catch(() => undefined)
     return () => {
@@ -144,7 +146,7 @@ export default function SolvePage() {
   }
 
   const submit = useCallback(async () => {
-    if (!problem) return
+    if (!problem || readonly) return
     setSubmitting(true)
     setLines([{ tone: 'muted', text: '채점 서버에 코드를 보냈어요' }])
     try {
@@ -159,7 +161,7 @@ export default function SolvePage() {
     } finally {
       setSubmitting(false)
     }
-  }, [code, language, navigate, problem])
+  }, [code, language, navigate, problem, readonly])
 
   if (loadError) {
     return (
@@ -215,10 +217,11 @@ export default function SolvePage() {
           <RunConsole lines={lines} running={running} />
 
           <div className="flex h-[76px] shrink-0 items-center justify-end gap-[12px] border-t border-white/8 bg-[#111827] px-[24px]">
+            {readonly && <p className="mr-auto text-[13px] text-[#f2c75c]">일요일에는 제출이 막혀 있어요. 월요일 0시에 다시 열려요.</p>}
             <button
               type="button"
               onClick={runTest}
-              disabled={running || submitting}
+              disabled={running || submitting || readonly}
               className="h-[44px] rounded-control border border-white/15 px-[22px] text-[14px] font-bold text-[#e5ebf5] disabled:opacity-50"
             >
               {running ? '실행 중' : '테스트 실행'}
@@ -226,10 +229,10 @@ export default function SolvePage() {
             <button
               type="button"
               onClick={submit}
-              disabled={submitting || !code.trim()}
+              disabled={submitting || readonly || !code.trim()}
               className="h-[44px] rounded-control bg-brand px-[26px] text-[14px] font-bold text-white disabled:opacity-50"
             >
-              {submitting ? '제출 중' : '제출하기'}
+              {submitting ? '제출 중' : readonly ? '제출 잠김' : '제출하기'}
             </button>
           </div>
         </div>

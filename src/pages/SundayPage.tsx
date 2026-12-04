@@ -35,8 +35,8 @@ async function loadHistory() {
   const pages = Math.min(first.totalPages, HISTORY_MAX_PAGES)
   if (pages <= 1) return first.content
 
-  const rest = await Promise.all(Array.from({ length: pages - 1 }, (_, index) => submissionsApi.history(index + 1, HISTORY_SIZE)))
-  return rest.reduce<SubmissionSummary[]>((all, item) => all.concat(item.content), first.content)
+  const rest = await Promise.allSettled(Array.from({ length: pages - 1 }, (_, index) => submissionsApi.history(index + 1, HISTORY_SIZE)))
+  return rest.reduce<SubmissionSummary[]>((all, item) => (item.status === 'fulfilled' ? all.concat(item.value.content) : all), first.content)
 }
 
 export default function SundayPage() {
