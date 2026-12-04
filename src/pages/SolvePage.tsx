@@ -134,7 +134,7 @@ export default function SolvePage() {
         text: `${passed ? '✓' : '✗'} 예제 1 ${passed ? '통과' : '실패'}   입력 ${example.input.replace(/\n/g, ' ')} → 출력 ${stdout || '(없음)'}`,
       })
       if (!passed) next.push({ tone: 'muted', text: `기대한 출력 ${example.output.replace(/\n/g, ' ')}` })
-      if (result.timeMs !== null) next.push({ tone: 'muted', text: `실행 시간 ${result.timeMs} ms` })
+      if (typeof result.timeMs === 'number') next.push({ tone: 'muted', text: `실행 시간 ${result.timeMs} ms` })
       setLines(next)
     } catch (cause) {
       setLines([{ tone: 'danger', text: getApiErrorMessage(cause, '코드를 실행하지 못했어요.') }])
