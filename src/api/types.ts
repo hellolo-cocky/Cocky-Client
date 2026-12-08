@@ -19,6 +19,14 @@ export type ProblemPage = { content: ProblemListItem[]; page: number; totalPages
 export type ProblemDetail = ProblemSummary & { content: string }
 export type RoundProblems = { roundId: number; problems: ProblemSummary[] }
 
+export type SignUpRequest = {
+  name: string
+  loginId: string
+  password: string
+  generation: number
+  department: string
+}
+
 export type SubmissionRequest = {
   problemId: number
   language: Language

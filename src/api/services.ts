@@ -2,7 +2,7 @@ import { api, tokenStore } from './client'
 import type {
   CodeRunResult, CurrentRound, FeedbackPeriod, PeriodFeedback, ProblemDetail, ProblemPage,
   RankingList, RankingScope, PeriodType, RoundProblems, SubmissionDetail, SubmissionPage,
-  SubmissionRequest, SubmissionResult, Topic, UserMe,
+  SignUpRequest, SubmissionRequest, SubmissionResult, Topic, UserMe,
 } from './types'
 
 export const authApi = {
@@ -13,6 +13,20 @@ export const authApi = {
   },
   async signOut() {
     try { await api.post('/auth/signout') } finally { tokenStore.clear() }
+  },
+}
+
+export const accountApi = {
+  async signIn(loginId: string, password: string, keepSignedIn = false) {
+    const { data } = await api.post<{ accessToken: string; refreshToken: string }>('/auth/login', { loginId, password })
+    tokenStore.set(data.accessToken, data.refreshToken, keepSignedIn)
+    return data
+  },
+  checkLoginId(loginId: string) {
+    return api.get<{ available: boolean }>('/auth/login-id', { params: { loginId } }).then(({ data }) => data.available)
+  },
+  signUp(request: SignUpRequest) {
+    return api.post('/auth/signup', request).then(({ data }) => data)
   },
 }
 
