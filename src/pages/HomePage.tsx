@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Navigate } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { learningApi, problemsApi, rankingsApi, submissionsApi } from '../api/services'
 import type { PeriodFeedback, ProblemListItem, RankingEntry, RoundProblems, SubmissionSummary } from '../api/types'
@@ -12,6 +13,7 @@ import RecommendedCard from '../components/home/RecommendedCard'
 import RecordPanel, { type RatioSegment } from '../components/home/RecordPanel'
 import SearchFilterCard, { type LevelFilter } from '../components/home/SearchFilterCard'
 import SolvingPanel, { type SolvingProblem, type SubmissionView } from '../components/home/SolvingPanel'
+import { useSundayMode } from '../hooks/useSundayMode'
 import { toLevel } from '../lib/problem'
 import { countStreakDays } from '../lib/streak'
 import { weekdayCounts } from '../lib/weekdays'
@@ -44,6 +46,7 @@ const languageSegments = [
 
 export default function HomePage() {
   const { user, isAuthenticated } = useAuth()
+  const isSunday = useSundayMode(isAuthenticated)
 
   const [round, setRound] = useState<RoundProblems | null>(null)
   const [problems, setProblems] = useState<ProblemListItem[]>([])
@@ -195,6 +198,8 @@ export default function HomePage() {
       setSubmitting(false)
     }
   }, [code, latestSubmission, loadRecord, solvingProblem])
+
+  if (isSunday) return <Navigate to="/sunday" replace />
 
   return (
     <div className="flex flex-col pb-[60px]">

@@ -12,6 +12,7 @@ import RankingPage from './pages/RankingPage'
 import SchedulePage from './pages/SchedulePage'
 import SignupPage from './pages/SignupPage'
 import SolvePage from './pages/SolvePage'
+import SundayPage from './pages/SundayPage'
 
 export default function App() {
   const location = useLocation()
@@ -35,6 +36,7 @@ export default function App() {
         <Route path="/ranking" element={<RankingPage />} />
         <Route path="/board" element={<BoardPage />} />
         <Route path="/retrospect" element={<RetrospectPage />} />
+        <Route path="/sunday" element={<SundayPage />} />
       </Route>
       <Route path="/problems/:problemId/solve" element={<SolvePage />} />
       <Route path="*" element={<Navigate to="/" replace />} />

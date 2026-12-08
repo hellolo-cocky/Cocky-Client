@@ -3,7 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { submissionsApi } from '../api/services'
 import CriterionCard from '../components/feedback/CriterionCard'
+import SundayNotice from '../components/sunday/SundayNotice'
 import Pill from '../components/ui/Pill'
+import { useSundayMode } from '../hooks/useSundayMode'
 import { AI_SCORE_MAX, splitFeedbackComment } from '../lib/feedback'
 import { scoreRule } from '../lib/judge'
 import { toLevel } from '../lib/problem'
@@ -20,6 +22,7 @@ export default function FeedbackPage() {
   const [submission, setSubmission] = useState<SubmissionDetail | null>(null)
   const [feedback, setFeedback] = useState<AiFeedback | null>(null)
   const [state, setState] = useState<FeedbackState>('loading')
+  const isSunday = useSundayMode()
   const requestTokenRef = useRef(0)
   const [error, setError] = useState('')
 
@@ -94,8 +97,8 @@ export default function FeedbackPage() {
 
   return (
     <div className="pt-[8px]">
-      <Link to={`/submissions/${submission.submissionId}`} className="text-[14px] font-semibold text-muted">
-        ‹ 채점 결과
+      <Link to={isSunday ? '/sunday?view=feedback' : `/submissions/${submission.submissionId}`} className="text-[14px] font-semibold text-muted">
+        {isSunday ? '‹ 지난 풀이 피드백' : '‹ 채점 결과'}
       </Link>
       <h1 className="mt-[12px] text-[32px] font-bold text-ink">
         {submission.problemId}번 {submission.problemTitle} AI 피드백
@@ -103,6 +106,8 @@ export default function FeedbackPage() {
       <p className="mt-[12px] text-[14px] text-muted">
         {accepted ? 'Accepted' : verdictLabel(submission.verdict)} · {languageLabel(submission.language)} · {new Date(submission.submittedAt).toLocaleString('ko-KR')} 제출
       </p>
+
+      {isSunday && <SundayNotice className="mt-[22px]" />}
 
       <div className="mt-[26px] flex items-start gap-[20px]">
         {state === 'ready' && totalScore !== null ? (
