@@ -51,20 +51,17 @@ export default function JudgeResultPage() {
     void loadDetail()
   }, [loadDetail])
 
-  useEffect(() => {
-    let active = true
-    submissionsApi
-      .bestScores()
-      .then((data) => {
-        if (active) setBestScores(data)
-      })
-      .catch(() => {
-        if (active) setBestScores([])
-      })
-    return () => {
-      active = false
+  const loadBestScores = useCallback(async () => {
+    try {
+      setBestScores(await submissionsApi.bestScores())
+    } catch {
+      setBestScores([])
     }
   }, [])
+
+  useEffect(() => {
+    void loadBestScores()
+  }, [loadBestScores])
 
   const bestByLevel = useMemo(() => {
     const best = new Map<ProblemLevel, BestScore>()
@@ -89,7 +86,7 @@ export default function JudgeResultPage() {
 
   const refresh = async () => {
     setRefreshing(true)
-    await loadDetail()
+    await Promise.all([loadDetail(), loadBestScores()])
     setRefreshing(false)
   }
 
