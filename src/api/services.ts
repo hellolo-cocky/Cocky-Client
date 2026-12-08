@@ -1,9 +1,9 @@
 import { api, tokenStore } from './client'
 import type {
-  CodeRunResult, CurrentRound, FeedbackPeriod, PeriodFeedback, ProblemDetail, ProblemPage,
+  BestScore, CodeRunResult, CurrentRound, FeedbackPeriod, PeriodFeedback, ProblemDetail, ProblemPage,
   BoardPost, BoardPostPage, BoardCategory,
   RankingList, RankingScope, PeriodType, Retrospect, RetrospectRequest, RoundProblems, SubmissionDetail, SubmissionPage,
-  SignUpRequest, SubmissionRequest, SubmissionResult, Topic, UserMe,
+  SignUpRequest, SubmissionRequest, SubmissionResult, Topic, UserMe, WrongNotePage,
 } from './types'
 
 export const authApi = {
@@ -56,6 +56,13 @@ export const submissionsApi = {
   },
   detail(submissionId: number) {
     return api.get<SubmissionDetail>(`/submissions/me/${submissionId}`).then(({ data }) => data)
+  },
+  bestScores() {
+    return api.get<BestScore[]>('/submissions/me/best-scores').then(({ data }) => data)
+  },
+  wrongNotes(params: { solved?: boolean; page?: number; size?: number } = {}) {
+    const { solved, page = 0, size = 20 } = params
+    return api.get<WrongNotePage>('/submissions/me/wrong-notes', { params: { solved, page, size } }).then(({ data }) => data)
   },
   feedback(submissionId: number) {
     return api.get<{ timeComplexityScore: number; readabilityScore: number; originalityScore: number; comment: string }>(`/submissions/${submissionId}/feedback`)

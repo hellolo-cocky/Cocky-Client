@@ -95,6 +95,30 @@ export type SubmissionDetail = SubmissionSummary & {
   comment: string | null
 }
 
+export type WrongNoteItem = {
+  problemId: number
+  problemTitle: string
+  difficulty: Difficulty
+  lastVerdict: Verdict
+  lastSubmissionId: number
+  lastSubmittedAt: string
+  solved: boolean
+}
+
+export type WrongNotePage = {
+  content: WrongNoteItem[]
+  number: number
+  totalPages: number
+  totalElements: number
+}
+
+export type BestScore = {
+  difficulty: Difficulty
+  bestScore: number | null
+  maxScore: number
+  solvedCount?: number
+}
+
 export type RankingEntry = { rank: number; userId: number; nickname: string; score: number; rankChange?: number | null; solvedCount?: number }
 export type RankingList = { rankings: RankingEntry[] }
 export type CurrentRound = { roundId: number; openAt: string; closeAt: string; isSunday: boolean }
