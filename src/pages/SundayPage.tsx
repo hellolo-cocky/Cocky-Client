@@ -103,22 +103,20 @@ export default function SundayPage() {
     }
   }, [weekEnd, weekStart])
 
-  const weekSubmissions = submissions
-
-  const totalPages = Math.max(1, Math.ceil(weekSubmissions.length / PAGE_SIZE))
+  const totalPages = Math.max(1, Math.ceil(submissions.length / PAGE_SIZE))
   const safePage = Math.min(page, totalPages - 1)
-  const pageItems = weekSubmissions.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE)
+  const pageItems = submissions.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE)
 
   const mine = user ? entries.find((entry) => entry.userId === user.id) : undefined
   const rest = entries.filter((entry) => entry.rank > 3)
   const weeklySolved = useMemo(() => {
     if (mine?.solvedCount !== undefined) return mine.solvedCount
     const solved = new Set<number>()
-    for (const item of weekSubmissions) {
+    for (const item of submissions) {
       if (item.verdict === 'AC') solved.add(item.problemId)
     }
     return solved.size
-  }, [mine, weekSubmissions])
+  }, [mine, submissions])
 
   return (
     <div className="pt-[8px]">
@@ -214,7 +212,7 @@ export default function SundayPage() {
             {pageItems.map((submission) => (
               <SundayFeedbackRow key={submission.submissionId} submission={submission} />
             ))}
-            {weekSubmissions.length === 0 && !historyError && (
+            {submissions.length === 0 && !historyError && (
               <div className="flex min-h-[260px] items-center justify-center rounded-card bg-surface text-[15px] text-muted shadow-card">이번 주에 제출한 문제가 없어요.</div>
             )}
           </div>
