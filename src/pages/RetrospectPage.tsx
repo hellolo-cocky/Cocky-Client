@@ -52,6 +52,7 @@ export default function RetrospectPage() {
   const [wrongTotalPages, setWrongTotalPages] = useState(0)
   const [wrongTotal, setWrongTotal] = useState(0)
   const [wrongPage, setWrongPage] = useState(0)
+  const [wrongError, setWrongError] = useState('')
   const [writing, setWriting] = useState(false)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
@@ -114,7 +115,9 @@ export default function RetrospectPage() {
   }, [feedback])
 
   useEffect(() => {
+    if (tab !== 'all' && tab !== 'wrong') return
     let active = true
+    setWrongError('')
     const size = tab === 'all' ? WRONG_NOTE_PREVIEW : WRONG_NOTE_PAGE_SIZE
     submissionsApi
       .wrongNotes({ page: tab === 'all' ? 0 : wrongPage, size })
@@ -133,11 +136,12 @@ export default function RetrospectPage() {
         setWrongTotalPages(data.totalPages)
         setWrongTotal(data.totalElements)
       })
-      .catch(() => {
+      .catch((cause) => {
         if (!active) return
         setWrongNotes([])
         setWrongTotalPages(0)
         setWrongTotal(0)
+        setWrongError(getApiErrorMessage(cause, '오답 노트를 불러오지 못했어요.'))
       })
     return () => {
       active = false
@@ -269,11 +273,17 @@ export default function RetrospectPage() {
             )}
           </div>
 
+          {wrongError && (
+            <p className="mt-[16px] text-[14px] text-danger" role="alert">
+              {wrongError}
+            </p>
+          )}
+
           <div className="mt-[16px] flex flex-col gap-[12px]">
             {wrongNotes.map((note) => (
               <WrongNoteRow key={note.submissionId} note={note} />
             ))}
-            {wrongNotes.length === 0 && (
+            {wrongNotes.length === 0 && !wrongError && (
               <div className="flex min-h-[200px] items-center justify-center rounded-card bg-surface text-[15px] text-muted shadow-card">틀린 문제가 아직 없어요.</div>
             )}
           </div>
