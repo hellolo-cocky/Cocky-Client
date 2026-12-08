@@ -4,6 +4,7 @@ import BoardPage from './BoardPage'
 import HomePage from './pages/HomePage'
 import LearningPage from './LearningPage'
 import LoginPage from './pages/LoginPage'
+import FeedbackPage from './pages/FeedbackPage'
 import JudgeResultPage from './pages/JudgeResultPage'
 import ProblemDetailPage from './pages/ProblemDetailPage'
 import ProblemsPage from './pages/ProblemsPage'
@@ -49,6 +50,7 @@ export default function App() {
         <Route path="/problems" element={<ProblemsPage />} />
         <Route path="/problems/:problemId" element={<ProblemDetailPage />} />
         <Route path="/submissions/:submissionId" element={<JudgeResultPage />} />
+        <Route path="/submissions/:submissionId/feedback" element={<FeedbackPage />} />
       </Route>
       <Route path="/problems/:problemId/solve" element={<SolvePage />} />
       <Route path="/ranking" element={<RankingRoute />} />

@@ -127,14 +127,12 @@ export default function JudgeResultPage() {
                 {refreshing ? '확인 중' : '채점 결과 새로고침'}
               </button>
             )}
-            <button
-              type="button"
-              disabled
-              title="AI 피드백 화면은 준비 중이에요"
-              className="h-[42px] rounded-control bg-brand px-[20px] text-[14px] font-bold text-white disabled:opacity-55"
+            <Link
+              to={`/submissions/${submission.submissionId}/feedback`}
+              className="h-[42px] rounded-control bg-brand px-[20px] text-[14px] leading-[42px] font-bold text-white"
             >
               AI 피드백 보기
-            </button>
+            </Link>
             <button
               type="button"
               onClick={() => navigate(`/problems/${submission.problemId}/solve?language=${submission.language}`)}
