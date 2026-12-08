@@ -2,8 +2,8 @@ import { api, tokenStore } from './client'
 import type {
   BestScore, CodeRunResult, CurrentRound, FeedbackPeriod, PeriodFeedback, ProblemDetail, ProblemPage,
   BoardPost, BoardPostPage, BoardCategory,
-  RankingList, RankingScope, PeriodType, RoundProblems, SubmissionDetail, SubmissionPage,
-  SignUpRequest, SubmissionRequest, SubmissionResult, Topic, UserMe,
+  RankingList, RankingScope, PeriodType, Retrospect, RetrospectRequest, RoundProblems, SubmissionDetail, SubmissionPage,
+  SignUpRequest, SubmissionRequest, SubmissionResult, Topic, UserMe, WrongNotePage,
 } from './types'
 
 export const authApi = {
@@ -60,6 +60,10 @@ export const submissionsApi = {
   bestScores() {
     return api.get<BestScore[]>('/submissions/me/best-scores').then(({ data }) => data)
   },
+  wrongNotes(params: { solved?: boolean; page?: number; size?: number } = {}) {
+    const { solved, page = 0, size = 20 } = params
+    return api.get<WrongNotePage>('/submissions/me/wrong-notes', { params: { solved, page, size } }).then(({ data }) => data)
+  },
   feedback(submissionId: number) {
     return api.get<{ timeComplexityScore: number; readabilityScore: number; originalityScore: number; comment: string }>(`/submissions/${submissionId}/feedback`)
       .then(({ data, status }) => status === 202 ? null : ({
@@ -83,6 +87,15 @@ export const boardApi = {
   },
   popular() {
     return api.get<BoardPost[]>('/posts/popular').then(({ data }) => data)
+  },
+}
+
+export const retrospectApi = {
+  recent(size = 2) {
+    return api.get<Retrospect[]>('/retrospects/me', { params: { size } }).then(({ data }) => data)
+  },
+  write(request: RetrospectRequest) {
+    return api.post<Retrospect>('/retrospects', request).then(({ data }) => data)
   },
 }
 
