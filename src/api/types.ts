@@ -102,7 +102,7 @@ export type BestScore = {
   solvedCount?: number
 }
 
-export type RankingEntry = { rank: number; userId: number; nickname: string; score: number }
+export type RankingEntry = { rank: number; userId: number; nickname: string; score: number; rankChange?: number | null; solvedCount?: number }
 export type RankingList = { rankings: RankingEntry[] }
 export type CurrentRound = { roundId: number; openAt: string; closeAt: string; isSunday: boolean }
 export type Topic = { topicOrder: number; topic: string }
@@ -125,3 +125,18 @@ export type PeriodFeedback = {
   aiSummary: string
   studyRecommend: string | null
 }
+
+export type BoardCategory = 'QUESTION' | 'INFO' | 'NOTICE'
+
+export type BoardPost = {
+  postId: number
+  category: BoardCategory
+  title: string
+  summary: string
+  authorName: string
+  createdAt: string
+  commentCount: number
+  viewCount: number
+}
+
+export type BoardPostPage = { content: BoardPost[]; page: number; totalPages: number }

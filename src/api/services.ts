@@ -1,6 +1,7 @@
 import { api, tokenStore } from './client'
 import type {
   BestScore, CodeRunResult, CurrentRound, FeedbackPeriod, PeriodFeedback, ProblemDetail, ProblemPage,
+  BoardPost, BoardPostPage, BoardCategory,
   RankingList, RankingScope, PeriodType, RoundProblems, SubmissionDetail, SubmissionPage,
   SignUpRequest, SubmissionRequest, SubmissionResult, Topic, UserMe,
 } from './types'
@@ -73,6 +74,15 @@ export const submissionsApi = {
 export const rankingsApi = {
   list(period: PeriodType, scope: RankingScope = 'SCHOOL') {
     return api.get<RankingList>('/rankings', { params: { period, scope } }).then(({ data }) => data)
+  },
+}
+
+export const boardApi = {
+  list(params: { category?: BoardCategory; keyword?: string; page?: number; size?: number } = {}) {
+    return api.get<BoardPostPage>('/posts', { params }).then(({ data }) => data)
+  },
+  popular() {
+    return api.get<BoardPost[]>('/posts/popular').then(({ data }) => data)
   },
 }
 
