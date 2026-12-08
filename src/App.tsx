@@ -9,7 +9,7 @@ import JudgeResultPage from './pages/JudgeResultPage'
 import ProblemDetailPage from './pages/ProblemDetailPage'
 import ProblemsPage from './pages/ProblemsPage'
 import RankingPage from './RankingPage'
-import SchedulePage from './SchedulePage'
+import SchedulePage from './pages/SchedulePage'
 import SignupPage from './pages/SignupPage'
 import SolvePage from './pages/SolvePage'
 
@@ -21,11 +21,6 @@ function RankingRoute() {
 function BoardRoute() {
   const navigate = useNavigate()
   return <BoardPage onBack={() => navigate('/')} />
-}
-
-function ScheduleRoute() {
-  const navigate = useNavigate()
-  return <SchedulePage onBack={() => navigate('/')} onSelectProblem={(problem) => navigate(`/problems/${problem.id}`)} />
 }
 
 function RetrospectRoute() {
@@ -51,11 +46,11 @@ export default function App() {
         <Route path="/problems/:problemId" element={<ProblemDetailPage />} />
         <Route path="/submissions/:submissionId" element={<JudgeResultPage />} />
         <Route path="/submissions/:submissionId/feedback" element={<FeedbackPage />} />
+        <Route path="/schedule" element={<SchedulePage />} />
       </Route>
       <Route path="/problems/:problemId/solve" element={<SolvePage />} />
       <Route path="/ranking" element={<RankingRoute />} />
       <Route path="/board" element={<BoardRoute />} />
-      <Route path="/schedule" element={<ScheduleRoute />} />
       <Route path="/retrospect" element={<RetrospectRoute />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
