@@ -6,9 +6,8 @@ import Pill from '../components/ui/Pill'
 import { languageLabel } from '../lib/language'
 import { maxScore, scoreRule } from '../lib/judge'
 import { toLevel, type ProblemLevel } from '../lib/problem'
-import { loadSubmissionHistory } from '../lib/submissionHistory'
 import { verdictLabel } from '../lib/verdict'
-import type { SubmissionDetail, SubmissionSummary } from '../api/types'
+import type { BestScore, SubmissionDetail } from '../api/types'
 
 const levels: ProblemLevel[] = ['Bronze', 'Normal', 'Gold']
 
@@ -22,7 +21,7 @@ export default function JudgeResultPage() {
   const { submissionId } = useParams()
   const navigate = useNavigate()
   const [submission, setSubmission] = useState<SubmissionDetail | null>(null)
-  const [history, setHistory] = useState<SubmissionSummary[]>([])
+  const [bestScores, setBestScores] = useState<BestScore[]>([])
   const [error, setError] = useState('')
   const [refreshing, setRefreshing] = useState(false)
   const detailTokenRef = useRef(0)
@@ -54,24 +53,24 @@ export default function JudgeResultPage() {
 
   useEffect(() => {
     let active = true
-    loadSubmissionHistory()
-      .then((content) => {
-        if (active) setHistory(content)
+    submissionsApi
+      .bestScores()
+      .then((data) => {
+        if (active) setBestScores(data)
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (active) setBestScores([])
+      })
     return () => {
       active = false
     }
   }, [])
 
   const bestByLevel = useMemo(() => {
-    const best: Record<ProblemLevel, number | null> = { Bronze: null, Normal: null, Gold: null }
-    for (const item of history) {
-      const level = toLevel(item.difficulty)
-      if (best[level] === null || item.score > (best[level] as number)) best[level] = item.score
-    }
+    const best = new Map<ProblemLevel, BestScore>()
+    for (const item of bestScores) best.set(toLevel(item.difficulty), item)
     return best
-  }, [history])
+  }, [bestScores])
 
   if (error) {
     return (
@@ -86,7 +85,7 @@ export default function JudgeResultPage() {
   const level = toLevel(submission.difficulty)
   const accepted = submission.verdict === 'AC'
   const pending = submission.verdict === 'PENDING'
-  const total = maxScore(level)
+  const total = bestByLevel.get(level)?.maxScore ?? maxScore(level)
 
   const refresh = async () => {
     setRefreshing(true)
@@ -176,8 +175,9 @@ export default function JudgeResultPage() {
       <h2 className="mt-[34px] text-[20px] font-bold text-ink">난이도별 최고 점수</h2>
       <div className="mt-[18px] grid grid-cols-3 gap-[16px]">
         {levels.map((item) => {
-          const best = bestByLevel[item]
-          const limit = maxScore(item)
+          const entry = bestByLevel.get(item)
+          const best = entry?.bestScore ?? null
+          const limit = entry?.maxScore ?? maxScore(item)
           return (
             <article key={item} className="rounded-card bg-surface px-[26px] py-[24px] shadow-card">
               <Pill className={item === level ? 'bg-brand-soft text-brand' : undefined}>{item}</Pill>
