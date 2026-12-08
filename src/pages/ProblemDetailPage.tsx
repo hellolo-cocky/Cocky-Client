@@ -5,6 +5,7 @@ import { getApiErrorMessage } from '../api/client'
 import { learningApi, problemsApi, submissionsApi } from '../api/services'
 import ExampleBlock from '../components/problem/ExampleBlock'
 import LevelPill from '../components/ui/LevelPill'
+import Pagination from '../components/ui/Pagination'
 import Pill from '../components/ui/Pill'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { toLevel } from '../lib/problem'
@@ -18,6 +19,8 @@ const detailTabs: TabItem<DetailTab>[] = [
   { value: 'problem', label: '문제' },
   { value: 'submissions', label: '제출 현황' },
 ]
+
+const SUBMISSION_PAGE_SIZE = 10
 
 const languages: { value: Language; label: string }[] = [
   { value: 'PYTHON', label: 'Python' },
@@ -40,6 +43,9 @@ export default function ProblemDetailPage() {
   const [round, setRound] = useState<CurrentRound | null>(null)
   const [inCurrentRound, setInCurrentRound] = useState(false)
   const [submissions, setSubmissions] = useState<SubmissionSummary[]>([])
+  const [submissionPage, setSubmissionPage] = useState(0)
+  const [submissionTotalPages, setSubmissionTotalPages] = useState(0)
+  const [submissionError, setSubmissionError] = useState('')
   const [language, setLanguage] = useState<Language>('PYTHON')
   const [tab, setTab] = useState<DetailTab>('problem')
   const [error, setError] = useState('')
@@ -74,6 +80,7 @@ export default function ProblemDetailPage() {
     if (!Number.isInteger(id)) return
     let active = true
     setTab('problem')
+    setSubmissionPage(0)
     setInCurrentRound(false)
     Promise.all([learningApi.currentRound(), problemsApi.currentRound()])
       .then(([current, roundProblems]) => {
@@ -90,16 +97,24 @@ export default function ProblemDetailPage() {
   useEffect(() => {
     if (tab !== 'submissions' || !Number.isInteger(id)) return
     let active = true
+    setSubmissionError('')
     submissionsApi
-      .history({ problemId: id, size: 20 })
+      .history({ problemId: id, page: submissionPage, size: SUBMISSION_PAGE_SIZE })
       .then((data) => {
-        if (active) setSubmissions(data.content)
+        if (!active) return
+        setSubmissions(data.content)
+        setSubmissionTotalPages(data.totalPages)
       })
-      .catch(() => undefined)
+      .catch((cause) => {
+        if (!active) return
+        setSubmissions([])
+        setSubmissionTotalPages(0)
+        setSubmissionError(getApiErrorMessage(cause, '제출 기록을 불러오지 못했어요.'))
+      })
     return () => {
       active = false
     }
-  }, [tab, id])
+  }, [tab, id, submissionPage])
 
   const sections = useMemo(() => (problem ? parseProblemContent(problem.content) : []), [problem])
 
@@ -197,6 +212,11 @@ export default function ProblemDetailPage() {
             </div>
           ) : (
             <div className="flex flex-col gap-[12px]">
+              {submissionError && (
+                <p className="text-[14px] text-danger" role="alert">
+                  {submissionError}
+                </p>
+              )}
               {submissions.map((submission) => (
                 <div key={submission.submissionId} className="flex items-center rounded-control bg-pill px-[18px] py-[14px]">
                   <span className="text-[14px] font-bold text-ink">{verdictLabel(submission.verdict)}</span>
@@ -204,7 +224,12 @@ export default function ProblemDetailPage() {
                   <span className="ml-auto text-[13px] text-subtle">{new Date(submission.submittedAt).toLocaleString('ko-KR')}</span>
                 </div>
               ))}
-              {submissions.length === 0 && <p className="text-[15px] text-muted">아직 이 문제에 제출한 기록이 없어요.</p>}
+              {submissions.length === 0 && !submissionError && <p className="text-[15px] text-muted">아직 이 문제에 제출한 기록이 없어요.</p>}
+              {submissionTotalPages > 1 && (
+                <div className="mt-[10px] flex justify-center">
+                  <Pagination page={submissionPage} totalPages={submissionTotalPages} onChange={setSubmissionPage} />
+                </div>
+              )}
             </div>
           )}
         </section>
