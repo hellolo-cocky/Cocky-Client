@@ -4,7 +4,8 @@ import BoardPage from './BoardPage'
 import HomePage from './pages/HomePage'
 import LearningPage from './LearningPage'
 import LoginPage from './pages/LoginPage'
-import ProblemDetailRoute from './pages/ProblemDetailRoute'
+import ProblemDetailPage from './pages/ProblemDetailPage'
+import ProblemsPage from './pages/ProblemsPage'
 import RankingPage from './RankingPage'
 import SchedulePage from './SchedulePage'
 import SignupPage from './pages/SignupPage'
@@ -44,8 +45,9 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/problems" element={<ProblemsPage />} />
+        <Route path="/problems/:problemId" element={<ProblemDetailPage />} />
       </Route>
-      <Route path="/problems/:problemId" element={<ProblemDetailRoute />} />
       <Route path="/problems/:problemId/solve" element={<SolveRoute />} />
       <Route path="/ranking" element={<RankingRoute />} />
       <Route path="/board" element={<BoardRoute />} />

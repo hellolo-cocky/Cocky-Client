@@ -1,19 +1,24 @@
 import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 
 const navItems = [
-  { to: '/', label: '문제', end: true },
-  { to: '/schedule', label: '학습', end: false },
-  { to: '/ranking', label: '랭킹', end: false },
-  { to: '/board', label: '게시판', end: false },
-  { to: '/retrospect', label: '회고', end: false },
+  { to: '/', label: '문제', matches: ['/', '/problems'] },
+  { to: '/schedule', label: '학습', matches: ['/schedule'] },
+  { to: '/ranking', label: '랭킹', matches: ['/ranking'] },
+  { to: '/board', label: '게시판', matches: ['/board'] },
+  { to: '/retrospect', label: '회고', matches: ['/retrospect'] },
 ]
+
+function isNavActive(matches: string[], pathname: string) {
+  return matches.some((match) => (match === '/' ? pathname === '/' : pathname === match || pathname.startsWith(`${match}/`)))
+}
 
 export default function AppHeader() {
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -35,16 +40,15 @@ export default function AppHeader() {
         </Link>
 
         <nav className="absolute left-1/2 flex -translate-x-1/2 items-center gap-[60px]" aria-label="주요 메뉴">
-          {navItems.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end} className="flex flex-col items-center gap-[6px]">
-              {({ isActive }) => (
-                <>
-                  <span className={clsx('text-[14px] font-semibold', isActive ? 'text-brand' : 'text-nav')}>{item.label}</span>
-                  <span className={clsx('h-[3px] w-[30px] rounded-[2px]', isActive ? 'bg-brand' : 'bg-transparent')} />
-                </>
-              )}
-            </NavLink>
-          ))}
+          {navItems.map((item) => {
+            const isActive = isNavActive(item.matches, pathname)
+            return (
+              <Link key={item.to} to={item.to} className="flex flex-col items-center gap-[6px]" aria-current={isActive ? 'page' : undefined}>
+                <span className={clsx('text-[14px] font-semibold', isActive ? 'text-brand' : 'text-nav')}>{item.label}</span>
+                <span className={clsx('h-[3px] w-[30px] rounded-[2px]', isActive ? 'bg-brand' : 'bg-transparent')} />
+              </Link>
+            )
+          })}
         </nav>
 
         <div className="relative ml-auto" ref={menuRef}>

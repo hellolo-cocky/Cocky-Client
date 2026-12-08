@@ -1,0 +1,277 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { getApiErrorMessage } from '../api/client'
+import { problemsApi, submissionsApi } from '../api/services'
+import EmptyResult from '../components/problem/EmptyResult'
+import ProblemListRow, { type ProblemListRowItem } from '../components/problem/ProblemListRow'
+import ProblemSearchBar from '../components/problem/ProblemSearchBar'
+import Button from '../components/ui/Button'
+import LevelLabel from '../components/ui/LevelLabel'
+import PageHeading from '../components/ui/PageHeading'
+import Pagination from '../components/ui/Pagination'
+import Pill from '../components/ui/Pill'
+import Tabs, { type TabItem } from '../components/ui/Tabs'
+import { toLevel } from '../lib/problem'
+import { sortLabels, type LevelFilter, type SortOption } from '../lib/problemFilters'
+import { verdictLabel } from '../lib/verdict'
+import type { ProblemListItem, SubmissionSummary } from '../api/types'
+
+type TabValue = 'recommended' | 'list' | 'recent'
+
+const tabs: TabItem<TabValue>[] = [
+  { value: 'recommended', label: '추천 문제' },
+  { value: 'list', label: '문제 목록' },
+  { value: 'recent', label: '최근 풀이' },
+]
+
+const headings: Record<TabValue, { title: string; description: string }> = {
+  recommended: { title: '오늘 풀 문제를 골라요', description: '추천 문제부터 풀거나 전체 목록에서 골라 보세요. 고른 문제는 바로 풀이 화면으로 이어져요.' },
+  list: { title: '문제 목록', description: '제목·태그·번호로 찾고 난이도와 정답률로 걸러 보세요.' },
+  recent: { title: '최근 풀이', description: '최근에 제출한 문제를 다시 확인해 보세요.' },
+}
+
+const difficultyParam: Record<Exclude<LevelFilter, '전체'>, string> = {
+  Bronze: 'EASY',
+  Normal: 'NORMAL',
+  Gold: 'HARD',
+}
+
+const sortParam: Record<SortOption, string> = {
+  accuracyAsc: 'accuracy,asc',
+  accuracyDesc: 'accuracy,desc',
+  latest: 'createdAt,desc',
+}
+
+function toRow(item: ProblemListItem): ProblemListRowItem {
+  return { id: item.problemId, title: item.title, level: toLevel(item.difficulty), tags: item.tags ?? [], language: item.language }
+}
+
+export default function ProblemsPage() {
+  const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tab = (tabs.find((item) => item.value === searchParams.get('tab'))?.value ?? 'recommended') as TabValue
+
+  const [recommended, setRecommended] = useState<ProblemListRowItem[]>([])
+  const [problems, setProblems] = useState<ProblemListRowItem[]>([])
+  const [totalPages, setTotalPages] = useState(0)
+  const [totalCount, setTotalCount] = useState<number | null>(null)
+  const [page, setPage] = useState(0)
+  const [submissions, setSubmissions] = useState<SubmissionSummary[]>([])
+  const [keywordInput, setKeywordInput] = useState('')
+  const [keyword, setKeyword] = useState('')
+  const [level, setLevel] = useState<LevelFilter>('전체')
+  const [sort, setSort] = useState<SortOption>('accuracyAsc')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
+
+  const changeTab = (value: TabValue) => {
+    setError('')
+    setSearchParams(value === 'recommended' ? {} : { tab: value }, { replace: true })
+  }
+
+  useEffect(() => {
+    if (tab !== 'recommended') return
+    let active = true
+    setError('')
+    problemsApi
+      .currentRound()
+      .then((round) => {
+        if (active) setRecommended(round.problems.map((item) => ({ id: item.problemId, title: item.title, level: toLevel(item.difficulty), tags: [], language: item.language })))
+      })
+      .catch((cause) => {
+        if (active) setError(getApiErrorMessage(cause, '추천 문제를 불러오지 못했어요.'))
+      })
+    return () => {
+      active = false
+    }
+  }, [tab])
+
+  useEffect(() => {
+    if (tab !== 'list') return
+    let active = true
+    setLoading(true)
+    setError('')
+    problemsApi
+      .list({
+        page,
+        size: 5,
+        keyword: keyword || undefined,
+        difficulty: level === '전체' ? undefined : difficultyParam[level],
+        sort: sortParam[sort],
+      })
+      .then((data) => {
+        if (!active) return
+        setProblems(data.content.map(toRow))
+        setTotalPages(data.totalPages)
+        setTotalCount(data.totalElements ?? (data.totalPages <= 1 ? data.content.length : null))
+      })
+      .catch((cause) => {
+        if (!active) return
+        setProblems([])
+        setTotalPages(0)
+        setTotalCount(null)
+        setError(getApiErrorMessage(cause, '문제 목록을 불러오지 못했어요.'))
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [tab, page, keyword, level, sort])
+
+  useEffect(() => {
+    if (tab !== 'recent') return
+    let active = true
+    setError('')
+    submissionsApi
+      .history({ size: 10 })
+      .then((data) => {
+        if (active) setSubmissions(data.content)
+      })
+      .catch((cause) => {
+        if (active) setError(getApiErrorMessage(cause, '최근 풀이를 불러오지 못했어요.'))
+      })
+    return () => {
+      active = false
+    }
+  }, [tab])
+
+  const resetFilters = () => {
+    setKeywordInput('')
+    setKeyword('')
+    setLevel('전체')
+    setPage(0)
+  }
+
+  const emptyTitle = useMemo(() => {
+    const levelText = level === '전체' ? '' : `${level} `
+    return keyword ? `'${keyword}' ${levelText}문제가 없어요` : `${levelText}문제가 없어요`
+  }, [keyword, level])
+
+  return (
+    <div className="pt-[8px]">
+      <PageHeading
+        title={headings[tab].title}
+        description={headings[tab].description}
+        actions={
+          tab === 'recommended' ? (
+            <>
+              <Button variant="outline" onClick={() => navigate('/retrospect')}>
+                피드백 보기
+              </Button>
+              <Button variant="outline" onClick={() => navigate('/ranking')}>
+                랭킹 보기
+              </Button>
+            </>
+          ) : undefined
+        }
+      />
+
+      <Tabs className="mt-[22px]" items={tabs} value={tab} onChange={changeTab} />
+
+      {error && (
+        <p className="mt-[20px] text-[14px] text-danger" role="alert">
+          {error}
+        </p>
+      )}
+
+      {tab === 'recommended' && (
+        <div className="mt-[22px] flex flex-col gap-[12px]">
+          {recommended.map((problem) => (
+            <ProblemListRow key={problem.id} problem={problem} />
+          ))}
+          {recommended.length === 0 && !error && <EmptyResult title="추천할 문제가 아직 없어요" description="이번 회차가 열리면 추천 문제가 올라와요." />}
+        </div>
+      )}
+
+      {tab === 'list' && (
+        <>
+          <ProblemSearchBar
+            keyword={keywordInput}
+            onKeywordChange={(value) => {
+              setKeywordInput(value)
+              if (!value) {
+                setKeyword('')
+                setPage(0)
+              }
+            }}
+            onSubmit={() => {
+              setKeyword(keywordInput.trim())
+              setPage(0)
+            }}
+            level={level}
+            onLevelChange={(value) => {
+              setLevel(value)
+              setPage(0)
+            }}
+            sort={sort}
+            onSortChange={(value) => {
+              setSort(value)
+              setPage(0)
+            }}
+          />
+
+          {keyword && !loading && totalCount !== null && problems.length > 0 && (
+            <p className="mt-[20px] text-[14px] font-bold text-ink">
+              '{keyword}' 검색 결과 {totalCount}개
+            </p>
+          )}
+
+          <div className="mt-[14px] flex flex-col gap-[12px]">
+            {problems.map((problem) => (
+              <ProblemListRow key={problem.id} problem={problem} />
+            ))}
+          </div>
+
+          {!loading && problems.length === 0 && !error && (
+            <div className="mt-[14px]">
+              <EmptyResult title={emptyTitle} description="검색어를 바꾸거나 난이도 필터를 풀어 보세요." actionLabel="필터 초기화" onAction={resetFilters} />
+            </div>
+          )}
+
+          {problems.length > 0 && (
+            <div className="mt-[28px] flex justify-center">
+              <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+            </div>
+          )}
+
+          <p className="sr-only">정렬 기준 {sortLabels[sort]}</p>
+        </>
+      )}
+
+      {tab === 'recent' && (
+        <div className="mt-[22px] flex flex-col gap-[12px]">
+          {submissions.map((submission) => (
+            <article key={submission.submissionId} className="flex h-[92px] w-full items-center rounded-card bg-surface px-[28px] shadow-card">
+              <div className="min-w-0 flex-1">
+                <h3 className="truncate text-[17px] font-bold text-ink">
+                  {submission.problemId}번 {submission.problemTitle}
+                </h3>
+                <div className="mt-[8px] flex items-center gap-[6px]">
+                  <Pill tone="brand">{submission.language}</Pill>
+                  <span className="text-[12px] text-subtle">{new Date(submission.submittedAt).toLocaleString('ko-KR')}</span>
+                </div>
+              </div>
+
+              <LevelLabel level={toLevel(submission.difficulty)} className="w-[120px] shrink-0 text-center" />
+
+              <div className="w-[120px] shrink-0">
+                <span className="block text-[12px] font-medium text-subtle">결과</span>
+                <strong className="text-[17px] font-bold text-ink">{verdictLabel(submission.verdict)}</strong>
+              </div>
+
+              <Link
+                to={`/problems/${submission.problemId}`}
+                className="h-[38px] w-[72px] shrink-0 rounded-control bg-brand text-center text-[14px] leading-[38px] font-bold text-white"
+              >
+                다시
+              </Link>
+            </article>
+          ))}
+          {submissions.length === 0 && !error && <EmptyResult title="아직 제출한 문제가 없어요" description="추천 문제부터 하나씩 풀어 보세요." />}
+        </div>
+      )}
+    </div>
+  )
+}
