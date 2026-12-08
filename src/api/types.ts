@@ -95,6 +95,23 @@ export type SubmissionDetail = SubmissionSummary & {
   comment: string | null
 }
 
+export type WrongNoteItem = {
+  problemId: number
+  problemTitle: string
+  difficulty: Difficulty
+  lastVerdict: Verdict
+  lastSubmissionId: number
+  lastSubmittedAt: string
+  solved: boolean
+}
+
+export type WrongNotePage = {
+  content: WrongNoteItem[]
+  number: number
+  totalPages: number
+  totalElements: number
+}
+
 export type BestScore = {
   difficulty: Difficulty
   bestScore: number | null
