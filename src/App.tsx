@@ -4,12 +4,13 @@ import BoardPage from './BoardPage'
 import HomePage from './pages/HomePage'
 import LearningPage from './LearningPage'
 import LoginPage from './pages/LoginPage'
+import JudgeResultPage from './pages/JudgeResultPage'
 import ProblemDetailPage from './pages/ProblemDetailPage'
 import ProblemsPage from './pages/ProblemsPage'
 import RankingPage from './RankingPage'
 import SchedulePage from './SchedulePage'
 import SignupPage from './pages/SignupPage'
-import SolveRoute from './pages/SolveRoute'
+import SolvePage from './pages/SolvePage'
 
 function RankingRoute() {
   const navigate = useNavigate()
@@ -47,8 +48,9 @@ export default function App() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/problems" element={<ProblemsPage />} />
         <Route path="/problems/:problemId" element={<ProblemDetailPage />} />
+        <Route path="/submissions/:submissionId" element={<JudgeResultPage />} />
       </Route>
-      <Route path="/problems/:problemId/solve" element={<SolveRoute />} />
+      <Route path="/problems/:problemId/solve" element={<SolvePage />} />
       <Route path="/ranking" element={<RankingRoute />} />
       <Route path="/board" element={<BoardRoute />} />
       <Route path="/schedule" element={<ScheduleRoute />} />
