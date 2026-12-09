@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import BannerShell from './BannerShell'
 import type { RankingEntry } from '../../api/types'
 
@@ -144,12 +144,29 @@ function SundayPreview({ weekdays, lastFeedback }: { weekdays: HeroWeekday[]; la
   )
 }
 
+const SLIDE_COUNT = 3
+const SLIDE_INTERVAL = 5000
+
 export default function HomeHero({ rankings, myRanking, weekdays, lastFeedback }: HomeHeroProps) {
   const [activeSlide, setActiveSlide] = useState(0)
+  const [paused, setPaused] = useState(false)
+
+  useEffect(() => {
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = window.setInterval(() => setActiveSlide((current) => (current + 1) % SLIDE_COUNT), SLIDE_INTERVAL)
+    return () => window.clearInterval(timer)
+  }, [paused, activeSlide])
+
+  const pauseProps = {
+    onMouseEnter: () => setPaused(true),
+    onMouseLeave: () => setPaused(false),
+    onFocus: () => setPaused(true),
+    onBlur: () => setPaused(false),
+  }
 
   const dots = (
     <div className="absolute left-[632px] top-[368px] flex h-[8px] items-center gap-[8px]">
-      {[0, 1, 2].map((index) => (
+      {Array.from({ length: SLIDE_COUNT }, (_, index) => index).map((index) => (
         <button
           key={index}
           type="button"
@@ -164,7 +181,7 @@ export default function HomeHero({ rankings, myRanking, weekdays, lastFeedback }
 
   if (activeSlide === 1) {
     return (
-      <section aria-label="Cocky 소개">
+      <section aria-label="Cocky 소개" {...pauseProps}>
         <BannerShell
           gradient="linear-gradient(158deg, #1a0f33 0%, #542e9e 71.429%)"
           smallGlow="/assets/hero-glow-3.svg"
@@ -191,7 +208,7 @@ export default function HomeHero({ rankings, myRanking, weekdays, lastFeedback }
 
   if (activeSlide === 2) {
     return (
-      <section aria-label="Cocky 소개">
+      <section aria-label="Cocky 소개" {...pauseProps}>
         <BannerShell
           gradient="linear-gradient(158deg, #082429 0%, #0d6b6b 71.429%)"
           smallGlow="/assets/hero-glow-3.svg"
@@ -217,7 +234,7 @@ export default function HomeHero({ rankings, myRanking, weekdays, lastFeedback }
   }
 
   return (
-    <section aria-label="Cocky 소개">
+    <section aria-label="Cocky 소개" {...pauseProps}>
       <BannerShell
         gradient="linear-gradient(158deg, #0d142b 0%, #173385 71.429%)"
         smallGlow="/assets/hero-glow-1.svg"
