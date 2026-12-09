@@ -179,81 +179,84 @@ export default function HomeHero({ rankings, myRanking, weekdays, lastFeedback }
     </div>
   )
 
-  if (activeSlide === 1) {
-    return (
-      <section aria-label="Cocky 소개" {...pauseProps}>
-        <BannerShell
-          gradient="linear-gradient(158deg, #1a0f33 0%, #542e9e 71.429%)"
-          smallGlow="/assets/hero-glow-3.svg"
-          largeGlow="/assets/hero-glow-4.svg"
-          tag="이번 주 랭킹"
-          title="이번 주 TOP 10에"
-          accentTitle="이름을 올려보세요"
-          accentClass="text-[#ccb2ff]"
-          description={
-            <>
-              한 문제를 풀 때마다 점수가 쌓여요.
-              <br />
-              매주 월요일 0시에 순위가 새로 시작돼요.
-            </>
-          }
-          cta={{ label: '랭킹 보러 가기', to: '/ranking' }}
-          dots={dots}
-        >
-          <RankingPreview rankings={rankings} myRanking={myRanking} />
-        </BannerShell>
-      </section>
-    )
-  }
-
-  if (activeSlide === 2) {
-    return (
-      <section aria-label="Cocky 소개" {...pauseProps}>
-        <BannerShell
-          gradient="linear-gradient(158deg, #082429 0%, #0d6b6b 71.429%)"
-          smallGlow="/assets/hero-glow-3.svg"
-          largeGlow="/assets/hero-glow-5.svg"
-          tag="일요일 열람 모드"
-          title="일요일엔 쉬어가요"
-          accentTitle="지난 풀이를 돌아보는 날"
-          accentClass="text-[#8cf2d9]"
-          description={
-            <>
-              일요일에는 새 문제 대신 한 주 동안 푼 문제와
-              <br />
-              피드백을 다시 볼 수 있어요.
-            </>
-          }
-          cta={{ label: '이번 주 돌아보기', to: '/retrospect' }}
-          dots={dots}
-        >
-          <SundayPreview weekdays={weekdays} lastFeedback={lastFeedback} />
-        </BannerShell>
-      </section>
-    )
-  }
+  const slides = [
+    <BannerShell
+      key="intro"
+      gradient="linear-gradient(158deg, #0d142b 0%, #173385 71.429%)"
+      smallGlow="/assets/hero-glow-1.svg"
+      largeGlow="/assets/hero-glow-2.svg"
+      tag="Cocky 코딩 연습장"
+      title="매일 한 문제로"
+      accentTitle="코딩 실력을 키워보세요"
+      accentClass="text-[#7da3ff]"
+      description={
+        <>
+          백준처럼 딱딱하지 않게, 오늘 추천 문제부터 풀이와 피드백까지
+          <br />한 번에 이어서 풀어보세요.
+        </>
+      }
+      cta={{ label: '지금 시작하기', to: '/problems' }}
+      dots={null}
+    >
+      <CodePreview />
+    </BannerShell>,
+    <BannerShell
+      key="ranking"
+      gradient="linear-gradient(158deg, #1a0f33 0%, #542e9e 71.429%)"
+      smallGlow="/assets/hero-glow-3.svg"
+      largeGlow="/assets/hero-glow-4.svg"
+      tag="이번 주 랭킹"
+      title="이번 주 TOP 10에"
+      accentTitle="이름을 올려보세요"
+      accentClass="text-[#ccb2ff]"
+      description={
+        <>
+          한 문제를 풀 때마다 점수가 쌓여요.
+          <br />
+          매주 월요일 0시에 순위가 새로 시작돼요.
+        </>
+      }
+      cta={{ label: '랭킹 보러 가기', to: '/ranking' }}
+      dots={null}
+    >
+      <RankingPreview rankings={rankings} myRanking={myRanking} />
+    </BannerShell>,
+    <BannerShell
+      key="sunday"
+      gradient="linear-gradient(158deg, #082429 0%, #0d6b6b 71.429%)"
+      smallGlow="/assets/hero-glow-3.svg"
+      largeGlow="/assets/hero-glow-5.svg"
+      tag="일요일 열람 모드"
+      title="일요일엔 쉬어가요"
+      accentTitle="지난 풀이를 돌아보는 날"
+      accentClass="text-[#8cf2d9]"
+      description={
+        <>
+          일요일에는 새 문제 대신 한 주 동안 푼 문제와
+          <br />
+          피드백을 다시 볼 수 있어요.
+        </>
+      }
+      cta={{ label: '이번 주 돌아보기', to: '/retrospect' }}
+      dots={null}
+    >
+      <SundayPreview weekdays={weekdays} lastFeedback={lastFeedback} />
+    </BannerShell>,
+  ]
 
   return (
-    <section aria-label="Cocky 소개" {...pauseProps}>
-      <BannerShell
-        gradient="linear-gradient(158deg, #0d142b 0%, #173385 71.429%)"
-        smallGlow="/assets/hero-glow-1.svg"
-        largeGlow="/assets/hero-glow-2.svg"
-        tag="Cocky 코딩 연습장"
-        title="매일 한 문제로"
-        accentTitle="코딩 실력을 키워보세요"
-        accentClass="text-[#7da3ff]"
-        description={
-          <>
-            백준처럼 딱딱하지 않게, 오늘 추천 문제부터 풀이와 피드백까지
-            <br />한 번에 이어서 풀어보세요.
-          </>
-        }
-        cta={{ label: '지금 시작하기', to: '/problems' }}
-        dots={dots}
+    <section aria-label="Cocky 소개" className="relative overflow-hidden rounded-card" {...pauseProps}>
+      <div
+        className="flex transition-transform duration-500 ease-out motion-reduce:transition-none"
+        style={{ transform: `translateX(-${activeSlide * 100}%)` }}
       >
-        <CodePreview />
-      </BannerShell>
+        {slides.map((slide, index) => (
+          <div key={index} className="w-full shrink-0" aria-hidden={index !== activeSlide}>
+            {slide}
+          </div>
+        ))}
+      </div>
+      {dots}
     </section>
   )
 }
