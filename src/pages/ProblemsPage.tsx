@@ -168,7 +168,7 @@ export default function ProblemsPage() {
         }
       />
 
-      <Tabs className="mt-[22px]" items={tabs} value={tab} onChange={changeTab} />
+      <Tabs className="mt-[14px]" items={tabs} value={tab} onChange={changeTab} />
 
       {error && (
         <p className="mt-[20px] text-[14px] text-danger" role="alert">

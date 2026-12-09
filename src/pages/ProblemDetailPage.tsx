@@ -159,7 +159,7 @@ export default function ProblemDetailPage() {
   ]
 
   return (
-    <div className="pt-[8px]">
+    <div>
       <Link to="/problems?tab=list" className="text-[14px] font-semibold text-muted">
         ‹ 문제 목록
       </Link>
@@ -167,7 +167,7 @@ export default function ProblemDetailPage() {
       <div className="mt-[14px] flex items-start">
         <div>
           <LevelPill level={toLevel(problem.difficulty)} />
-          <h1 className="mt-[12px] text-[32px] font-bold text-ink">
+          <h1 className="mt-[15px] text-[32px] leading-[39px] font-bold text-ink">
             {problem.problemId}번 {problem.title}
           </h1>
           <div className="mt-[14px] flex gap-[6px]">
@@ -190,8 +190,8 @@ export default function ProblemDetailPage() {
 
       <Tabs className="mt-[24px]" items={detailTabs} value={tab} onChange={setTab} />
 
-      <div className="mt-[18px] flex items-start gap-[20px]">
-        <section className="min-h-[620px] flex-1 rounded-card bg-surface px-[30px] py-[30px] shadow-card">
+      <div className="mt-[18px] flex items-start gap-[16px]">
+        <section className="min-h-[640px] flex-1 rounded-card bg-surface px-[30px] py-[30px] shadow-card">
           {tab === 'problem' ? (
             <div className="flex flex-col gap-[30px]">
               {body.map((node, index) =>
@@ -234,7 +234,7 @@ export default function ProblemDetailPage() {
           )}
         </section>
 
-        <aside className="w-[420px] shrink-0 rounded-card bg-surface px-[28px] py-[28px] shadow-card">
+        <aside className="w-[424px] shrink-0 rounded-card bg-surface px-[28px] py-[28px] shadow-card">
           <h2 className="text-[16px] font-bold text-ink">언어 선택</h2>
           <div className="mt-[16px] flex gap-[10px]">
             {languages.map((item) => (

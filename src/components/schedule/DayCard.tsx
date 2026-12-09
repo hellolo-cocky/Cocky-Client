@@ -22,17 +22,17 @@ export default function DayCard({ day, failed }: { day: ScheduleDay; failed?: bo
   return (
     <article
       className={clsx(
-        'h-[180px] rounded-card bg-surface px-[18px] py-[18px] shadow-card',
+        'h-[220px] rounded-card bg-surface px-[20px] py-[20px] shadow-card',
         day.isToday && !failed && 'border-2 border-brand',
         day.isToday && failed && 'border-2 border-danger',
       )}
     >
-      <h3 className="text-[15px] font-bold text-ink">{day.name}</h3>
-      <p className="mt-[4px] text-[13px] text-subtle">{formatMonthDay(day.date)}</p>
+      <h3 className="text-[15px] leading-[17px] font-bold text-ink">{day.name}</h3>
+      <p className="mt-[5px] text-[13px] leading-[16px] text-subtle">{formatMonthDay(day.date)}</p>
 
       <span
         className={clsx(
-          'mt-[18px] flex size-[30px] items-center justify-center rounded-full text-[13px]',
+          'mt-[24px] flex size-[36px] items-center justify-center rounded-full text-[15px]',
           day.kind === 'rest' ? 'bg-success-soft text-success' : 'bg-brand-soft text-brand',
         )}
         aria-hidden="true"
@@ -40,9 +40,9 @@ export default function DayCard({ day, failed }: { day: ScheduleDay; failed?: bo
         {kindIcon[day.kind]}
       </span>
 
-      <p className="mt-[14px] text-[15px] font-bold text-ink">{kindLabel[day.kind]}</p>
+      <p className="mt-[14px] text-[15px] leading-[18px] font-bold text-ink">{kindLabel[day.kind]}</p>
 
-      <span className={clsx('mt-[12px] inline-flex rounded-full px-[10px] py-[4px] text-[12px] font-bold', failed && day.isToday ? 'bg-danger-soft text-danger' : statusClass[day.status])}>
+      <span className={clsx('mt-[14px] inline-flex rounded-full px-[10px] py-[4px] text-[12px] leading-[15px] font-bold', failed && day.isToday ? 'bg-danger-soft text-danger' : statusClass[day.status])}>
         {failed && day.isToday ? '생성 실패' : statusLabel[day.status]}
       </span>
     </article>

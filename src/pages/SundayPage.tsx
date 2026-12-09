@@ -122,7 +122,7 @@ export default function SundayPage() {
     <div className="pt-[8px]">
       <PageHeading title={view === 'ranking' ? '이번 주 랭킹' : '지난 풀이 피드백'} description={weekRangeLabel(now)} />
 
-      {isSunday && <SundayNotice className="mt-[22px]" />}
+      {isSunday && <SundayNotice className="mt-[14px]" />}
 
       <Tabs
         className="mt-[22px]"
@@ -170,7 +170,7 @@ export default function SundayPage() {
               </section>
             </div>
 
-            <aside className="w-[348px] shrink-0 rounded-card bg-surface px-[28px] py-[26px] shadow-card">
+            <aside className="w-[404px] shrink-0 rounded-card bg-surface px-[28px] py-[26px] shadow-card">
               <h2 className="text-[15px] font-bold text-ink">내 순위</h2>
               {mine ? (
                 <>

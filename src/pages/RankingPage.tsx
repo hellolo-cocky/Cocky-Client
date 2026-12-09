@@ -83,7 +83,7 @@ export default function RankingPage() {
     <div className="pt-[8px]">
       <PageHeading title="랭킹" description="같은 문제는 마지막 제출 점수만 합산해요." />
 
-      <div className="mt-[22px] flex items-center">
+      <div className="mt-[14px] flex items-center">
         <Tabs items={buildTabs(monthlyLocked)} value={period} onChange={(value) => setSearchParams(value === 'WEEKLY' ? {} : { period: value }, { replace: true })} />
         <span className="ml-auto text-[14px] font-semibold text-muted">{rangeLabel}</span>
       </div>
@@ -170,7 +170,7 @@ export default function RankingPage() {
               </section>
             </div>
 
-            <aside className="w-[348px] shrink-0 rounded-card bg-surface px-[28px] py-[26px] shadow-card">
+            <aside className="w-[404px] shrink-0 rounded-card bg-surface px-[28px] py-[26px] shadow-card">
               <h2 className="text-[15px] font-bold text-ink">내 순위</h2>
               {mine ? (
                 <>

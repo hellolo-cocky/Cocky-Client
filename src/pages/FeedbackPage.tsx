@@ -96,22 +96,22 @@ export default function FeedbackPage() {
   const baseMax = scoreRule[toLevel(submission.difficulty)].base
 
   return (
-    <div className="pt-[8px]">
+    <div>
       <Link to={isSunday ? '/sunday?view=feedback' : `/submissions/${submission.submissionId}`} className="text-[14px] font-semibold text-muted">
         {isSunday ? '‹ 지난 풀이 피드백' : '‹ 채점 결과'}
       </Link>
-      <h1 className="mt-[12px] text-[32px] font-bold text-ink">
+      <h1 className="mt-[15px] text-[32px] leading-[39px] font-bold text-ink">
         {submission.problemId}번 {submission.problemTitle} AI 피드백
       </h1>
-      <p className="mt-[12px] text-[14px] text-muted">
+      <p className="mt-[11px] text-[14px] leading-[18px] text-muted">
         {accepted ? 'Accepted' : verdictLabel(submission.verdict)} · {languageLabel(submission.language)} · {new Date(submission.submittedAt).toLocaleString('ko-KR')} 제출
       </p>
 
       {isSunday && <SundayNotice className="mt-[22px]" />}
 
-      <div className="mt-[26px] flex items-start gap-[20px]">
+      <div className="mt-[32px] flex items-start gap-[16px]">
         {state === 'ready' && totalScore !== null ? (
-          <section className="w-[348px] shrink-0 rounded-card bg-surface px-[28px] py-[26px] shadow-card">
+          <section className="w-[420px] shrink-0 rounded-card bg-surface px-[32px] py-[32px] shadow-card">
             <h2 className="text-[15px] font-bold text-muted">총 AI 피드백 점수</h2>
             <strong className="mt-[14px] block text-[46px] leading-[1.1] font-extrabold text-ink">
               {totalScore.toFixed(2)}
@@ -135,7 +135,7 @@ export default function FeedbackPage() {
             </button>
           </section>
         ) : (
-          <section className="w-[348px] shrink-0 rounded-card bg-surface px-[28px] py-[26px] shadow-card">
+          <section className="w-[420px] shrink-0 rounded-card bg-surface px-[32px] py-[32px] shadow-card">
             <h2 className="text-[15px] font-bold text-ink">채점 결과</h2>
             <Pill tone={accepted ? 'success' : 'danger'} className="mt-[14px]">
               {accepted ? '✓ Accepted' : verdictLabel(submission.verdict)}
@@ -158,7 +158,7 @@ export default function FeedbackPage() {
           </section>
         )}
 
-        <div className="flex min-w-0 flex-1 flex-col gap-[14px]">
+        <div className="flex min-w-0 flex-1 flex-col gap-[12px]">
           {state === 'ready' && feedback && (
             <>
               <CriterionCard title="시간복잡도 효율" score={feedback.timeComplexityScore} />
@@ -189,7 +189,7 @@ export default function FeedbackPage() {
                 {state === 'pending' ? '…' : '!'}
               </span>
               <h2 className="mt-[22px] text-[19px] font-bold text-ink">{state === 'pending' ? 'AI 피드백을 만들고 있어요' : 'AI 피드백을 만들지 못했어요'}</h2>
-              <p className="mt-[12px] text-[14px] text-muted">
+              <p className="mt-[11px] text-[14px] leading-[18px] text-muted">
                 {state === 'pending' ? '조금만 기다렸다가 다시 확인해 주세요.' : '채점 결과는 저장됐어요. 피드백은 잠시 후 다시 만들 수 있어요.'}
               </p>
 

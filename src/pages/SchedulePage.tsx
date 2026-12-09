@@ -107,7 +107,7 @@ export default function SchedulePage() {
         }
       />
 
-      <div className="mt-[22px] flex items-center">
+      <div className="mt-[14px] flex items-center">
         <Tabs items={tabs} value={tab} onChange={(value) => setSearchParams(value === 'week' ? {} : { tab: value }, { replace: true })} />
         {tab === 'week' && topic && (
           <span className="ml-auto rounded-full bg-brand-soft px-[16px] py-[8px] text-[13px] font-bold text-brand">
