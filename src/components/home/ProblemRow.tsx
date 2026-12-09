@@ -13,8 +13,8 @@ export type ProblemRowItem = {
 
 export default function ProblemRow({ problem }: { problem: ProblemRowItem }) {
   return (
-    <article className="relative h-[84px] w-full overflow-hidden rounded-card bg-surface shadow-card">
-      <div className="absolute left-[28px] top-[20px] w-[540px]">
+    <article className="flex h-[84px] w-full items-center gap-[28px] overflow-hidden rounded-card bg-surface px-[28px] shadow-card">
+      <div className="min-w-0 flex-1">
         <h3 className="truncate text-[17px] font-bold text-ink">
           {problem.id}번 {problem.title}
         </h3>
@@ -24,14 +24,14 @@ export default function ProblemRow({ problem }: { problem: ProblemRowItem }) {
           ))}
         </div>
       </div>
-      <div className="absolute left-[596px] top-[33px]">
+      <div className="w-[92px] shrink-0">
         <LevelLabel level={problem.level} />
       </div>
-      <div className="absolute left-[706px] top-[22px]">
+      <div className="w-[88px] shrink-0">
         <span className="block text-[12px] font-medium text-subtle">정답률</span>
         <strong className="text-[17px] font-bold text-ink">{problem.accuracy === undefined ? '—' : `${problem.accuracy.toFixed(1)}%`}</strong>
       </div>
-      <Link to={`/problems/${problem.id}`} className="absolute left-[822px] top-[33px] text-[14px] font-bold text-brand">
+      <Link to={`/problems/${problem.id}`} className="shrink-0 text-[14px] font-bold text-brand">
         풀기 →
       </Link>
     </article>

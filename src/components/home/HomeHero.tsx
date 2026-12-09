@@ -48,7 +48,7 @@ const rankBadgeColor = ['bg-[#fabf26]', 'bg-[#b2bdcc]', 'bg-[#cc854d]']
 function CodePreview() {
   return (
     <>
-      <div className="absolute left-[700px] top-[64px] h-[272px] w-[500px] overflow-hidden rounded-[14px] border border-white/12 bg-[#0f1421] shadow-[0px_24px_48px_0px_rgba(0,0,0,0.4)]">
+      <div className="absolute top-[64px] right-[120px] h-[272px] w-[500px] overflow-hidden rounded-[14px] border border-white/12 bg-[#0f1421] shadow-[0px_24px_48px_0px_rgba(0,0,0,0.4)]">
         <div className="flex h-[40px] items-center gap-[8px] bg-[#171c2b] pl-[16px]">
           <i className="size-[10px] rounded-full bg-[#ff5f57]" />
           <i className="size-[10px] rounded-full bg-[#febc2e]" />
@@ -72,7 +72,7 @@ function CodePreview() {
         </div>
       </div>
 
-      <div className="absolute left-[640px] top-[262px] flex h-[84px] w-[236px] items-center gap-[12px] rounded-[14px] bg-white pl-[18px] shadow-[0px_16px_32px_0px_rgba(0,0,0,0.25)]">
+      <div className="absolute top-[262px] right-[444px] flex h-[84px] w-[236px] items-center gap-[12px] rounded-[14px] bg-white pl-[18px] shadow-[0px_16px_32px_0px_rgba(0,0,0,0.25)]">
         <span className="flex size-[36px] items-center justify-center rounded-full bg-[#dbf7e5] text-[18px] font-bold text-[#17994d]" aria-hidden="true">
           ✓
         </span>
@@ -89,7 +89,7 @@ function RankingPreview({ rankings, myRanking }: { rankings: RankingEntry[]; myR
   const top = rankings.slice(0, 3)
 
   return (
-    <div className="absolute left-[760px] top-[58px] h-[284px] w-[420px] overflow-hidden rounded-[18px] bg-white px-[24px] pt-[22px] shadow-[0px_24px_48px_0px_rgba(0,0,0,0.3)]">
+    <div className="absolute top-[58px] right-[140px] h-[284px] w-[420px] overflow-hidden rounded-[18px] bg-white px-[24px] pt-[22px] shadow-[0px_24px_48px_0px_rgba(0,0,0,0.3)]">
       <div className="flex items-baseline justify-between">
         <strong className="text-[16px] font-bold text-ink">주간 랭킹</strong>
         <span className="text-[13px] font-medium text-muted">이번 주</span>
@@ -123,7 +123,7 @@ function RankingPreview({ rankings, myRanking }: { rankings: RankingEntry[]; myR
 function SundayPreview({ weekdays, lastFeedback }: { weekdays: HeroWeekday[]; lastFeedback: string | null }) {
   return (
     <>
-      <div className="absolute left-[740px] top-[64px] h-[150px] w-[460px] overflow-hidden rounded-[18px] bg-white px-[24px] pt-[22px] shadow-[0px_24px_48px_0px_rgba(0,0,0,0.3)]">
+      <div className="absolute top-[64px] right-[120px] h-[150px] w-[460px] overflow-hidden rounded-[18px] bg-white px-[24px] pt-[22px] shadow-[0px_24px_48px_0px_rgba(0,0,0,0.3)]">
         <strong className="text-[16px] font-bold text-ink">이번 주 풀이</strong>
         <div className="mt-[14px] flex gap-[8px]">
           {weekdays.map((day, index) => (
@@ -135,7 +135,7 @@ function SundayPreview({ weekdays, lastFeedback }: { weekdays: HeroWeekday[]; la
         </div>
       </div>
 
-      <div className="absolute left-[800px] top-[232px] h-[104px] w-[400px] overflow-hidden rounded-[18px] bg-white px-[24px] pt-[20px] shadow-[0px_16px_32px_0px_rgba(0,0,0,0.25)]">
+      <div className="absolute top-[232px] right-[120px] h-[104px] w-[400px] overflow-hidden rounded-[18px] bg-white px-[24px] pt-[20px] shadow-[0px_16px_32px_0px_rgba(0,0,0,0.25)]">
         <p className="text-[13px] font-medium text-muted">지난 피드백</p>
         <p className="mt-[8px] truncate text-[15px] font-bold text-ink">{lastFeedback ?? '아직 받은 피드백이 없어요'}</p>
         <span className="mt-[10px] inline-flex rounded-full bg-[#e0f7f2] px-[10px] py-[3px] text-[11px] font-bold text-[#0d6b6b]">풀이 다시 보기</span>

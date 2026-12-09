@@ -40,7 +40,7 @@ function RatioBar({ title, segments }: { title: string; segments: RatioSegment[]
 
 function Tile({ label, value, unit, children }: { label: string; value: number; unit: string; children?: ReactNode }) {
   return (
-    <div className="h-[132px] w-[288px] rounded-card bg-surface px-[28px] pt-[28px] shadow-card">
+    <div className="h-[132px] min-w-0 flex-1 rounded-card bg-surface px-[28px] pt-[28px] shadow-card">
       <p className="text-[14px] font-medium text-muted">{label}</p>
       <div className="mt-[8px] flex items-end gap-[8px]">
         <strong className="text-[40px] leading-[1] font-bold tracking-[-0.8px] text-ink">{value}</strong>

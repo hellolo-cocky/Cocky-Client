@@ -9,10 +9,10 @@ export default function ExploreCards() {
   return (
     <div className="flex w-full gap-[16px]">
       {cards.map((card) => (
-        <Link key={card.to} to={card.to} className={`relative h-[120px] w-[440px] overflow-hidden rounded-card px-[28px] pt-[32px] ${card.background}`}>
+        <Link key={card.to} to={card.to} className={`relative h-[120px] min-w-0 flex-1 overflow-hidden rounded-card px-[28px] pt-[32px] ${card.background}`}>
           <strong className="block text-[20px] font-bold text-ink">{card.title}</strong>
           <span className="mt-[14px] block text-[14px] text-muted">{card.description}</span>
-          <span className="absolute left-[372px] top-[40px] flex size-[40px] items-center justify-center rounded-full bg-surface text-[16px] font-bold text-ink" aria-hidden="true">
+          <span className="absolute top-[40px] right-[28px] flex size-[40px] items-center justify-center rounded-full bg-surface text-[16px] font-bold text-ink" aria-hidden="true">
             →
           </span>
         </Link>

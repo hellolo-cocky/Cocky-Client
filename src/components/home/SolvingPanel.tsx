@@ -42,7 +42,7 @@ export default function SolvingPanel({ problem, submission, error, code, onCodeC
   return (
     <div className="flex w-full flex-col gap-[16px]">
       <div className="flex gap-[16px]">
-        <article className="h-[150px] w-[440px] overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card">
+        <article className="h-[150px] min-w-0 flex-1 overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card">
           {problem ? (
             <>
               <LevelPill level={problem.level} />
@@ -56,7 +56,7 @@ export default function SolvingPanel({ problem, submission, error, code, onCodeC
           )}
         </article>
 
-        <article className="h-[150px] w-[440px] overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card" aria-live="polite">
+        <article className="h-[150px] min-w-0 flex-1 overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card" aria-live="polite">
           <p className="text-[15px] font-medium text-muted">제출 결과</p>
           {submission ? (
             <>
@@ -87,7 +87,7 @@ export default function SolvingPanel({ problem, submission, error, code, onCodeC
           <span className="ml-[26px] text-[12px] font-bold text-[#99a6bf]">Python</span>
         </div>
         <textarea
-          className="mt-[18px] h-[104px] w-[700px] resize-none bg-transparent pl-[24px] font-mono text-[15px] leading-[1.75] text-[#e0e5f2] outline-none"
+          className="mt-[18px] h-[104px] w-full resize-none bg-transparent pr-[160px] pl-[24px] font-mono text-[15px] leading-[1.75] text-[#e0e5f2] outline-none"
           value={code}
           onChange={(event) => onCodeChange(event.target.value)}
           spellCheck={false}
@@ -97,7 +97,7 @@ export default function SolvingPanel({ problem, submission, error, code, onCodeC
           type="button"
           onClick={onSubmit}
           disabled={submitting || !problem}
-          className="absolute left-[760px] top-[132px] h-[44px] w-[112px] rounded-control bg-white text-[14px] font-bold text-ink disabled:opacity-50"
+          className="absolute right-[24px] bottom-[24px] h-[44px] w-[112px] rounded-control bg-white text-[14px] font-bold text-ink disabled:opacity-50"
         >
           {submitting ? '제출 중' : '제출하기'}
         </button>
