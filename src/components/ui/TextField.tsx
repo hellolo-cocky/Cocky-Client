@@ -21,7 +21,7 @@ export default function TextField({ label, error, suffix, className, fieldClassN
           id={id}
           aria-invalid={Boolean(error)}
           className={clsx(
-            'h-[48px] w-full rounded-control px-[16px] text-[15px] text-ink outline-none placeholder:text-subtle',
+            'h-[48px] w-full rounded-control px-[16px] text-[15px] text-ink placeholder:text-subtle',
             error ? 'border border-danger bg-surface' : 'bg-pill',
             className,
           )}

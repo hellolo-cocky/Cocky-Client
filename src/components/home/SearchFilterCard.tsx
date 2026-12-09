@@ -31,7 +31,7 @@ export default function SearchFilterCard({ keyword, onKeywordChange, onSubmit, l
 
   return (
     <form className="h-[132px] w-full rounded-card bg-surface px-[24px] py-[24px] shadow-card" onSubmit={handleSubmit} role="search">
-      <div className="flex h-[44px] items-center rounded-control bg-pill pr-[8px] pl-[16px]">
+      <div className="flex h-[44px] items-center rounded-control bg-pill pr-[8px] pl-[16px] focus-within:ring-2 focus-within:ring-brand/40">
         <span className="text-[18px] font-bold text-subtle" aria-hidden="true">
           ⌕
         </span>
