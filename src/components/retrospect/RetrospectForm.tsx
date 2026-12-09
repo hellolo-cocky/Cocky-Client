@@ -47,7 +47,7 @@ export default function RetrospectForm({ busy, error, onCancel, onSubmit }: Retr
       </label>
       <textarea
         id="retrospect-went-well"
-        className="mt-[10px] h-[80px] w-full resize-none rounded-control bg-pill px-[16px] py-[12px] text-[14px] text-ink outline-none placeholder:text-subtle"
+        className="mt-[10px] h-[80px] w-full resize-none rounded-control bg-pill px-[16px] py-[12px] text-[14px] text-ink placeholder:text-subtle"
         placeholder="이번 주에 잘한 점을 적어 보세요"
         value={wentWell}
         onChange={(event) => setWentWell(event.target.value)}
@@ -58,7 +58,7 @@ export default function RetrospectForm({ busy, error, onCancel, onSubmit }: Retr
       </label>
       <textarea
         id="retrospect-next-plan"
-        className="mt-[10px] h-[80px] w-full resize-none rounded-control bg-pill px-[16px] py-[12px] text-[14px] text-ink outline-none placeholder:text-subtle"
+        className="mt-[10px] h-[80px] w-full resize-none rounded-control bg-pill px-[16px] py-[12px] text-[14px] text-ink placeholder:text-subtle"
         placeholder="다음 주에 해볼 것을 적어 보세요"
         value={nextPlan}
         onChange={(event) => setNextPlan(event.target.value)}

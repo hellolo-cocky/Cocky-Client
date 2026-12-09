@@ -23,3 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 .claude/
+
+# Local env
+.env
+.env.*
+!.env.example

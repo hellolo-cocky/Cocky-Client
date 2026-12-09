@@ -97,7 +97,7 @@ export default function BoardPage() {
       <div className="mt-[22px] flex items-center gap-[24px]">
         <Tabs items={tabs} value={filter} onChange={(value) => setSearchParams(value === 'ALL' ? {} : { category: value }, { replace: true })} />
 
-        <form className="flex h-[44px] w-[400px] items-center rounded-control bg-surface px-[16px] shadow-card" onSubmit={search} role="search">
+        <form className="flex h-[44px] w-[400px] items-center rounded-control bg-surface px-[16px] shadow-card focus-within:ring-2 focus-within:ring-brand/40" onSubmit={search} role="search">
           <span className="text-[16px] text-subtle" aria-hidden="true">
             ⌕
           </span>
