@@ -15,7 +15,7 @@ export type ProblemListRowItem = {
 
 export default function ProblemListRow({ problem }: { problem: ProblemListRowItem }) {
   return (
-    <article className="flex h-[92px] w-full items-center rounded-card bg-surface px-[28px] shadow-card">
+    <article className="flex h-[80px] w-full items-center rounded-card bg-surface px-[28px] shadow-card">
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-[17px] font-bold text-ink">
           {problem.id}번 {problem.title}

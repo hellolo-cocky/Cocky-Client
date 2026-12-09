@@ -20,7 +20,7 @@ export default function HomeSection({ title, description, link, children }: Home
           </Link>
         )}
       </div>
-      <div className="w-[896px] shrink-0">{children}</div>
+      <div className="min-w-0 flex-1">{children}</div>
     </section>
   )
 }

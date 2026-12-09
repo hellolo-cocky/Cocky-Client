@@ -19,7 +19,7 @@ export default function ProblemSearchBar({ keyword, onKeywordChange, onSubmit, l
   }
 
   return (
-    <form className="flex h-[88px] w-full items-center gap-[28px] rounded-card bg-surface px-[20px] shadow-card" onSubmit={handleSubmit} role="search">
+    <form className="flex h-[76px] w-full items-center gap-[24px] rounded-card bg-surface px-[20px] shadow-card" onSubmit={handleSubmit} role="search">
       <div className="flex h-[44px] w-[520px] items-center rounded-control border border-line px-[14px] focus-within:border-brand">
         <span className="text-[16px] text-subtle" aria-hidden="true">
           ⌕
@@ -45,7 +45,7 @@ export default function ProblemSearchBar({ keyword, onKeywordChange, onSubmit, l
             type="button"
             aria-pressed={item === level}
             onClick={() => onLevelChange(item)}
-            className={clsx('rounded-full px-[18px] py-[8px] text-[13px] font-bold', item === level ? 'bg-ink text-white' : clsx('bg-pill', levelFilterClass[item]))}
+            className={clsx('rounded-full px-[16px] py-[7px] text-[13px] leading-[16px] font-bold', item === level ? 'bg-ink text-white' : clsx('bg-pill', levelFilterClass[item]))}
           >
             {item}
           </button>

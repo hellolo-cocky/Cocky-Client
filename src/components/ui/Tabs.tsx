@@ -20,7 +20,7 @@ export default function Tabs<T extends string>({ items, value, onChange, classNa
           aria-selected={item.value === value}
           onClick={() => onChange(item.value)}
           className={clsx(
-            'rounded-chip px-[18px] py-[9px] text-[14px] font-bold whitespace-nowrap',
+            'rounded-chip px-[18px] py-[9px] text-[14px] leading-[17px] font-bold whitespace-nowrap',
             item.value === value ? 'bg-ink text-white' : 'text-muted',
           )}
         >

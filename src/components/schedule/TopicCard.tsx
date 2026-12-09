@@ -9,15 +9,15 @@ type TopicCardProps = {
 
 export default function TopicCard({ order, topic, range, current }: TopicCardProps) {
   return (
-    <article className={clsx('h-[186px] rounded-card px-[24px] py-[22px]', current ? 'bg-brand' : 'bg-surface shadow-card')}>
+    <article className={clsx('flex h-[220px] flex-col rounded-card px-[28px] pt-[28px] pb-[34px]', current ? 'bg-brand' : 'bg-surface shadow-card')}>
       <div className="flex items-start">
-        <span className={clsx('text-[13px] font-semibold', current ? 'text-white/80' : 'text-subtle')}>{order}주차</span>
-        {current && <span className="ml-auto rounded-full bg-white px-[10px] py-[3px] text-[11px] font-bold text-brand">NOW</span>}
+        <span className={clsx('text-[13px] leading-[17px] font-semibold', current ? 'text-white/80' : 'text-subtle')}>{order}주차</span>
+        {current && <span className="-mt-[4px] ml-auto rounded-full bg-white px-[10px] py-[4px] text-[12px] leading-[15px] font-bold text-brand">NOW</span>}
       </div>
 
-      <h3 className={clsx('mt-[22px] text-[20px] font-bold', current ? 'text-white' : topic ? 'text-ink' : 'text-subtle')}>{topic ?? '준비 중'}</h3>
+      <h3 className={clsx('mt-[25px] line-clamp-2 text-[20px] leading-[27px] font-bold', current ? 'text-white' : topic ? 'text-ink' : 'text-subtle')}>{topic ?? '준비 중'}</h3>
 
-      <p className={clsx('mt-[36px] text-[13px]', current ? 'text-white/80' : 'text-subtle')}>{range}</p>
+      <p className={clsx('mt-auto text-[13px] leading-[16px]', current ? 'text-white/80' : 'text-subtle')}>{range}</p>
     </article>
   )
 }

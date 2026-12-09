@@ -12,7 +12,7 @@ export type RecommendedProblem = {
 
 export default function RecommendedCard({ problem }: { problem: RecommendedProblem }) {
   return (
-    <article className="relative h-[176px] w-[440px] overflow-hidden rounded-card bg-surface shadow-card">
+    <article className="relative h-[176px] w-[calc(50%-8px)] overflow-hidden rounded-card bg-surface shadow-card">
       <div className="px-[28px] pt-[28px]">
         <LevelPill level={problem.level} />
         <h3 className="mt-[12px] truncate text-[20px] font-bold text-ink">

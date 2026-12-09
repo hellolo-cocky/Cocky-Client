@@ -182,7 +182,7 @@ export default function RetrospectPage() {
       <PageHeading title="학습노트" description="틀린 문제, 이번 주 목표, 회고를 한곳에서 관리해요." />
 
       <Tabs
-        className="mt-[22px]"
+        className="mt-[14px]"
         items={tabs}
         value={tab}
         onChange={(value) => {
@@ -200,7 +200,7 @@ export default function RetrospectPage() {
       {(showGoal || showRetrospect) && (
         <div className="mt-[20px] flex items-start gap-[16px]">
           {showGoal && (
-            <section className="flex-1 rounded-card bg-surface px-[28px] py-[26px] shadow-card">
+            <section className="w-[640px] shrink-0 rounded-card bg-surface px-[28px] py-[28px] shadow-card">
               <h2 className="text-[15px] font-bold text-muted">이번 주 목표</h2>
               <div className="mt-[14px] flex items-end">
                 <strong className="text-[40px] leading-[1.1] font-extrabold text-ink">{weeklySolved}</strong>
@@ -227,7 +227,7 @@ export default function RetrospectPage() {
           )}
 
           {showRetrospect && (
-            <section className="flex-1 rounded-card bg-surface px-[28px] py-[26px] shadow-card">
+            <section className="min-w-0 flex-1 rounded-card bg-surface px-[28px] py-[28px] shadow-card">
               <div className="flex items-start">
                 <h2 className="text-[15px] font-bold text-muted">지난주 회고</h2>
                 {lastRetrospect && <Pill tone="success" className="ml-auto">{moodLabel[lastRetrospect.mood]}</Pill>}
