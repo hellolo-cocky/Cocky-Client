@@ -9,13 +9,11 @@ import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { daysUntil, initials, monthlyRevealAt, monthlyRevealLabel, rankChangeLabel, twoDayRangeLabel, weekRangeLabel } from '../lib/ranking'
 import type { PeriodType, RankingEntry, UserMe } from '../api/types'
 
-function buildTabs(monthlyLocked: boolean): TabItem<PeriodType>[] {
-  return [
-    { value: 'TWO_DAY', label: '2일' },
-    { value: 'WEEKLY', label: '주간' },
-    { value: 'MONTHLY', label: monthlyLocked ? '월간 🔒' : '월간' },
-  ]
-}
+const tabs: TabItem<PeriodType>[] = [
+  { value: 'TWO_DAY', label: '2일' },
+  { value: 'WEEKLY', label: '주간' },
+  { value: 'MONTHLY', label: '월간' },
+]
 
 const rankChangeToneClass = {
   up: 'text-success',
@@ -84,7 +82,7 @@ export default function RankingPage() {
       <PageHeading title="랭킹" description="같은 문제는 마지막 제출 점수만 합산해요." />
 
       <div className="mt-[14px] flex items-center">
-        <Tabs items={buildTabs(monthlyLocked)} value={period} onChange={(value) => setSearchParams(value === 'WEEKLY' ? {} : { period: value }, { replace: true })} />
+        <Tabs items={tabs} value={period} onChange={(value) => setSearchParams(value === 'WEEKLY' ? {} : { period: value }, { replace: true })} />
         <span className="ml-auto text-[14px] font-semibold text-muted">{rangeLabel}</span>
       </div>
 
