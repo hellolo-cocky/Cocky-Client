@@ -263,8 +263,8 @@ export default function HomePage() {
             onSubmit={() => setAppliedKeyword(keyword.trim())}
             level={level}
             onLevelChange={setLevel}
-            sortLabel={popularFirst ? '인기순' : '최신순'}
-            onSortToggle={() => setPopularFirst((value) => !value)}
+            sort={popularFirst ? 'POPULAR' : 'LATEST'}
+            onSortChange={(value) => setPopularFirst(value === 'POPULAR')}
           />
           <div className="mt-[16px] flex flex-col gap-[12px]">
             {problems.length ? (

@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import type { FormEvent } from 'react'
-import { levelFilterClass, levelFilters, sortLabels, type LevelFilter, type SortOption } from '../../lib/problemFilters'
+import Dropdown from '../ui/Dropdown'
+import { levelFilterClass, levelFilters, sortOptions, type LevelFilter, type SortOption } from '../../lib/problemFilters'
 
 type ProblemSearchBarProps = {
   keyword: string
@@ -52,16 +53,13 @@ export default function ProblemSearchBar({ keyword, onKeywordChange, onSubmit, l
         ))}
       </div>
 
-      <label className="ml-auto flex items-center rounded-full bg-pill px-[14px] py-[8px] text-[13px] font-bold text-ink">
-        <span className="sr-only">정렬 기준</span>
-        <select className="bg-transparent outline-none" value={sort} onChange={(event) => onSortChange(event.target.value as SortOption)}>
-          {Object.entries(sortLabels).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <Dropdown
+        className="ml-auto"
+        label="정렬 기준"
+        value={sort}
+        options={sortOptions}
+        onChange={onSortChange}
+      />
 
       <button type="submit" className="sr-only">
         검색

@@ -11,6 +11,8 @@ export const sortLabels: Record<SortOption, string> = {
   latest: '최신순',
 }
 
+export const sortOptions: { value: SortOption; label: string }[] = (Object.keys(sortLabels) as SortOption[]).map((value) => ({ value, label: sortLabels[value] }))
+
 export const levelFilterClass: Record<LevelFilter, string> = {
   전체: 'text-ink',
   Bronze: 'text-bronze',

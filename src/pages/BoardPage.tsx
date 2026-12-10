@@ -50,12 +50,12 @@ export default function BoardPage() {
   useEffect(() => {
     let active = true
     setLoading(true)
-    setError('')
-    setPosts([])
     boardApi
       .list({ category: filter === 'ALL' ? undefined : filter, keyword: keyword || undefined, page: 0, size: 10 })
       .then((data) => {
-        if (active) setPosts(data.content)
+        if (!active) return
+        setPosts(data.content)
+        setError('')
       })
       .catch((cause) => {
         if (!active) return

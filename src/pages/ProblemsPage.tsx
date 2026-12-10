@@ -72,11 +72,12 @@ export default function ProblemsPage() {
   useEffect(() => {
     if (tab !== 'recommended') return
     let active = true
-    setError('')
     problemsApi
       .currentRound()
       .then((round) => {
-        if (active) setRecommended(round.problems.map((item) => ({ id: item.problemId, title: item.title, level: toLevel(item.difficulty), tags: [], language: item.language })))
+        if (!active) return
+        setRecommended(round.problems.map((item) => ({ id: item.problemId, title: item.title, level: toLevel(item.difficulty), tags: [], language: item.language })))
+        setError('')
       })
       .catch((cause) => {
         if (active) setError(getApiErrorMessage(cause, '추천 문제를 불러오지 못했어요.'))
@@ -90,7 +91,6 @@ export default function ProblemsPage() {
     if (tab !== 'list') return
     let active = true
     setLoading(true)
-    setError('')
     problemsApi
       .list({
         page,
@@ -104,6 +104,7 @@ export default function ProblemsPage() {
         setProblems(data.content.map(toRow))
         setTotalPages(data.totalPages)
         setTotalCount(data.totalElements ?? (data.totalPages <= 1 ? data.content.length : null))
+        setError('')
       })
       .catch((cause) => {
         if (!active) return
@@ -123,11 +124,12 @@ export default function ProblemsPage() {
   useEffect(() => {
     if (tab !== 'recent') return
     let active = true
-    setError('')
     submissionsApi
       .history({ size: 10 })
       .then((data) => {
-        if (active) setSubmissions(data.content)
+        if (!active) return
+        setSubmissions(data.content)
+        setError('')
       })
       .catch((cause) => {
         if (active) setError(getApiErrorMessage(cause, '최근 풀이를 불러오지 못했어요.'))
