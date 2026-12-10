@@ -124,21 +124,21 @@ function SundayPreview({ weekdays, lastFeedback }: { weekdays: HeroWeekday[]; la
   return (
     <>
       <div className="absolute top-[64px] right-[120px] h-[150px] w-[460px] overflow-hidden rounded-[18px] bg-white px-[24px] pt-[22px] shadow-[0px_24px_48px_0px_rgba(0,0,0,0.3)]">
-        <strong className="text-[16px] font-bold text-ink">이번 주 풀이</strong>
-        <div className="mt-[14px] flex gap-[8px]">
+        <strong className="text-[16px] leading-[19px] font-bold text-ink">이번 주 풀이</strong>
+        <div className="mt-[17px] flex gap-[8px]">
           {weekdays.map((day, index) => (
             <div key={day.label} className={clsx('h-[72px] w-[52px] rounded-control pt-[10px] text-center', index === 6 ? 'bg-[#0d6b6b] text-white' : 'bg-pill')}>
-              <span className={clsx('block text-[13px] font-semibold', index === 6 ? 'text-white' : 'text-muted')}>{day.label}</span>
-              <span className={clsx('mt-[6px] block font-bold', index === 6 ? 'text-[13px] text-white' : 'text-[20px] text-ink')}>{index === 6 ? '열람' : day.count}</span>
+              <span className={clsx('block text-[13px] leading-[16px] font-semibold', index === 6 ? 'text-white' : 'text-muted')}>{day.label}</span>
+              <span className={clsx('mt-[8px] block leading-[24px] font-bold', index === 6 ? 'text-[13px] text-white' : 'text-[20px] text-ink')}>{index === 6 ? '열람' : day.count}</span>
             </div>
           ))}
         </div>
       </div>
 
       <div className="absolute top-[232px] right-[120px] h-[104px] w-[400px] overflow-hidden rounded-[18px] bg-white px-[24px] pt-[20px] shadow-[0px_16px_32px_0px_rgba(0,0,0,0.25)]">
-        <p className="text-[13px] font-medium text-muted">지난 피드백</p>
-        <p className="mt-[8px] truncate text-[15px] font-bold text-ink">{lastFeedback ?? '아직 받은 피드백이 없어요'}</p>
-        <span className="mt-[10px] inline-flex rounded-full bg-[#e0f7f2] px-[10px] py-[3px] text-[11px] font-bold text-[#0d6b6b]">풀이 다시 보기</span>
+        <p className="text-[13px] leading-[16px] font-medium text-muted">지난 피드백</p>
+        <p className="mt-[8px] truncate text-[15px] leading-[18px] font-bold text-ink">{lastFeedback ?? '아직 받은 피드백이 없어요'}</p>
+        <span className="mt-[10px] inline-flex rounded-full bg-[#e0f7f2] px-[10px] py-[3px] text-[11px] leading-[13px] font-bold text-[#0d6b6b]">풀이 다시 보기</span>
       </div>
     </>
   )
