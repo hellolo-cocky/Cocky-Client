@@ -15,9 +15,9 @@ export type ProblemListRowItem = {
 
 export default function ProblemListRow({ problem }: { problem: ProblemListRowItem }) {
   return (
-    <article className="flex h-[80px] w-full items-center rounded-card bg-surface px-[28px] shadow-card">
+    <article className="flex w-full items-center gap-[12px] rounded-card bg-surface px-[18px] py-[16px] shadow-card sm:px-[28px] xl:h-[80px] xl:gap-0 xl:py-0">
       <div className="min-w-0 flex-1">
-        <h3 className="truncate text-[17px] font-bold text-ink">
+        <h3 className="truncate text-[15px] font-bold text-ink sm:text-[17px]">
           {problem.id}번 {problem.title}
         </h3>
         <div className="mt-[8px] flex gap-[6px]">
@@ -28,9 +28,9 @@ export default function ProblemListRow({ problem }: { problem: ProblemListRowIte
         </div>
       </div>
 
-      <LevelLabel level={problem.level} className="w-[120px] shrink-0 text-center" />
+      <LevelLabel level={problem.level} className="w-[72px] shrink-0 text-center sm:w-[120px]" />
 
-      <div className="w-[120px] shrink-0">
+      <div className="hidden w-[120px] shrink-0 lg:block">
         <span className="block text-[12px] font-medium text-subtle">정답률</span>
         <strong className="text-[17px] font-bold text-ink">{problem.accuracy === undefined ? '—' : `${problem.accuracy.toFixed(1)}%`}</strong>
       </div>

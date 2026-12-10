@@ -256,9 +256,9 @@ export default function ProblemsPage() {
                 </div>
               </div>
 
-              <LevelLabel level={toLevel(submission.difficulty)} className="w-[120px] shrink-0 text-center" />
+              <LevelLabel level={toLevel(submission.difficulty)} className="w-[72px] shrink-0 text-center sm:w-[120px]" />
 
-              <div className="w-[120px] shrink-0">
+              <div className="hidden w-[120px] shrink-0 lg:block">
                 <span className="block text-[12px] font-medium text-subtle">결과</span>
                 <strong className="text-[17px] font-bold text-ink">{verdictLabel(submission.verdict)}</strong>
               </div>

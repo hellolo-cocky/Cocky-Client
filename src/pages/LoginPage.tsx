@@ -99,7 +99,7 @@ export default function LoginPage() {
 
       {alert && <AuthAlert title={alert.title} description={alert.description} />}
 
-      <form className="mt-[32px] w-[540px]" onSubmit={handleSubmit}>
+      <form className="mt-[32px] w-full max-w-[540px]" onSubmit={handleSubmit}>
         <TextField
           label="아이디 또는 이메일"
           placeholder="아이디 또는 이메일을 입력하세요"
@@ -143,7 +143,7 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <div className="mt-[26px] h-px w-[540px] bg-line" />
+      <div className="mt-[26px] h-px w-full max-w-[540px] bg-line" />
 
       <p className="mt-[26px] text-[14px] text-muted">
         아직 계정이 없나요?{' '}

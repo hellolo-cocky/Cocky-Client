@@ -165,7 +165,7 @@ export default function SolvePage() {
     return (
       <div className="min-h-screen bg-canvas">
         <AppHeader />
-        <p className="px-[60px] pt-[40px] text-[15px] text-danger" role="alert">
+        <p className="px-[20px] pt-[32px] lg:px-[60px] lg:pt-[40px] text-[15px] text-danger" role="alert">
           {loadError}
         </p>
       </div>
@@ -176,7 +176,7 @@ export default function SolvePage() {
     return (
       <div className="min-h-screen bg-canvas">
         <AppHeader />
-        <p className="px-[60px] pt-[40px] text-[15px] text-muted">문제를 불러오는 중이에요.</p>
+        <p className="px-[20px] pt-[32px] lg:px-[60px] lg:pt-[40px] text-[15px] text-muted">문제를 불러오는 중이에요.</p>
       </div>
     )
   }
@@ -193,8 +193,8 @@ export default function SolvePage() {
         onLanguageChange={setLanguage}
       />
 
-      <div className="flex min-h-0 flex-1">
-        <section className="w-[368px] shrink-0 overflow-y-auto border-r border-line bg-surface px-[28px] py-[26px]">
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <section className="max-h-[40vh] w-full shrink-0 overflow-y-auto border-b border-line bg-surface px-[20px] py-[20px] lg:max-h-none lg:w-[368px] lg:border-r lg:border-b-0 lg:px-[28px] lg:py-[26px]">
           <div className="flex flex-col gap-[24px]">
             {sections.map((section) => (
               <div key={section.title}>
@@ -214,7 +214,7 @@ export default function SolvePage() {
           <CodeEditor fileName={sourceFileName[language]} value={code} onChange={setCode} disabled={submitting} />
           <RunConsole lines={lines} running={running} />
 
-          <div className="flex h-[76px] shrink-0 items-center justify-end gap-[12px] border-t border-white/8 bg-[#111827] px-[24px]">
+          <div className="flex min-h-[76px] shrink-0 flex-wrap items-center justify-end gap-[12px] border-t border-white/8 bg-[#111827] px-[16px] py-[12px] lg:px-[24px] lg:py-0">
             {readonly && <p className="mr-auto text-[13px] text-[#f2c75c]">일요일에는 제출이 막혀 있어요. 월요일 0시에 다시 열려요.</p>}
             <button
               type="button"

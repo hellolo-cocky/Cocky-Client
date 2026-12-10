@@ -170,7 +170,7 @@ export default function JudgeResultPage() {
       </div>
 
       <h2 className="mt-[34px] text-[20px] font-bold text-ink">난이도별 최고 점수</h2>
-      <div className="mt-[18px] grid grid-cols-3 gap-[16px]">
+      <div className="mt-[18px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-3">
         {levels.map((item) => {
           const entry = bestByLevel.get(item)
           const best = entry?.bestScore ?? null

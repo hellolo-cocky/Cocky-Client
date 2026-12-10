@@ -22,7 +22,7 @@ export default function JudgeFailDialog({ title, description, onEdit, onRetry, r
 
   return (
     <div className="fixed inset-0 z-100 flex items-center justify-center bg-ink/45 px-[24px]">
-      <div className="w-[400px] rounded-card bg-surface px-[36px] py-[34px] text-center shadow-card" role="alertdialog" aria-modal="true" aria-label={title}>
+      <div className="w-full max-w-[400px] rounded-card bg-surface px-[36px] py-[34px] text-center shadow-card" role="alertdialog" aria-modal="true" aria-label={title}>
         <span className="mx-auto flex size-[60px] items-center justify-center rounded-full bg-danger-soft text-[24px] font-bold text-danger" aria-hidden="true">
           !
         </span>

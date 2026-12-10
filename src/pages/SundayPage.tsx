@@ -144,7 +144,7 @@ export default function SundayPage() {
             </p>
           )}
 
-          <div className="mt-[22px] flex items-start gap-[16px]">
+          <div className="mt-[22px] flex flex-col gap-[16px] xl:flex-row xl:items-start">
             <div className="min-w-0 flex-1">
               <Podium entries={entries} />
 

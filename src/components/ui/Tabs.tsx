@@ -11,7 +11,7 @@ type TabsProps<T extends string> = {
 
 export default function Tabs<T extends string>({ items, value, onChange, className }: TabsProps<T>) {
   return (
-    <div className={clsx('inline-grid grid-flow-col auto-cols-fr items-center gap-[4px] rounded-control bg-surface p-[4px] shadow-card', className)} role="tablist">
+    <div className={clsx('inline-grid max-w-full grid-flow-col auto-cols-fr items-center gap-[4px] overflow-x-auto rounded-control bg-surface p-[4px] shadow-card [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', className)} role="tablist">
       {items.map((item) => (
         <button
           key={item.value}

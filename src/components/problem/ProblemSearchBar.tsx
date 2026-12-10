@@ -20,8 +20,8 @@ export default function ProblemSearchBar({ keyword, onKeywordChange, onSubmit, l
   }
 
   return (
-    <form className="flex h-[76px] w-full items-center gap-[24px] rounded-card bg-surface px-[20px] shadow-card" onSubmit={handleSubmit} role="search">
-      <div className="flex h-[44px] w-[520px] items-center rounded-control border border-line px-[14px] focus-within:border-brand">
+    <form className="flex w-full flex-wrap items-center gap-[16px] rounded-card bg-surface px-[20px] py-[16px] shadow-card xl:h-[76px] xl:flex-nowrap xl:gap-[24px] xl:py-0" onSubmit={handleSubmit} role="search">
+      <div className="flex h-[44px] w-full items-center rounded-control border border-line px-[14px] focus-within:border-brand xl:w-[520px]">
         <span className="text-[16px] text-subtle" aria-hidden="true">
           ⌕
         </span>
