@@ -31,7 +31,7 @@ export default function Podium({ entries }: { entries: RankingEntry[] }) {
   const byRank = (rank: number) => entries.find((entry) => entry.rank === rank)
 
   return (
-    <div className="grid grid-cols-3 items-end gap-[16px]">
+    <div className="grid grid-cols-3 items-end gap-[8px] sm:gap-[16px]">
       <PodiumCard entry={byRank(2)} place={2} />
       <PodiumCard entry={byRank(1)} place={1} />
       <PodiumCard entry={byRank(3)} place={3} />

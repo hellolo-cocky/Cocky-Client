@@ -109,9 +109,9 @@ export default function FeedbackPage() {
 
       {isSunday && <SundayNotice className="mt-[22px]" />}
 
-      <div className="mt-[32px] flex items-start gap-[16px]">
+      <div className="mt-[32px] flex flex-col gap-[16px] xl:flex-row xl:items-start">
         {state === 'ready' && totalScore !== null ? (
-          <section className="w-[420px] shrink-0 rounded-card bg-surface px-[32px] py-[32px] shadow-card">
+          <section className="w-full rounded-card xl:w-[420px] xl:shrink-0 bg-surface px-[32px] py-[32px] shadow-card">
             <h2 className="text-[15px] font-bold text-muted">총 AI 피드백 점수</h2>
             <strong className="mt-[14px] block text-[46px] leading-[1.1] font-extrabold text-ink">
               {totalScore.toFixed(2)}
@@ -135,7 +135,7 @@ export default function FeedbackPage() {
             </button>
           </section>
         ) : (
-          <section className="w-[420px] shrink-0 rounded-card bg-surface px-[32px] py-[32px] shadow-card">
+          <section className="w-full rounded-card xl:w-[420px] xl:shrink-0 bg-surface px-[32px] py-[32px] shadow-card">
             <h2 className="text-[15px] font-bold text-ink">채점 결과</h2>
             <Pill tone={accepted ? 'success' : 'danger'} className="mt-[14px]">
               {accepted ? '✓ Accepted' : verdictLabel(submission.verdict)}

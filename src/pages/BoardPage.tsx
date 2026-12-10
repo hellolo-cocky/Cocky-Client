@@ -94,10 +94,10 @@ export default function BoardPage() {
     <div className="pt-[8px]">
       <PageHeading title="게시판" description="문제 풀이 질문과 팁을 나눠요." />
 
-      <div className="mt-[14px] flex items-center gap-[24px]">
+      <div className="mt-[14px] flex flex-col gap-[12px] sm:flex-row sm:items-center sm:gap-[24px]">
         <Tabs items={tabs} value={filter} onChange={(value) => setSearchParams(value === 'ALL' ? {} : { category: value }, { replace: true })} />
 
-        <form className="flex h-[44px] w-[400px] items-center rounded-control bg-surface px-[16px] shadow-card focus-within:ring-2 focus-within:ring-brand/40" onSubmit={search} role="search">
+        <form className="flex h-[44px] w-full max-w-[400px] items-center rounded-control bg-surface px-[16px] shadow-card focus-within:ring-2 focus-within:ring-brand/40" onSubmit={search} role="search">
           <span className="text-[16px] text-subtle" aria-hidden="true">
             ⌕
           </span>
@@ -123,7 +123,7 @@ export default function BoardPage() {
         </p>
       )}
 
-      <div className="mt-[20px] flex items-start gap-[16px]">
+      <div className="mt-[20px] flex flex-col gap-[16px] xl:flex-row xl:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-[12px]">
           {posts.map((post) => (
             <article key={post.postId} className="rounded-card bg-surface px-[26px] py-[22px] shadow-card">
@@ -150,7 +150,7 @@ export default function BoardPage() {
           )}
         </div>
 
-        <aside className="w-[404px] shrink-0 rounded-card bg-surface px-[28px] py-[26px] shadow-card">
+        <aside className="w-full rounded-card xl:w-[404px] xl:shrink-0 bg-surface px-[28px] py-[26px] shadow-card">
           <h2 className="text-[15px] font-bold text-ink">이번 주 인기 글</h2>
           <ol className="mt-[18px] flex flex-col gap-[16px]">
             {popular.slice(0, 3).map((post, index) => (

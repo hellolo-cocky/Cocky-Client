@@ -136,7 +136,7 @@ export default function SchedulePage() {
             </div>
           )}
 
-          <div className="mt-[20px] grid grid-cols-7 gap-[12px]">
+          <div className="mt-[20px] grid grid-cols-2 gap-[12px] sm:grid-cols-4 xl:grid-cols-7">
             {week.map((day) => (
               <DayCard key={day.name} day={day} failed={generationFailed} />
             ))}
@@ -151,10 +151,10 @@ export default function SchedulePage() {
               <p className="mt-[10px] text-[14px] text-muted">보통 30분 안에 다시 열려요. 마감 시간도 그만큼 늘어나요.</p>
             </section>
           ) : (
-            <section className="mt-[20px] flex items-center rounded-card bg-surface px-[30px] py-[30px] shadow-card">
+            <section className="mt-[20px] flex flex-col gap-[24px] rounded-card bg-surface px-[20px] py-[24px] shadow-card sm:px-[30px] sm:py-[30px] lg:flex-row lg:items-center lg:gap-0">
               <div>
                 <span className="text-[14px] text-muted">지금 열린 회차</span>
-                <h2 className="mt-[8px] text-[24px] font-bold text-ink">
+                <h2 className="mt-[8px] text-[20px] font-bold text-ink sm:text-[24px]">
                   {round ? `${round.roundId}회차` : '회차 정보 없음'} · 문제 {problems?.length ?? 0}개
                 </h2>
                 <p className="mt-[10px] text-[14px] text-muted">
@@ -170,7 +170,7 @@ export default function SchedulePage() {
                 </button>
               </div>
 
-              <div className="ml-auto flex gap-[56px] pr-[20px]">
+              <div className="flex flex-wrap gap-[28px] lg:ml-auto lg:flex-nowrap lg:gap-[56px] lg:pr-[20px]">
                 {levels.map((level) => (
                   <div key={level} className="text-center">
                     <LevelPill level={level} />
@@ -185,7 +185,7 @@ export default function SchedulePage() {
           )}
         </>
       ) : (
-        <div className="mt-[22px] grid grid-cols-4 gap-[16px]">
+        <div className="mt-[22px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 xl:grid-cols-4">
           {topicCards.map((card) => (
             <TopicCard key={card.order} order={card.order} topic={card.topic} range={card.range} current={card.current} />
           ))}

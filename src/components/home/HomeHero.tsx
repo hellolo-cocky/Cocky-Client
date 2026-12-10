@@ -165,7 +165,7 @@ export default function HomeHero({ rankings, myRanking, weekdays, lastFeedback }
   }
 
   const dots = (
-    <div className="absolute left-[632px] top-[368px] flex h-[8px] items-center gap-[8px]">
+    <div className="absolute bottom-[26px] left-1/2 flex h-[8px] -translate-x-1/2 items-center gap-[8px] xl:top-[368px] xl:bottom-auto xl:left-[632px] xl:translate-x-0">
       {Array.from({ length: SLIDE_COUNT }, (_, index) => index).map((index) => (
         <button
           key={index}

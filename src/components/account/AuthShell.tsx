@@ -2,8 +2,8 @@ import type { ReactNode } from 'react'
 
 export default function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-[880px] w-[1160px] overflow-hidden rounded-card bg-surface shadow-card">
-      <div className="relative w-[460px] shrink-0 overflow-hidden px-[48px] py-[64px]" style={{ backgroundImage: 'linear-gradient(125deg, #0d142b 0%, #173385 71.429%)' }}>
+    <div className="mx-auto flex w-full max-w-[1160px] overflow-hidden rounded-card bg-surface shadow-card xl:min-h-[880px]">
+      <div className="relative hidden w-[460px] shrink-0 overflow-hidden px-[48px] py-[64px] xl:block" style={{ backgroundImage: 'linear-gradient(125deg, #0d142b 0%, #173385 71.429%)' }}>
         <span className="inline-flex rounded-full border border-white px-[14px] py-[6px] text-[13px] font-bold text-white">Cocky 코딩 연습장</span>
 
         <h2 className="mt-[32px] text-[38px] leading-[1.25] font-extrabold text-white">
@@ -38,7 +38,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
         </div>
       </div>
 
-      <div className="w-[700px] shrink-0 px-[80px] py-[72px]">{children}</div>
+      <div className="w-full px-[24px] py-[48px] sm:px-[48px] xl:w-[700px] xl:shrink-0 xl:px-[80px] xl:py-[72px]">{children}</div>
     </div>
   )
 }

@@ -116,12 +116,12 @@ export default function RankingPage() {
             </p>
           )}
 
-          <div className="mt-[22px] flex items-start gap-[16px]">
+          <div className="mt-[22px] flex flex-col gap-[16px] xl:flex-row xl:items-start">
             <div className="min-w-0 flex-1">
               <Podium entries={entries} />
 
-              <section className="mt-[18px] rounded-card bg-surface px-[18px] py-[18px] shadow-card">
-                <table className="w-full table-fixed border-collapse">
+              <section className="mt-[18px] overflow-x-auto rounded-card bg-surface px-[18px] py-[18px] shadow-card">
+                <table className="w-full min-w-[520px] table-fixed border-collapse">
                   <thead>
                     <tr className="text-left text-[13px] text-subtle">
                       <th className="w-[70px] px-[12px] pb-[14px] font-medium">순위</th>
@@ -168,7 +168,7 @@ export default function RankingPage() {
               </section>
             </div>
 
-            <aside className="w-[404px] shrink-0 rounded-card bg-surface px-[28px] py-[26px] shadow-card">
+            <aside className="w-full rounded-card xl:w-[404px] xl:shrink-0 bg-surface px-[28px] py-[26px] shadow-card">
               <h2 className="text-[15px] font-bold text-ink">내 순위</h2>
               {mine ? (
                 <>

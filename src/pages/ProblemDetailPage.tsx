@@ -177,7 +177,7 @@ export default function ProblemDetailPage() {
           </div>
         </div>
 
-        <div className="ml-auto flex gap-[56px] pt-[26px]">
+        <div className="flex gap-[28px] pt-[12px] xl:ml-auto xl:gap-[56px] xl:pt-[26px]">
           {stats.map((stat) => (
             <div key={stat.label}>
               <span className="block text-[12px] font-medium text-subtle">{stat.label}</span>
@@ -190,7 +190,7 @@ export default function ProblemDetailPage() {
 
       <Tabs className="mt-[24px]" items={detailTabs} value={tab} onChange={setTab} />
 
-      <div className="mt-[18px] flex items-start gap-[16px]">
+      <div className="mt-[18px] flex flex-col gap-[16px] xl:flex-row xl:items-start">
         <section className="min-h-[640px] flex-1 rounded-card bg-surface px-[30px] py-[30px] shadow-card">
           {tab === 'problem' ? (
             <div className="flex flex-col gap-[30px]">
@@ -234,7 +234,7 @@ export default function ProblemDetailPage() {
           )}
         </section>
 
-        <aside className="w-[424px] shrink-0 rounded-card bg-surface px-[28px] py-[28px] shadow-card">
+        <aside className="w-full rounded-card xl:w-[424px] xl:shrink-0 bg-surface px-[28px] py-[28px] shadow-card">
           <h2 className="text-[16px] font-bold text-ink">언어 선택</h2>
           <div className="mt-[16px] flex gap-[10px]">
             {languages.map((item) => (

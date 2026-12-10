@@ -10,10 +10,10 @@ type HomeSectionProps = {
 
 export default function HomeSection({ title, description, link, children }: HomeSectionProps) {
   return (
-    <section className="flex w-full items-start">
-      <div className="w-[424px] shrink-0">
-        <h2 className="text-[36px] font-bold tracking-[-1.08px] text-ink">{title}</h2>
-        <p className="mt-[22px] text-[15px] leading-[1.6] text-muted">{description}</p>
+    <section className="flex w-full flex-col items-stretch gap-[20px] xl:flex-row xl:items-start xl:gap-0">
+      <div className="xl:w-[424px] xl:shrink-0">
+        <h2 className="text-[26px] font-bold tracking-[-1.08px] text-ink sm:text-[30px] xl:text-[36px]">{title}</h2>
+        <p className="mt-[12px] text-[14px] leading-[1.6] text-muted sm:text-[15px] xl:mt-[22px]">{description}</p>
         {link && (
           <Link to={link.to} className="mt-[16px] inline-block text-[15px] font-semibold text-brand">
             {link.label}&nbsp;&nbsp;→

@@ -32,18 +32,18 @@ export default function AppHeader() {
   }, [menuOpen])
 
   return (
-    <header className="sticky top-0 z-50 h-[82px] w-full border-b border-line-strong bg-surface">
-      <div className="relative mx-auto flex h-full max-w-[1440px] items-center px-[60px]">
-        <Link to="/" className="flex items-center gap-[9px]" aria-label="Cocky 홈">
-          <img src="/assets/cocky-logo.png" alt="" className="size-[36px] rounded-[10px] object-cover" />
-          <span className="text-[21px] font-bold text-ink">Cocky</span>
+    <header className="sticky top-0 z-50 h-[64px] w-full border-b border-line-strong bg-surface lg:h-[82px]">
+      <div className="relative mx-auto flex h-full max-w-[1440px] items-center gap-[16px] px-[16px] sm:px-[24px] lg:px-[40px] xl:px-[60px]">
+        <Link to="/" className="flex shrink-0 items-center gap-[9px]" aria-label="Cocky 홈">
+          <img src="/assets/cocky-logo.png" alt="" className="size-[30px] rounded-[10px] object-cover lg:size-[36px]" />
+          <span className="hidden text-[21px] font-bold text-ink sm:block">Cocky</span>
         </Link>
 
-        <nav className="absolute left-1/2 flex -translate-x-1/2 items-center gap-[60px]" aria-label="주요 메뉴">
+        <nav className="flex min-w-0 flex-1 items-center justify-center gap-[20px] overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-[32px] lg:absolute lg:left-1/2 lg:flex-none lg:-translate-x-1/2 lg:gap-[60px] lg:overflow-visible [&::-webkit-scrollbar]:hidden" aria-label="주요 메뉴">
           {navItems.map((item) => {
             const isActive = isNavActive(item.matches, pathname)
             return (
-              <Link key={item.to} to={item.to} className="flex flex-col items-center gap-[6px]" aria-current={isActive ? 'page' : undefined}>
+              <Link key={item.to} to={item.to} className="flex shrink-0 flex-col items-center gap-[6px]" aria-current={isActive ? 'page' : undefined}>
                 <span className={clsx('text-[14px] font-semibold', isActive ? 'text-brand' : 'text-nav')}>{item.label}</span>
                 <span className={clsx('h-[3px] w-[30px] rounded-[2px]', isActive ? 'bg-brand' : 'bg-transparent')} />
               </Link>
@@ -51,7 +51,7 @@ export default function AppHeader() {
           })}
         </nav>
 
-        <div className="relative ml-auto" ref={menuRef}>
+        <div className="relative ml-auto shrink-0" ref={menuRef}>
           {user ? (
             <>
               <button
@@ -87,7 +87,7 @@ export default function AppHeader() {
             <button
               type="button"
               onClick={() => navigate('/login')}
-              className="h-[44px] w-[96px] rounded-chip bg-[#374151] text-[13px] font-bold text-white"
+              className="h-[38px] w-[78px] rounded-chip bg-[#374151] text-[13px] font-bold text-white lg:h-[44px] lg:w-[96px]"
             >
               로그인
             </button>
