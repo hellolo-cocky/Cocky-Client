@@ -55,12 +55,12 @@ export default function RankingPage() {
   useEffect(() => {
     if (monthlyLocked) return
     let active = true
-    setError('')
-    setEntries([])
     rankingsApi
       .list(period)
       .then((data) => {
-        if (active) setEntries(data.rankings)
+        if (!active) return
+        setEntries(data.rankings)
+        setError('')
       })
       .catch((cause) => {
         if (!active) return

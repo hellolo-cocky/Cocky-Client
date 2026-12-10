@@ -69,11 +69,12 @@ export default function SundayPage() {
 
   useEffect(() => {
     let active = true
-    setError('')
     rankingsApi
       .list('WEEKLY')
       .then((data) => {
-        if (active) setEntries(data.rankings)
+        if (!active) return
+        setEntries(data.rankings)
+        setError('')
       })
       .catch((cause) => {
         if (!active) return
@@ -87,11 +88,12 @@ export default function SundayPage() {
 
   useEffect(() => {
     let active = true
-    setHistoryError('')
     submissionsApi
       .history({ from: toIsoOffset(weekStart), to: toIsoOffset(weekEnd), size: 100 })
       .then((data) => {
-        if (active) setSubmissions(data.content)
+        if (!active) return
+        setSubmissions(data.content)
+        setHistoryError('')
       })
       .catch((cause) => {
         if (!active) return

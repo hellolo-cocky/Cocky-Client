@@ -1,6 +1,14 @@
 import clsx from 'clsx'
 import type { FormEvent } from 'react'
+import Dropdown from '../ui/Dropdown'
 import type { ProblemLevel } from '../../lib/problem'
+
+export type HomeSort = 'POPULAR' | 'LATEST'
+
+const homeSortOptions: { value: HomeSort; label: string }[] = [
+  { value: 'POPULAR', label: '인기순' },
+  { value: 'LATEST', label: '최신순' },
+]
 
 export type LevelFilter = '전체' | ProblemLevel
 
@@ -19,11 +27,11 @@ type SearchFilterCardProps = {
   onSubmit: () => void
   level: LevelFilter
   onLevelChange: (level: LevelFilter) => void
-  sortLabel: string
-  onSortToggle: () => void
+  sort: HomeSort
+  onSortChange: (sort: HomeSort) => void
 }
 
-export default function SearchFilterCard({ keyword, onKeywordChange, onSubmit, level, onLevelChange, sortLabel, onSortToggle }: SearchFilterCardProps) {
+export default function SearchFilterCard({ keyword, onKeywordChange, onSubmit, level, onLevelChange, sort, onSortChange }: SearchFilterCardProps) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     onSubmit()
@@ -61,9 +69,7 @@ export default function SearchFilterCard({ keyword, onKeywordChange, onSubmit, l
             </button>
           ))}
         </div>
-        <button type="button" onClick={onSortToggle} className="ml-auto rounded-full bg-pill px-[16px] py-[7px] text-[13px] font-bold text-ink">
-          {sortLabel} ▾
-        </button>
+        <Dropdown className="ml-auto" label="정렬 기준" value={sort} options={homeSortOptions} onChange={onSortChange} />
       </div>
     </form>
   )

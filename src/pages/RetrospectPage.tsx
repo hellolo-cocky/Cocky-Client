@@ -71,11 +71,12 @@ export default function RetrospectPage() {
 
   useEffect(() => {
     let active = true
-    setError('')
     submissionsApi
       .history({ from: toIsoOffset(weekStart), to: toIsoOffset(weekEnd), size: 100 })
       .then((data) => {
-        if (active) setSubmissions(data.content)
+        if (!active) return
+        setSubmissions(data.content)
+        setError('')
       })
       .catch((cause) => {
         if (active) setError(getApiErrorMessage(cause, '제출 기록을 불러오지 못했어요.'))
@@ -117,7 +118,6 @@ export default function RetrospectPage() {
   useEffect(() => {
     if (tab !== 'all' && tab !== 'wrong') return
     let active = true
-    setWrongError('')
     const size = tab === 'all' ? WRONG_NOTE_PREVIEW : WRONG_NOTE_PAGE_SIZE
     submissionsApi
       .wrongNotes({ page: tab === 'all' ? 0 : wrongPage, size })
@@ -135,6 +135,7 @@ export default function RetrospectPage() {
         )
         setWrongTotalPages(data.totalPages)
         setWrongTotal(data.totalElements)
+        setWrongError('')
       })
       .catch((cause) => {
         if (!active) return
