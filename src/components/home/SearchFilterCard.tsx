@@ -38,7 +38,7 @@ export default function SearchFilterCard({ keyword, onKeywordChange, onSubmit, l
   }
 
   return (
-    <form className="h-[132px] w-full rounded-card bg-surface px-[24px] py-[24px] shadow-card" onSubmit={handleSubmit} role="search">
+    <form className="w-full rounded-card bg-surface px-[18px] py-[20px] shadow-card sm:px-[24px] sm:py-[24px] xl:h-[132px]" onSubmit={handleSubmit} role="search">
       <div className="flex h-[44px] items-center rounded-control bg-pill pr-[8px] pl-[16px] focus-within:ring-2 focus-within:ring-brand/40">
         <span className="text-[18px] font-bold text-subtle" aria-hidden="true">
           ⌕
@@ -55,8 +55,8 @@ export default function SearchFilterCard({ keyword, onKeywordChange, onSubmit, l
         </button>
       </div>
 
-      <div className="mt-[16px] flex items-center">
-        <div className="flex gap-[9px]">
+      <div className="mt-[16px] flex flex-wrap items-center gap-y-[10px]">
+        <div className="flex flex-wrap gap-[9px]">
           {levelFilters.map((item) => (
             <button
               key={item}
