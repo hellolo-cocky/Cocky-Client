@@ -63,6 +63,7 @@ export default function ProblemsPage() {
   const [sort, setSort] = useState<SortOption>('accuracyAsc')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  const [recentLoading, setRecentLoading] = useState(false)
 
   const changeTab = (value: TabValue) => {
     setError('')
@@ -124,6 +125,7 @@ export default function ProblemsPage() {
   useEffect(() => {
     if (tab !== 'recent') return
     let active = true
+    setRecentLoading(true)
     submissionsApi
       .history({ size: 10 })
       .then((data) => {
@@ -133,6 +135,9 @@ export default function ProblemsPage() {
       })
       .catch((cause) => {
         if (active) setError(getApiErrorMessage(cause, '최근 풀이를 불러오지 못했어요.'))
+      })
+      .finally(() => {
+        if (active) setRecentLoading(false)
       })
     return () => {
       active = false
@@ -271,7 +276,7 @@ export default function ProblemsPage() {
               </Link>
             </article>
           ))}
-          {submissions.length === 0 && !error && <EmptyResult title="아직 제출한 문제가 없어요" description="추천 문제부터 하나씩 풀어 보세요." />}
+          {!recentLoading && submissions.length === 0 && !error && <EmptyResult title="아직 제출한 문제가 없어요" description="추천 문제부터 하나씩 풀어 보세요." />}
         </div>
       )}
     </div>
