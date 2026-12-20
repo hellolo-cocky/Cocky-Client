@@ -28,14 +28,6 @@ export type ProblemDetail = ProblemSummary & {
 }
 export type RoundProblems = { roundId: number; problems: ProblemSummary[] }
 
-export type SignUpRequest = {
-  name: string
-  loginId: string
-  password: string
-  generation: number
-  department: string
-}
-
 export type SubmissionRequest = {
   problemId: number
   language: Language
@@ -143,33 +135,3 @@ export type PeriodFeedback = {
   studyRecommend: string | null
 }
 
-export type BoardCategory = 'QUESTION' | 'INFO' | 'NOTICE'
-
-export type BoardPost = {
-  postId: number
-  category: BoardCategory
-  title: string
-  summary: string
-  authorName: string
-  createdAt: string
-  commentCount: number
-  viewCount: number
-}
-
-export type BoardPostPage = { content: BoardPost[]; page: number; totalPages: number }
-
-export type RetrospectMood = 'GOOD' | 'SOSO' | 'HARD'
-
-export type Retrospect = {
-  retrospectId: number
-  weekStart: string
-  mood: RetrospectMood
-  wentWell: string
-  nextPlan: string
-}
-
-export type RetrospectRequest = {
-  mood: RetrospectMood
-  wentWell: string
-  nextPlan: string
-}

@@ -1,33 +1,18 @@
 import { api, tokenStore } from './client'
 import type {
   BestScore, CodeRunResult, CurrentRound, FeedbackPeriod, PeriodFeedback, ProblemDetail, ProblemPage,
-  BoardPost, BoardPostPage, BoardCategory,
-  RankingList, RankingScope, PeriodType, Retrospect, RetrospectRequest, RoundProblems, SubmissionDetail, SubmissionPage,
-  SignUpRequest, SubmissionRequest, SubmissionResult, Topic, UserMe, WrongNotePage,
+  RankingList, RankingScope, PeriodType, RoundProblems, SubmissionDetail, SubmissionPage,
+  SubmissionRequest, SubmissionResult, Topic, UserMe, WrongNotePage,
 } from './types'
 
 export const authApi = {
   async signIn(code: string) {
     const { data } = await api.post<{ accessToken: string; refreshToken: string }>('/auth/signin', { code })
-    tokenStore.set(data.accessToken, data.refreshToken)
+    tokenStore.set(data.accessToken, data.refreshToken, true)
     return data
   },
   async signOut() {
     try { await api.post('/auth/signout') } finally { tokenStore.clear() }
-  },
-}
-
-export const accountApi = {
-  async signIn(loginId: string, password: string, keepSignedIn = false) {
-    const { data } = await api.post<{ accessToken: string; refreshToken: string }>('/auth/login', { loginId, password })
-    tokenStore.set(data.accessToken, data.refreshToken, keepSignedIn)
-    return data
-  },
-  checkLoginId(loginId: string) {
-    return api.get<{ available: boolean }>('/auth/login-id', { params: { loginId } }).then(({ data }) => data.available)
-  },
-  signUp(request: SignUpRequest) {
-    return api.post('/auth/signup', request).then(({ data }) => data)
   },
 }
 
@@ -78,24 +63,6 @@ export const submissionsApi = {
 export const rankingsApi = {
   list(period: PeriodType, scope: RankingScope = 'SCHOOL') {
     return api.get<RankingList>('/rankings', { params: { period, scope } }).then(({ data }) => data)
-  },
-}
-
-export const boardApi = {
-  list(params: { category?: BoardCategory; keyword?: string; page?: number; size?: number } = {}) {
-    return api.get<BoardPostPage>('/posts', { params }).then(({ data }) => data)
-  },
-  popular() {
-    return api.get<BoardPost[]>('/posts/popular').then(({ data }) => data)
-  },
-}
-
-export const retrospectApi = {
-  recent(size = 2) {
-    return api.get<Retrospect[]>('/retrospects/me', { params: { size } }).then(({ data }) => data)
-  },
-  write(request: RetrospectRequest) {
-    return api.post<Retrospect>('/retrospects', request).then(({ data }) => data)
   },
 }
 
