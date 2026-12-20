@@ -6,8 +6,6 @@ import { useAuth } from '../auth/useAuth'
 
 const OAUTH_STATE_KEY = 'cocky.datagsm.oauthState'
 
-const highlight = 'linear-gradient(180deg, rgba(0,0,0,0) 55%, #2563eb33 55%, #2563eb33 85%, rgba(0,0,0,0) 85%)'
-
 export default function LoginPage() {
   const navigate = useNavigate()
   const { refresh, isAuthenticated } = useAuth()
@@ -72,47 +70,62 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-white px-[24px] pb-[100px] pt-[32px] lg:flex-row lg:p-[16px]">
-      <section className="flex flex-1 flex-col lg:rounded-[16px] lg:bg-canvas lg:px-[64px] lg:pt-[48px]">
+    <div className="flex min-h-dvh flex-col lg:flex-row">
+      {/* 왼쪽: 다크 패널 (코드 에디터 느낌) */}
+      <section className="hidden lg:flex lg:w-[480px] lg:shrink-0 lg:flex-col lg:justify-between lg:bg-[#0f1117] lg:px-[48px] lg:py-[48px]">
         <div className="flex items-center gap-[10px]">
           <img src="/assets/cocky-logo.png" alt="" className="size-[28px] rounded-[8px] object-cover" />
-          <span className="text-[16px] font-bold text-ink">cocky</span>
+          <span className="text-[16px] font-bold text-white/90">Cocky</span>
         </div>
 
-        <h1 className="mt-auto text-[80px] font-extrabold leading-[0.95] tracking-[-0.04em] text-ink lg:text-[clamp(5rem,9vw,9rem)]">
-          <span style={{ backgroundImage: highlight }}>cocky</span>
-        </h1>
+        <div>
+          <div className="rounded-[12px] border border-white/10 bg-white/5 p-[20px]">
+            <div className="flex gap-[6px]">
+              <i className="size-[10px] rounded-full bg-[#ff5f57]" />
+              <i className="size-[10px] rounded-full bg-[#febc2e]" />
+              <i className="size-[10px] rounded-full bg-[#28c840]" />
+            </div>
+            <pre className="mt-[16px] font-mono text-[13px] leading-[1.9] text-white/80">
+              <span className="text-[#c084fc]">def</span>{' '}
+              <span className="text-[#60a5fa]">solve</span>(n):{'\n'}
+              {'    '}dp = [<span className="text-[#f59e0b]">0</span>] * (n + <span className="text-[#f59e0b]">1</span>){'\n'}
+              {'    '}<span className="text-[#c084fc]">for</span> i <span className="text-[#c084fc]">in</span> range(<span className="text-[#f59e0b]">2</span>, n + <span className="text-[#f59e0b]">1</span>):{'\n'}
+              {'        '}dp[i] = dp[i-<span className="text-[#f59e0b]">1</span>] + <span className="text-[#f59e0b]">1</span>{'\n'}
+              {'    '}<span className="text-[#c084fc]">return</span> dp[n]
+            </pre>
+          </div>
 
-        <h2 className="mt-[32px] text-[22px] font-bold leading-[1.4] text-ink lg:text-[28px]">
-          매일 한 문제로,{'\n'}
-          <br />
-          <span style={{ backgroundImage: highlight }}>코딩 실력</span>을 키워보세요
-        </h2>
-
-        <div className="mt-[40px] hidden gap-[12px] pb-[48px] lg:flex">
-          {['추천 문제', 'AI 피드백', '실시간 랭킹'].map((label) => (
-            <span key={label} className="rounded-full border border-line px-[14px] py-[6px] text-[13px] font-medium text-muted">
-              {label}
-            </span>
-          ))}
+          <div className="mt-[16px] inline-flex items-center gap-[8px] rounded-[8px] bg-[#16a34a]/15 px-[14px] py-[8px]">
+            <span className="text-[13px] font-semibold text-[#4ade80]">✓ Accepted</span>
+            <span className="text-[12px] text-white/40">42ms · 12.4MB</span>
+          </div>
         </div>
+
+        <p className="text-[13px] text-white/30">GSM 학생을 위한 코딩 연습장</p>
       </section>
 
-      <section className="mt-auto flex flex-col items-center lg:mt-0 lg:flex lg:w-[480px] lg:shrink-0 lg:items-start lg:justify-end lg:px-[48px] lg:pb-[48px]">
-        {error && (
-          <div className="mb-[16px] w-full rounded-[10px] bg-danger-soft px-[16px] py-[12px] text-[13px] text-danger" role="alert">
-            {error}
-          </div>
-        )}
+      {/* 오른쪽: 로그인 영역 */}
+      <section className="flex flex-1 flex-col items-center justify-center bg-white px-[24px]">
+        <div className="flex w-full max-w-[380px] flex-col items-center">
+          <img src="/assets/cocky-logo.png" alt="" className="size-[64px] rounded-[16px] object-cover shadow-sm" />
+          <h1 className="mt-[20px] text-[28px] font-extrabold tracking-tight text-ink">Cocky</h1>
+          <p className="mt-[6px] text-[14px] text-muted lg:hidden">GSM 학생을 위한 코딩 연습장</p>
 
-        <button
-          type="button"
-          onClick={startDataGsmLogin}
-          disabled={busy}
-          className="fixed right-[24px] bottom-[24px] left-[24px] z-20 flex h-[56px] items-center justify-center rounded-[12px] bg-pill text-[15px] font-semibold text-ink transition-colors hover:bg-line disabled:opacity-50 lg:static lg:w-full lg:max-w-[416px]"
-        >
-          {busy ? '로그인 중...' : 'DataGSM으로 로그인'}
-        </button>
+          {error && (
+            <div className="mt-[24px] w-full rounded-[10px] bg-danger-soft px-[16px] py-[12px] text-[13px] text-danger" role="alert">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={startDataGsmLogin}
+            disabled={busy}
+            className="mt-[40px] h-[48px] w-full rounded-[10px] bg-ink text-[14px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+          >
+            {busy ? '로그인 중...' : 'DataGSM으로 로그인'}
+          </button>
+        </div>
       </section>
     </div>
   )
