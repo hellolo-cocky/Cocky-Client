@@ -31,20 +31,27 @@ export default function AppHeader() {
   }, [menuOpen])
 
   return (
-    <header className="sticky top-0 z-50 h-[64px] w-full border-b border-line-strong bg-surface lg:h-[82px]">
-      <div className="relative mx-auto flex h-full max-w-[1440px] items-center gap-[16px] px-[16px] sm:px-[24px] lg:px-[40px] xl:px-[60px]">
-        <Link to="/" className="flex shrink-0 items-center gap-[9px]" aria-label="Cocky 홈">
-          <img src="/assets/cocky-logo.png" alt="" className="size-[30px] rounded-[10px] object-cover lg:size-[36px]" />
-          <span className="hidden text-[21px] font-bold text-ink sm:block">Cocky</span>
+    <header className="sticky top-0 z-50 h-[56px] w-full border-b border-line bg-white/80 backdrop-blur-xl lg:h-[64px]">
+      <div className="relative mx-auto flex h-full max-w-[1280px] items-center gap-[16px] px-[16px] sm:px-[24px] lg:px-[32px]">
+        <Link to="/" className="flex shrink-0 items-center gap-[8px]" aria-label="Cocky 홈">
+          <img src="/assets/cocky-logo.png" alt="" className="size-[28px] rounded-[8px] object-cover lg:size-[32px]" />
+          <span className="text-[18px] font-bold text-ink">Cocky</span>
         </Link>
 
-        <nav className="flex min-w-0 flex-1 items-center justify-center gap-[20px] overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-[32px] lg:absolute lg:left-1/2 lg:flex-none lg:-translate-x-1/2 lg:gap-[60px] lg:overflow-visible [&::-webkit-scrollbar]:hidden" aria-label="주요 메뉴">
+        <nav className="ml-[32px] flex items-center gap-[4px] lg:ml-[48px]" aria-label="주요 메뉴">
           {navItems.map((item) => {
             const isActive = isNavActive(item.matches, pathname)
             return (
-              <Link key={item.to} to={item.to} className="flex shrink-0 flex-col items-center gap-[6px]" aria-current={isActive ? 'page' : undefined}>
-                <span className={clsx('text-[14px] font-semibold', isActive ? 'text-brand' : 'text-nav')}>{item.label}</span>
-                <span className={clsx('h-[3px] w-[30px] rounded-[2px]', isActive ? 'bg-brand' : 'bg-transparent')} />
+              <Link
+                key={item.to}
+                to={item.to}
+                className={clsx(
+                  'rounded-[8px] px-[14px] py-[7px] text-[14px] font-medium transition-colors',
+                  isActive ? 'bg-brand-soft text-brand' : 'text-muted hover:bg-pill hover:text-ink',
+                )}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                {item.label}
               </Link>
             )
           })}
@@ -55,7 +62,7 @@ export default function AppHeader() {
             <>
               <button
                 type="button"
-                className="flex size-[40px] items-center justify-center rounded-full bg-brand text-[12px] font-bold text-white"
+                className="flex size-[36px] items-center justify-center rounded-full bg-brand text-[11px] font-bold text-white transition-shadow hover:ring-2 hover:ring-brand/30"
                 onClick={() => setMenuOpen((open) => !open)}
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
@@ -63,18 +70,22 @@ export default function AppHeader() {
                 {user.name.slice(-2)}
               </button>
               {menuOpen && (
-                <div className="absolute right-0 top-[48px] w-[140px] rounded-control bg-surface p-[6px] shadow-card" role="menu">
-                  <p className="px-[10px] py-[6px] text-[12px] text-subtle">
-                    {user.grade}학년 {user.classNo}반
-                  </p>
+                <div className="absolute right-0 top-[44px] w-[180px] rounded-[12px] border border-line bg-white p-[6px] shadow-lg" role="menu">
+                  <div className="px-[12px] py-[8px]">
+                    <p className="text-[13px] font-semibold text-ink">{user.name}</p>
+                    <p className="mt-[2px] text-[12px] text-muted">
+                      {user.grade}학년 {user.classNo}반 · {user.department}
+                    </p>
+                  </div>
+                  <div className="my-[4px] h-px bg-line" />
                   <button
                     type="button"
                     role="menuitem"
-                    className="w-full rounded-chip px-[10px] py-[8px] text-left text-[13px] font-bold text-ink hover:bg-pill"
+                    className="w-full rounded-[8px] px-[12px] py-[8px] text-left text-[13px] font-medium text-ink hover:bg-pill"
                     onClick={async () => {
                       setMenuOpen(false)
                       await signOut()
-                      navigate('/')
+                      navigate('/login')
                     }}
                   >
                     로그아웃
@@ -86,7 +97,7 @@ export default function AppHeader() {
             <button
               type="button"
               onClick={() => navigate('/login')}
-              className="h-[38px] w-[78px] rounded-chip bg-[#374151] text-[13px] font-bold text-white lg:h-[44px] lg:w-[96px]"
+              className="h-[34px] rounded-[8px] bg-brand px-[16px] text-[13px] font-semibold text-white transition-colors hover:bg-brand/90"
             >
               로그인
             </button>

@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import RequireAuth from './auth/RequireAuth'
 import AppLayout from './components/layout/AppLayout'
 import FeedbackPage from './pages/FeedbackPage'
 import HomePage from './pages/HomePage'
@@ -25,22 +26,23 @@ export default function App() {
 
   return (
     <Routes>
-      <Route element={<AppLayout />}>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/signup" element={<SignupPage />} />
+      <Route path="/auth/callback" element={<Navigate to="/login" replace />} />
+
+      <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
         <Route path="/" element={<HomePage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
         <Route path="/problems" element={<ProblemsPage />} />
         <Route path="/problems/:problemId" element={<ProblemDetailPage />} />
         <Route path="/submissions/:submissionId" element={<JudgeResultPage />} />
         <Route path="/submissions/:submissionId/feedback" element={<FeedbackPage />} />
         <Route path="/schedule" element={<SchedulePage />} />
         <Route path="/ranking" element={<RankingPage />} />
-        <Route path="/board" element={<Navigate to="/" replace />} />
         <Route path="/retrospect" element={<RetrospectPage />} />
         <Route path="/sunday" element={<SundayPage />} />
       </Route>
-      <Route path="/problems/:problemId/solve" element={<SolvePage />} />
-      <Route path="/auth/callback" element={<Navigate to="/login" replace />} />
+
+      <Route path="/problems/:problemId/solve" element={<RequireAuth><SolvePage /></RequireAuth>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
