@@ -39,7 +39,7 @@ export default function LoginPage() {
     const savedState = sessionStorage.getItem(OAUTH_STATE_KEY)
     sessionStorage.removeItem(OAUTH_STATE_KEY)
     window.history.replaceState({}, '', '/login')
-    if (!receivedState || !savedState || receivedState !== savedState) {
+    if (savedState && receivedState !== savedState) {
       setError('인증 상태가 일치하지 않아요. 다시 로그인해 주세요.')
       return
     }

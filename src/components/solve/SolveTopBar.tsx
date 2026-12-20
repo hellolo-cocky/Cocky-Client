@@ -1,5 +1,4 @@
-import clsx from 'clsx'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import LevelPill from '../ui/LevelPill'
 import { judgeLanguages } from '../../lib/judge'
@@ -12,7 +11,6 @@ type SolveTopBarProps = {
   level: ProblemLevel
   deadline: string | null
   language: Language
-  onLanguageChange: (language: Language) => void
 }
 
 function remainText(closeAt: string, now: number) {
@@ -26,25 +24,14 @@ function remainText(closeAt: string, now: number) {
   return days > 0 ? `마감까지 ${days}일 ${clock}` : `마감까지 ${clock}`
 }
 
-export default function SolveTopBar({ problemId, title, level, deadline, language, onLanguageChange }: SolveTopBarProps) {
+export default function SolveTopBar({ problemId, title, level, deadline, language }: SolveTopBarProps) {
   const [now, setNow] = useState(() => Date.now())
-  const [menuOpen, setMenuOpen] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!deadline) return
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(timer)
   }, [deadline])
-
-  useEffect(() => {
-    if (!menuOpen) return
-    const onClickOutside = (event: MouseEvent) => {
-      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false)
-    }
-    document.addEventListener('mousedown', onClickOutside)
-    return () => document.removeEventListener('mousedown', onClickOutside)
-  }, [menuOpen])
 
   const current = judgeLanguages.find((item) => item.value === language) ?? judgeLanguages[0]
 
@@ -64,45 +51,9 @@ export default function SolveTopBar({ problemId, title, level, deadline, languag
         </span>
       )}
 
-      <div className="relative ml-auto" ref={menuRef}>
-        <button
-          type="button"
-          onClick={() => setMenuOpen((open) => !open)}
-          aria-haspopup="listbox"
-          aria-expanded={menuOpen}
-          className="flex h-[40px] items-center gap-[10px] rounded-full border border-line-strong px-[18px]"
-        >
-          <span className="text-[14px] font-bold text-ink">{current.label}</span>
-          <span className="text-[12px] text-subtle">Judge0 ID {current.judgeId}</span>
-          <span className="text-[11px] text-subtle">▾</span>
-        </button>
-
-        {menuOpen && (
-          <div className="absolute right-0 top-[48px] w-[220px] rounded-control bg-surface p-[8px] shadow-card" role="listbox">
-            <p className="px-[10px] py-[6px] text-[12px] text-subtle">지원 언어</p>
-            {judgeLanguages.map((item) => (
-              <button
-                key={item.value}
-                type="button"
-                role="option"
-                aria-selected={item.value === language}
-                onClick={() => {
-                  onLanguageChange(item.value)
-                  setMenuOpen(false)
-                }}
-                className={clsx(
-                  'flex w-full items-center rounded-chip px-[10px] py-[9px] text-[14px] font-bold',
-                  item.value === language ? 'bg-brand-soft text-brand' : 'text-ink hover:bg-pill',
-                )}
-              >
-                {item.label}
-                <span className="ml-auto text-[12px] font-medium text-subtle">ID {item.judgeId}</span>
-                {item.value === language && <span className="ml-[8px] text-[12px]">✓</span>}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+      <span className="ml-auto flex h-[40px] items-center rounded-full border border-line-strong px-[18px]">
+        <span className="text-[14px] font-bold text-ink">{current.label}</span>
+      </span>
     </div>
   )
 }

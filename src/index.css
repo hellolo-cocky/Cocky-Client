@@ -6,7 +6,7 @@
   --font-sans: Inter, 'Noto Sans KR', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  --color-canvas: #f8f9fb;
+  --color-canvas: #fcfcfe;
   --color-surface: #ffffff;
   --color-ink: #111827;
   --color-muted: #6b7280;
@@ -14,7 +14,7 @@
   --color-nav: #4b5563;
   --color-brand: #2563eb;
   --color-brand-soft: #eff4ff;
-  --color-line: #e5e7eb;
+  --color-line: #d1dbeb;
   --color-line-strong: #d1d5db;
   --color-pill: #f3f4f6;
   --color-bronze: #a3734a;

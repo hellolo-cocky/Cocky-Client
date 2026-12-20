@@ -19,15 +19,15 @@ import type { ProblemListItem, SubmissionSummary } from '../api/types'
 type TabValue = 'recommended' | 'list' | 'recent'
 
 const tabs: TabItem<TabValue>[] = [
-  { value: 'recommended', label: '추천 문제' },
   { value: 'list', label: '문제 목록' },
+  { value: 'recommended', label: '추천 문제 풀기' },
   { value: 'recent', label: '최근 풀이' },
 ]
 
 const headings: Record<TabValue, { title: string; description: string }> = {
-  recommended: { title: '오늘 풀 문제를 골라요', description: '추천 문제부터 풀거나 전체 목록에서 골라 보세요. 고른 문제는 바로 풀이 화면으로 이어져요.' },
-  list: { title: '문제 목록', description: '제목·태그·번호로 찾고 난이도와 정답률로 걸러 보세요.' },
-  recent: { title: '최근 풀이', description: '최근에 제출한 문제를 다시 확인해 보세요.' },
+  recommended: { title: '풀이 할 문제를 선택하세요', description: '추천 문제부터 풀거나 전체 목록에서 골라 보세요.' },
+  list: { title: '풀이 할 문제를 선택하세요', description: '제목·태그·번호로 찾고 난이도와 정답률로 걸러 보세요.' },
+  recent: { title: '풀이 할 문제를 선택하세요', description: '최근에 제출한 문제를 다시 확인해 보세요.' },
 }
 
 const difficultyParam: Record<Exclude<LevelFilter, '전체'>, string> = {
@@ -49,7 +49,7 @@ function toRow(item: ProblemListItem): ProblemListRowItem {
 export default function ProblemsPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const tab = (tabs.find((item) => item.value === searchParams.get('tab'))?.value ?? 'recommended') as TabValue
+  const tab = (tabs.find((item) => item.value === searchParams.get('tab'))?.value ?? 'list') as TabValue
 
   const [recommended, setRecommended] = useState<ProblemListRowItem[]>([])
   const [problems, setProblems] = useState<ProblemListRowItem[]>([])
@@ -66,7 +66,7 @@ export default function ProblemsPage() {
 
   const changeTab = (value: TabValue) => {
     setError('')
-    setSearchParams(value === 'recommended' ? {} : { tab: value }, { replace: true })
+    setSearchParams(value === 'list' ? {} : { tab: value }, { replace: true })
   }
 
   useEffect(() => {

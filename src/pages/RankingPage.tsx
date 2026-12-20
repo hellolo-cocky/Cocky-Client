@@ -10,7 +10,7 @@ import { daysUntil, initials, monthlyRevealAt, monthlyRevealLabel, rankChangeLab
 import type { PeriodType, RankingEntry, UserMe } from '../api/types'
 
 const tabs: TabItem<PeriodType>[] = [
-  { value: 'TWO_DAY', label: '2일' },
+  { value: 'TWO_DAY', label: '회차' },
   { value: 'WEEKLY', label: '주간' },
   { value: 'MONTHLY', label: '월간' },
 ]
