@@ -1,37 +1,26 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
-import { learningApi, retrospectApi, submissionsApi } from '../api/services'
-import RetrospectForm from '../components/retrospect/RetrospectForm'
+import { learningApi, submissionsApi } from '../api/services'
 import WrongNoteRow, { type WrongNote } from '../components/retrospect/WrongNoteRow'
 import PageHeading from '../components/ui/PageHeading'
 import Pagination from '../components/ui/Pagination'
-import Pill from '../components/ui/Pill'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { toLevel } from '../lib/problem'
 import { toIsoOffset } from '../lib/datetime'
 import { startOfWeek } from '../lib/schedule'
-import type { PeriodFeedback, Retrospect, RetrospectMood, RetrospectRequest, SubmissionSummary } from '../api/types'
+import type { PeriodFeedback, SubmissionSummary } from '../api/types'
 
-type TabValue = 'all' | 'wrong' | 'goal' | 'retrospect'
+type TabValue = 'all' | 'wrong' | 'goal'
 
 const tabs: TabItem<TabValue>[] = [
   { value: 'all', label: '전체' },
   { value: 'wrong', label: '오답' },
   { value: 'goal', label: '목표' },
-  { value: 'retrospect', label: '회고' },
 ]
-
-const moodLabel: Record<RetrospectMood, string> = {
-  GOOD: '😄 뿌듯해요',
-  SOSO: '🙂 무난해요',
-  HARD: '😵 힘들었어요',
-}
 
 const WRONG_NOTE_PREVIEW = 3
 const WRONG_NOTE_PAGE_SIZE = 10
-
-/** 서버에 주간 목표 API가 없어서 기본 목표치로 써요. */
 const WEEKLY_GOAL = 20
 
 const barColors = ['bg-brand', 'bg-[#6d33c4]', 'bg-success', 'bg-gold']
@@ -47,27 +36,16 @@ export default function RetrospectPage() {
 
   const [submissions, setSubmissions] = useState<SubmissionSummary[]>([])
   const [feedback, setFeedback] = useState<PeriodFeedback | null>(null)
-  const [retrospects, setRetrospects] = useState<Retrospect[]>([])
   const [wrongNotes, setWrongNotes] = useState<WrongNote[]>([])
   const [wrongTotalPages, setWrongTotalPages] = useState(0)
   const [wrongTotal, setWrongTotal] = useState(0)
   const [wrongPage, setWrongPage] = useState(0)
   const [wrongError, setWrongError] = useState('')
-  const [writing, setWriting] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [formError, setFormError] = useState('')
   const [error, setError] = useState('')
 
   const now = useMemo(() => new Date(), [])
   const weekStart = useMemo(() => startOfWeek(now), [now])
   const weekEnd = useMemo(() => new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 7), [weekStart])
-
-  const loadRetrospects = useCallback(() => {
-    retrospectApi
-      .recent()
-      .then(setRetrospects)
-      .catch(() => setRetrospects([]))
-  }, [])
 
   useEffect(() => {
     let active = true
@@ -89,11 +67,10 @@ export default function RetrospectPage() {
       })
       .catch(() => undefined)
 
-    loadRetrospects()
     return () => {
       active = false
     }
-  }, [loadRetrospects, weekEnd, weekStart])
+  }, [weekEnd, weekStart])
 
   const weeklySolved = useMemo(() => {
     const solved = new Set<number>()
@@ -149,38 +126,13 @@ export default function RetrospectPage() {
     }
   }, [tab, wrongPage])
 
-  const thisWeekRetrospect = useMemo(
-    () => retrospects.find((item) => new Date(item.weekStart).getTime() >= weekStart.getTime()) ?? null,
-    [retrospects, weekStart],
-  )
-
-  const lastRetrospect = useMemo(() => {
-    const previous = retrospects.filter((item) => new Date(item.weekStart).getTime() < weekStart.getTime())
-    return previous.sort((a, b) => b.weekStart.localeCompare(a.weekStart))[0] ?? null
-  }, [retrospects, weekStart])
-
-  const saveRetrospect = async (request: RetrospectRequest) => {
-    setSaving(true)
-    setFormError('')
-    try {
-      await retrospectApi.write(request)
-      setWriting(false)
-      loadRetrospects()
-    } catch (cause) {
-      setFormError(getApiErrorMessage(cause, '회고를 저장하지 못했어요.'))
-    } finally {
-      setSaving(false)
-    }
-  }
-
   const goalRatio = Math.min(100, Math.round((weeklySolved / WEEKLY_GOAL) * 100))
   const showGoal = tab === 'all' || tab === 'goal'
-  const showRetrospect = tab === 'all' || tab === 'retrospect'
   const showWrong = tab === 'all' || tab === 'wrong'
 
   return (
     <div className="pt-[8px]">
-      <PageHeading title="학습노트" description="틀린 문제, 이번 주 목표, 회고를 한곳에서 관리해요." />
+      <PageHeading title="학습노트" description="틀린 문제와 이번 주 목표를 한곳에서 관리해요." />
 
       <Tabs
         className="mt-[14px]"
@@ -198,68 +150,46 @@ export default function RetrospectPage() {
         </p>
       )}
 
-      {(showGoal || showRetrospect) && (
+      {showGoal && (
         <div className="mt-[20px] flex flex-col gap-[16px] xl:flex-row xl:items-start">
-          {showGoal && (
-            <section className="w-full rounded-card xl:w-[640px] xl:shrink-0 bg-surface px-[28px] py-[28px] shadow-card">
-              <h2 className="text-[15px] font-bold text-muted">이번 주 목표</h2>
-              <div className="mt-[14px] flex items-end">
-                <strong className="text-[40px] leading-[1.1] font-extrabold text-ink">{weeklySolved}</strong>
-                <span className="ml-[8px] pb-[6px] text-[17px] font-bold text-muted">/ {WEEKLY_GOAL}문제</span>
-                <span className="ml-auto pb-[6px] text-[17px] font-bold text-brand">{goalRatio}%</span>
-              </div>
-              <div className="mt-[16px] h-[8px] w-full overflow-hidden rounded-full bg-pill">
-                <div className="h-full rounded-full bg-brand" style={{ width: `${goalRatio}%` }} />
-              </div>
+          <section className="w-full rounded-card bg-surface px-[28px] py-[28px] shadow-card">
+            <h2 className="text-[15px] font-bold text-muted">이번 주 목표</h2>
+            <div className="mt-[14px] flex items-end">
+              <strong className="text-[40px] leading-[1.1] font-extrabold text-ink">{weeklySolved}</strong>
+              <span className="ml-[8px] pb-[6px] text-[17px] font-bold text-muted">/ {WEEKLY_GOAL}문제</span>
+              <span className="ml-auto pb-[6px] text-[17px] font-bold text-brand">{goalRatio}%</span>
+            </div>
+            <div className="mt-[16px] h-[8px] w-full overflow-hidden rounded-full bg-pill">
+              <div className="h-full rounded-full bg-brand" style={{ width: `${goalRatio}%` }} />
+            </div>
 
-              <div className="mt-[26px] flex flex-col gap-[14px]">
-                {difficultyRows.map((row) => (
-                  <div key={row.label} className="flex items-center text-[13px]">
-                    <span className="w-[130px] shrink-0 text-ink">{row.label}</span>
-                    <span className="h-[8px] flex-1 overflow-hidden rounded-full bg-pill">
-                      <span className={`block h-full rounded-full ${row.color}`} style={{ width: `${row.ratio}%` }} />
-                    </span>
-                    <span className="ml-[16px] w-[60px] shrink-0 text-right font-bold text-muted">{row.count}문제</span>
-                  </div>
-                ))}
-                {difficultyRows.length === 0 && <p className="text-[14px] text-muted">이번 주 기록이 아직 없어요.</p>}
+            <div className="mt-[26px] flex flex-col gap-[14px]">
+              {difficultyRows.map((row) => (
+                <div key={row.label} className="flex items-center text-[13px]">
+                  <span className="w-[130px] shrink-0 text-ink">{row.label}</span>
+                  <span className="h-[8px] flex-1 overflow-hidden rounded-full bg-pill">
+                    <span className={`block h-full rounded-full ${row.color}`} style={{ width: `${row.ratio}%` }} />
+                  </span>
+                  <span className="ml-[16px] w-[60px] shrink-0 text-right font-bold text-muted">{row.count}문제</span>
+                </div>
+              ))}
+              {difficultyRows.length === 0 && <p className="text-[14px] text-muted">이번 주 기록이 아직 없어요.</p>}
+            </div>
+
+            {feedback?.aiSummary && (
+              <div className="mt-[26px] border-t border-line pt-[22px]">
+                <h3 className="text-[15px] font-bold text-ink">AI 학습 요약</h3>
+                <p className="mt-[12px] text-[14px] leading-[1.7] whitespace-pre-line text-muted">{feedback.aiSummary}</p>
               </div>
-            </section>
-          )}
+            )}
 
-          {showRetrospect && (
-            <section className="min-w-0 flex-1 rounded-card bg-surface px-[28px] py-[28px] shadow-card">
-              <div className="flex items-start">
-                <h2 className="text-[15px] font-bold text-muted">지난주 회고</h2>
-                {lastRetrospect && <Pill tone="success" className="ml-auto">{moodLabel[lastRetrospect.mood]}</Pill>}
+            {feedback?.studyRecommend && (
+              <div className="mt-[22px]">
+                <h3 className="text-[15px] font-bold text-ink">추천 학습</h3>
+                <p className="mt-[12px] text-[14px] leading-[1.7] whitespace-pre-line text-muted">{feedback.studyRecommend}</p>
               </div>
-
-              {lastRetrospect ? (
-                <>
-                  <h3 className="mt-[20px] text-[15px] font-bold text-ink">잘한 점</h3>
-                  <p className="mt-[10px] text-[14px] leading-[1.7] whitespace-pre-line text-muted">{lastRetrospect.wentWell}</p>
-                  <h3 className="mt-[20px] text-[15px] font-bold text-ink">다음 주 계획</h3>
-                  <p className="mt-[10px] text-[14px] leading-[1.7] whitespace-pre-line text-muted">{lastRetrospect.nextPlan}</p>
-                </>
-              ) : (
-                <p className="mt-[20px] text-[14px] text-muted">지난주 회고가 아직 없어요.</p>
-              )}
-
-              {writing ? (
-                <RetrospectForm busy={saving} error={formError} onCancel={() => setWriting(false)} onSubmit={saveRetrospect} />
-              ) : thisWeekRetrospect ? (
-                <p className="mt-[24px] text-[14px] text-muted">이번 주 회고를 이미 남겼어요.</p>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setWriting(true)}
-                  className="mt-[24px] h-[46px] rounded-control border border-line bg-surface px-[20px] text-[14px] font-bold text-ink"
-                >
-                  이번 주 회고 쓰기
-                </button>
-              )}
-            </section>
-          )}
+            )}
+          </section>
         </div>
       )}
 
