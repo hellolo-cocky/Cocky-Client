@@ -6,16 +6,20 @@ import { AuthContext } from './auth-context'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserMe | null>(null)
+  const [loading, setLoading] = useState(() => Boolean(tokenStore.getAccess()))
 
   const refresh = useCallback(async () => {
     if (!tokenStore.getAccess()) {
       setUser(null)
+      setLoading(false)
       return
     }
     try {
       setUser(await learningApi.user())
     } catch {
       setUser(null)
+    } finally {
+      setLoading(false)
     }
   }, [])
 
@@ -34,7 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('cocky:session-expired', onExpired)
   }, [])
 
-  const value = useMemo(() => ({ user, isAuthenticated: Boolean(user), refresh, signOut }), [user, refresh, signOut])
+  const value = useMemo(() => ({ user, isAuthenticated: Boolean(user), loading, refresh, signOut }), [user, loading, refresh, signOut])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

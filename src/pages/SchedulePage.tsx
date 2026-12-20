@@ -102,7 +102,7 @@ export default function SchedulePage() {
         title={tab === 'week' ? '이번 주 출제 일정' : '8주 주제 순환'}
         description={
           tab === 'week'
-            ? '월·수·금 0시에 문제가 열리고, 다음 날 24시에 마감돼요. 일요일은 랭킹과 피드백만 볼 수 있어요.'
+            ? '월~토 매일 0시에 문제가 공개되고 당일 23시 59분에 마감돼요. 일요일은 쉬는 날이에요.'
             : `문제 주제는 ${CYCLE_WEEKS}주마다 한 바퀴 돌아요.${topic ? ` 이번 주는 ${topic.topicOrder}주차, ${topic.topic}이에요.` : ''}`
         }
       />

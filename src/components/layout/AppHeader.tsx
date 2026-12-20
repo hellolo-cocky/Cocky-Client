@@ -15,7 +15,7 @@ function isNavActive(matches: string[], pathname: string) {
 }
 
 export default function AppHeader() {
-  const { user, signOut } = useAuth()
+  const { user, loading, signOut } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -58,7 +58,9 @@ export default function AppHeader() {
         </nav>
 
         <div className="relative ml-auto shrink-0" ref={menuRef}>
-          {user ? (
+          {loading ? (
+              <div className="size-[36px] animate-pulse rounded-full bg-line" />
+            ) : user ? (
             <>
               <button
                 type="button"

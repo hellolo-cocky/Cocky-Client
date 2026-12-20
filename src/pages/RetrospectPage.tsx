@@ -11,12 +11,13 @@ import { toIsoOffset } from '../lib/datetime'
 import { startOfWeek } from '../lib/schedule'
 import type { PeriodFeedback, SubmissionSummary } from '../api/types'
 
-type TabValue = 'all' | 'wrong' | 'goal'
+type TabValue = 'all' | 'wrong' | 'goal' | 'retrospect'
 
 const tabs: TabItem<TabValue>[] = [
   { value: 'all', label: '전체' },
   { value: 'wrong', label: '오답' },
   { value: 'goal', label: '목표' },
+  { value: 'retrospect', label: '회고' },
 ]
 
 const WRONG_NOTE_PREVIEW = 3
@@ -225,6 +226,30 @@ export default function RetrospectPage() {
             </div>
           )}
         </>
+      )}
+
+      {tab === 'retrospect' && (
+        <div className="mt-[20px]">
+          <section className="rounded-card bg-surface px-[28px] py-[28px] shadow-card">
+            <h2 className="text-[15px] font-bold text-muted">이번 주 회고</h2>
+            {feedback?.aiSummary ? (
+              <>
+                <div className="mt-[16px]">
+                  <h3 className="text-[15px] font-bold text-ink">AI 학습 요약</h3>
+                  <p className="mt-[12px] text-[14px] leading-[1.7] whitespace-pre-line text-muted">{feedback.aiSummary}</p>
+                </div>
+                {feedback.studyRecommend && (
+                  <div className="mt-[22px] border-t border-line pt-[22px]">
+                    <h3 className="text-[15px] font-bold text-ink">추천 학습</h3>
+                    <p className="mt-[12px] text-[14px] leading-[1.7] whitespace-pre-line text-muted">{feedback.studyRecommend}</p>
+                  </div>
+                )}
+              </>
+            ) : (
+              <p className="mt-[18px] text-[14px] text-muted">이번 주 회고가 아직 없어요. 문제를 풀면 AI가 학습 요약을 작성해 줘요.</p>
+            )}
+          </section>
+        </div>
       )}
     </div>
   )

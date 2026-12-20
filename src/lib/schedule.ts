@@ -23,8 +23,7 @@ function sameDay(a: Date, b: Date) {
 }
 
 function kindOf(index: number): DayKind {
-  if (index === 0 || index === 2 || index === 4) return 'open'
-  if (index === 1 || index === 3 || index === 5) return 'close'
+  if (index <= 5) return 'open'
   return 'rest'
 }
 
@@ -58,7 +57,8 @@ export function formatRoundMoment(value: string) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return '—'
   const weekday = ['일', '월', '화', '수', '목', '금', '토'][date.getDay()]
-  return `${date.getMonth() + 1}월 ${date.getDate()}일 (${weekday}) ${date.getHours()}시`
+  const minutes = date.getMinutes()
+  return `${date.getMonth() + 1}월 ${date.getDate()}일 (${weekday}) ${date.getHours()}시${minutes > 0 ? ` ${minutes}분` : ''}`
 }
 
 export function weekOfMonthLabel(date: Date) {

@@ -15,7 +15,7 @@ const statusClass: Record<DayStatus, string> = {
   readonly: 'bg-success-soft text-success',
 }
 
-const kindLabel = { open: '0시 공개', close: '24시 마감', rest: '문제 없음' } as const
+const kindLabel = { open: '0시 공개 · 당일 마감', close: '24시 마감', rest: '문제 없음' } as const
 const kindIcon = { open: '↑', close: '■', rest: '◎' } as const
 
 export default function DayCard({ day, failed }: { day: ScheduleDay; failed?: boolean }) {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { learningApi, problemsApi, submissionsApi } from '../api/services'
 import AppHeader from '../components/layout/AppHeader'
@@ -7,7 +7,7 @@ import CodeEditor from '../components/solve/CodeEditor'
 import JudgeFailDialog from '../components/solve/JudgeFailDialog'
 import RunConsole, { type RunLine } from '../components/solve/RunConsole'
 import SolveTopBar from '../components/solve/SolveTopBar'
-import { isLanguage, sourceFileName } from '../lib/judge'
+import { sourceFileName } from '../lib/judge'
 import { toLevel } from '../lib/problem'
 import { isExampleSection, parseProblemContent } from '../lib/problemContent'
 import type { Language, ProblemDetail } from '../api/types'
@@ -21,14 +21,9 @@ const templates: Record<Language, string> = {
 export default function SolvePage() {
   const { problemId } = useParams()
   const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
-
   const [problem, setProblem] = useState<ProblemDetail | null>(null)
   const [deadline, setDeadline] = useState<string | null>(null)
-  const [language, setLanguage] = useState<Language>(() => {
-    const requested = searchParams.get('language')
-    return isLanguage(requested) ? requested : 'PYTHON'
-  })
+  const [language, setLanguage] = useState<Language>('PYTHON')
   const [code, setCode] = useState('')
   const seededCodeRef = useRef('')
   const [lines, setLines] = useState<RunLine[]>([])
@@ -53,7 +48,7 @@ export default function SolvePage() {
       .then((detail) => {
         if (!active) return
         setProblem(detail)
-        if (!searchParams.get('language')) setLanguage(detail.language)
+        setLanguage(detail.language)
       })
       .catch((cause) => {
         if (active) setLoadError(getApiErrorMessage(cause, '문제를 불러오지 못했어요.'))
@@ -61,7 +56,7 @@ export default function SolvePage() {
     return () => {
       active = false
     }
-  }, [id, problemId, searchParams])
+  }, [id, problemId])
 
   useEffect(() => {
     if (!Number.isInteger(id)) return
@@ -190,7 +185,6 @@ export default function SolvePage() {
         level={toLevel(problem.difficulty)}
         deadline={deadline}
         language={language}
-        onLanguageChange={setLanguage}
       />
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
