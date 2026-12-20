@@ -8,7 +8,7 @@ import type {
 export const authApi = {
   async signIn(code: string) {
     const { data } = await api.post<{ accessToken: string; refreshToken: string }>('/auth/signin', { code })
-    tokenStore.set(data.accessToken, data.refreshToken)
+    tokenStore.set(data.accessToken, data.refreshToken, true)
     return data
   },
   async signOut() {

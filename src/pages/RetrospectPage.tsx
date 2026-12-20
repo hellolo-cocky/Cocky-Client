@@ -151,8 +151,8 @@ export default function RetrospectPage() {
       )}
 
       {showGoal && (
-        <div className="mt-[20px] flex flex-col gap-[16px] xl:flex-row xl:items-start">
-          <section className="w-full rounded-card bg-surface px-[28px] py-[28px] shadow-card">
+        <div className="mt-[20px]">
+          <section className="rounded-card bg-surface px-[28px] py-[28px] shadow-card">
             <h2 className="text-[15px] font-bold text-muted">이번 주 목표</h2>
             <div className="mt-[14px] flex items-end">
               <strong className="text-[40px] leading-[1.1] font-extrabold text-ink">{weeklySolved}</strong>
