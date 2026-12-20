@@ -3,15 +3,13 @@ import { useNavigate } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { authApi } from '../api/services'
 import { useAuth } from '../auth/useAuth'
-import AuthAlert from '../components/account/AuthAlert'
-import AuthShell from '../components/account/AuthShell'
 
 const OAUTH_STATE_KEY = 'cocky.datagsm.oauthState'
 
 export default function LoginPage() {
   const navigate = useNavigate()
   const { refresh, isAuthenticated } = useAuth()
-  const [alert, setAlert] = useState<{ title: string; description?: string } | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   const oauthHandledRef = useRef(false)
@@ -31,7 +29,7 @@ export default function LoginPage() {
     if (!code) {
       const oauthError = params.get('error')
       if (oauthError) {
-        setAlert({ title: 'DataGSM 인증을 완료하지 못했어요', description: params.get('error_description') || undefined })
+        setError(params.get('error_description') || 'DataGSM 인증을 완료하지 못했어요.')
         window.history.replaceState({}, '', '/login')
       }
       return
@@ -42,7 +40,7 @@ export default function LoginPage() {
     sessionStorage.removeItem(OAUTH_STATE_KEY)
     window.history.replaceState({}, '', '/login')
     if (!receivedState || !savedState || receivedState !== savedState) {
-      setAlert({ title: '인증 상태가 일치하지 않아요', description: '처음부터 다시 로그인해 주세요.' })
+      setError('인증 상태가 일치하지 않아요. 다시 로그인해 주세요.')
       return
     }
 
@@ -51,8 +49,8 @@ export default function LoginPage() {
       .signIn(code)
       .then(() => refresh())
       .then(() => navigate('/', { replace: true }))
-      .catch((error) => {
-        setAlert({ title: '로그인하지 못했어요', description: getApiErrorMessage(error, '잠시 후 다시 시도해 주세요.') })
+      .catch((err) => {
+        setError(getApiErrorMessage(err, '로그인하지 못했어요. 잠시 후 다시 시도해 주세요.'))
       })
       .finally(() => setBusy(false))
   }, [navigate, refresh])
@@ -60,7 +58,7 @@ export default function LoginPage() {
   const startDataGsmLogin = () => {
     const clientId = import.meta.env.VITE_DATAGSM_CLIENT_ID as string | undefined
     if (!clientId) {
-      setAlert({ title: 'DataGSM 설정이 없어요', description: 'VITE_DATAGSM_CLIENT_ID 설정이 필요합니다.' })
+      setError('DataGSM 클라이언트 설정이 필요합니다.')
       return
     }
     const state = crypto.randomUUID()
@@ -72,26 +70,34 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthShell>
-      <h1 className="text-[30px] font-bold text-ink">다시 만나서 반가워요</h1>
-      <p className="mt-[14px] text-[15px] text-muted">DataGSM 계정으로 로그인해 주세요.</p>
+    <div className="flex min-h-screen flex-col items-center justify-center bg-white px-[24px]">
+      <div className="flex w-full max-w-[400px] flex-col items-center">
+        <img src="/assets/cocky-logo.png" alt="" className="size-[72px] rounded-[18px] object-cover" />
+        <h1 className="mt-[20px] text-[32px] font-extrabold tracking-tight text-ink">Cocky</h1>
+        <p className="mt-[8px] text-[15px] text-muted">GSM 학생을 위한 코딩 연습장</p>
 
-      {alert && <AuthAlert title={alert.title} description={alert.description} />}
+        {error && (
+          <div className="mt-[32px] w-full rounded-[12px] bg-danger-soft px-[16px] py-[12px] text-[13px] text-danger" role="alert">
+            {error}
+          </div>
+        )}
 
-      <div className="mt-[32px] w-full max-w-[540px]">
         <button
           type="button"
           onClick={startDataGsmLogin}
           disabled={busy}
-          className="h-[56px] w-full rounded-control bg-brand text-[16px] font-bold text-white disabled:opacity-60"
+          className="mt-[40px] flex h-[52px] w-full items-center justify-center gap-[12px] rounded-[12px] border border-line bg-white text-[15px] font-semibold text-ink shadow-sm transition-colors hover:bg-pill disabled:opacity-50"
         >
-          {busy ? '로그인 중' : 'DataGSM 계정으로 로그인'}
+          <span className="flex size-[28px] items-center justify-center rounded-[6px] bg-brand text-[13px] font-bold text-white">D</span>
+          {busy ? '로그인 중...' : 'DataGSM으로 계속하기'}
         </button>
 
-        <p className="mt-[20px] text-center text-[14px] text-muted">
+        <p className="mt-[16px] text-center text-[13px] text-subtle">
           GSM 학생 계정으로 로그인하면 자동으로 가입돼요.
         </p>
       </div>
-    </AuthShell>
+
+      <p className="mt-[80px] text-[12px] text-subtle">&copy; 2025 Cocky. All rights reserved.</p>
+    </div>
   )
 }
