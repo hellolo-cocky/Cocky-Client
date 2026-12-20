@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
@@ -33,7 +32,8 @@ function formatRoundTime(value?: string) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return '—'
   const weekday = ['일', '월', '화', '수', '목', '금', '토'][date.getDay()]
-  return `${date.getMonth() + 1}월 ${date.getDate()}일 (${weekday}) ${date.getHours()}시`
+  const minutes = date.getMinutes()
+  return `${date.getMonth() + 1}월 ${date.getDate()}일 (${weekday}) ${date.getHours()}시${minutes > 0 ? ` ${minutes}분` : ''}`
 }
 
 export default function ProblemDetailPage() {
@@ -235,22 +235,11 @@ export default function ProblemDetailPage() {
         </section>
 
         <aside className="w-full rounded-card xl:w-[424px] xl:shrink-0 bg-surface px-[28px] py-[28px] shadow-card">
-          <h2 className="text-[16px] font-bold text-ink">언어 선택</h2>
-          <div className="mt-[16px] flex gap-[10px]">
-            {languages.map((item) => (
-              <button
-                key={item.value}
-                type="button"
-                aria-pressed={item.value === language}
-                onClick={() => setLanguage(item.value)}
-                className={clsx(
-                  'rounded-full px-[20px] py-[9px] text-[14px] font-bold',
-                  item.value === language ? 'border border-brand bg-brand-soft text-brand' : 'border border-line bg-surface text-ink',
-                )}
-              >
-                {item.label}
-              </button>
-            ))}
+          <h2 className="text-[16px] font-bold text-ink">언어</h2>
+          <div className="mt-[16px]">
+            <span className="rounded-full border border-brand bg-brand-soft px-[20px] py-[9px] text-[14px] font-bold text-brand">
+              {languages.find((item) => item.value === language)?.label ?? language}
+            </span>
           </div>
 
           <div className="mt-[24px] border-t border-line pt-[20px]">
@@ -266,7 +255,7 @@ export default function ProblemDetailPage() {
 
           <button
             type="button"
-            onClick={() => navigate(`/problems/${problem.problemId}/solve?language=${language}`)}
+            onClick={() => navigate(`/problems/${problem.problemId}/solve`)}
             className="mt-[24px] h-[56px] w-full rounded-control bg-brand text-[16px] font-bold text-white"
           >
             풀이 시작
