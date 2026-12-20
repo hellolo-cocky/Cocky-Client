@@ -7,7 +7,6 @@ const navItems = [
   { to: '/', label: '문제', matches: ['/', '/problems'] },
   { to: '/schedule', label: '학습', matches: ['/schedule'] },
   { to: '/ranking', label: '랭킹', matches: ['/ranking'] },
-  { to: '/board', label: '게시판', matches: ['/board'] },
   { to: '/retrospect', label: '회고', matches: ['/retrospect'] },
 ]
 

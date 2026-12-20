@@ -1,6 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout'
-import BoardPage from './pages/BoardPage'
 import FeedbackPage from './pages/FeedbackPage'
 import HomePage from './pages/HomePage'
 import JudgeResultPage from './pages/JudgeResultPage'
@@ -36,7 +35,7 @@ export default function App() {
         <Route path="/submissions/:submissionId/feedback" element={<FeedbackPage />} />
         <Route path="/schedule" element={<SchedulePage />} />
         <Route path="/ranking" element={<RankingPage />} />
-        <Route path="/board" element={<BoardPage />} />
+        <Route path="/board" element={<Navigate to="/" replace />} />
         <Route path="/retrospect" element={<RetrospectPage />} />
         <Route path="/sunday" element={<SundayPage />} />
       </Route>
