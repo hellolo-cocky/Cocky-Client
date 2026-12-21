@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useAuth } from '../auth/useAuth'
 import { getApiErrorMessage } from '../api/client'
 import { learningApi, problemsApi, submissionsApi } from '../api/services'
 import AppHeader from '../components/layout/AppHeader'
@@ -26,6 +27,11 @@ export default function SolvePage() {
   const [language, setLanguage] = useState<Language>('PYTHON')
   const [code, setCode] = useState('')
   const seededCodeRef = useRef('')
+  const { user } = useAuth()
+  const draftKey = user ? `cocky:draft:${user.id}:${problemId}:${language}` : null
+  const draftState = useRef<{ key: string; fromDraft: boolean } | null>(null)
+  const [stdin, setStdin] = useState('')
+  const [stdinEdited, setStdinEdited] = useState(false)
   const [lines, setLines] = useState<RunLine[]>([])
   const [running, setRunning] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -84,6 +90,13 @@ export default function SolvePage() {
   useEffect(() => {
     if (!Number.isInteger(id)) return
     let active = true
+    const draft = draftKey ? localStorage.getItem(draftKey) : null
+    if (draftKey && draft !== null) {
+      seededCodeRef.current = draft
+      draftState.current = { key: draftKey, fromDraft: true }
+      setCode(draft)
+      return
+    }
     submissionsApi
       .history({ problemId: id, size: 20 })
       .then((data) => {
@@ -92,15 +105,27 @@ export default function SolvePage() {
         return submissionsApi.detail(mine.submissionId)
       })
       .then((detail) => {
-        if (active) seedCode(detail?.code ?? templates[language])
+        if (!active) return
+        seedCode(detail?.code ?? templates[language])
+        draftState.current = draftKey ? { key: draftKey, fromDraft: false } : null
       })
       .catch(() => {
-        if (active) seedCode(templates[language])
+        if (!active) return
+        seedCode(templates[language])
+        draftState.current = draftKey ? { key: draftKey, fromDraft: false } : null
       })
     return () => {
       active = false
     }
-  }, [id, language, seedCode])
+  }, [id, language, seedCode, draftKey])
+
+  // 시드 전에는 저장하지 않고, 시드된 코드와 같으면(초안 복원 제외) 임시 저장을 지운다.
+  useEffect(() => {
+    const state = draftState.current
+    if (!draftKey || state?.key !== draftKey) return
+    if (code !== seededCodeRef.current || state.fromDraft) localStorage.setItem(draftKey, code)
+    else localStorage.removeItem(draftKey)
+  }, [code, draftKey])
 
   const sections = useMemo(() => (problem ? parseProblemContent(problem.content) : []), [problem])
 
@@ -110,25 +135,30 @@ export default function SolvePage() {
     return input && output ? { input: input.body, output: output.body } : null
   }, [sections])
 
+  useEffect(() => {
+    if (!stdinEdited) setStdin(example?.input ?? '')
+  }, [example, stdinEdited])
+
   const runTest = async () => {
-    if (!example) {
-      setLines([{ tone: 'muted', text: '예제가 없어 테스트를 실행할 수 없어요.' }])
-      return
-    }
     setRunning(true)
     setLines([])
     try {
-      const result = await submissionsApi.run({ language, code, stdin: example.input })
+      const result = await submissionsApi.run({ language, code, stdin })
       const stdout = result.stdout?.trim() ?? ''
-      const passed = stdout === example.output.trim()
+      const compare = example !== null && stdin === example.input
+      const passed = compare && stdout === example.output.trim()
       const next: RunLine[] = []
       if (result.compileOutput) next.push({ tone: 'danger', text: `컴파일 메시지 ${result.compileOutput.trim()}` })
       if (result.stderr) next.push({ tone: 'danger', text: `표준 에러 ${result.stderr.trim()}` })
-      next.push({
-        tone: passed ? 'success' : 'danger',
-        text: `${passed ? '✓' : '✗'} 예제 1 ${passed ? '통과' : '실패'}   입력 ${example.input.replace(/\n/g, ' ')} → 출력 ${stdout || '(없음)'}`,
-      })
-      if (!passed) next.push({ tone: 'muted', text: `기대한 출력 ${example.output.replace(/\n/g, ' ')}` })
+      if (compare) {
+        next.push({
+          tone: passed ? 'success' : 'danger',
+          text: `${passed ? '✓' : '✗'} 예제 1 ${passed ? '통과' : '실패'}   입력 ${example.input.replace(/\n/g, ' ')} → 출력 ${stdout || '(없음)'}`,
+        })
+        if (!passed) next.push({ tone: 'muted', text: `기대한 출력 ${example.output.replace(/\n/g, ' ')}` })
+      } else {
+        next.push({ tone: 'muted', text: `출력 ${stdout || '(없음)'}` })
+      }
       if (typeof result.timeMs === 'number') next.push({ tone: 'muted', text: `실행 시간 ${result.timeMs} ms` })
       setLines(next)
     } catch (cause) {
@@ -206,6 +236,19 @@ export default function SolvePage() {
 
         <div className="flex min-h-0 flex-1 flex-col">
           <CodeEditor fileName={sourceFileName[language]} value={code} onChange={setCode} disabled={submitting} />
+          <label className="flex shrink-0 flex-col gap-[6px] border-t border-white/8 bg-[#0f1624] px-[24px] py-[12px]">
+            <span className="font-mono text-[13px] text-[#8b97ad]">직접 입력</span>
+            <textarea
+              value={stdin}
+              onChange={(event) => {
+                setStdin(event.target.value)
+                setStdinEdited(true)
+              }}
+              rows={3}
+              spellCheck={false}
+              className="resize-none rounded-control bg-[#111827] px-[12px] py-[8px] font-mono text-[13px] text-[#e5ebf5] outline-none"
+            />
+          </label>
           <RunConsole lines={lines} running={running} />
 
           <div className="flex min-h-[76px] shrink-0 flex-wrap items-center justify-end gap-[12px] border-t border-white/8 bg-[#111827] px-[16px] py-[12px] lg:px-[24px] lg:py-0">
