@@ -1,0 +1,40 @@
+import clsx from 'clsx'
+import { initials } from '../../lib/ranking'
+import type { RankingEntry } from '../../api/types'
+
+const badgeClass: Record<number, string> = {
+  1: 'bg-gold text-white',
+  2: 'bg-line-strong text-white',
+  3: 'bg-bronze text-white',
+}
+
+const avatarClass: Record<number, string> = {
+  1: 'bg-gold text-white',
+  2: 'bg-line-strong text-white',
+  3: 'bg-bronze text-white',
+}
+
+function PodiumCard({ entry, place }: { entry: RankingEntry | undefined; place: number }) {
+  return (
+    <article className={clsx('flex flex-col items-center rounded-card bg-surface px-[24px] pt-[20px] shadow-card', place === 1 ? 'h-[196px]' : 'h-[172px]')}>
+      <span className={clsx('flex size-[32px] items-center justify-center rounded-full text-[13px] font-bold', badgeClass[place])}>{place}</span>
+      <span className={clsx('mt-[12px] flex size-[56px] items-center justify-center rounded-full text-[15px] font-bold', avatarClass[place])}>
+        {entry ? initials(entry.nickname) : '—'}
+      </span>
+      <strong className="mt-[8px] max-w-full truncate text-[17px] leading-[19px] font-bold text-ink">{entry?.nickname ?? '아직 없어요'}</strong>
+      <span className="mt-[3px] text-[14px] leading-[17px] text-muted">{entry ? `${entry.score}점` : '—'}</span>
+    </article>
+  )
+}
+
+export default function Podium({ entries }: { entries: RankingEntry[] }) {
+  const byRank = (rank: number) => entries.find((entry) => entry.rank === rank)
+
+  return (
+    <div className="grid grid-cols-3 items-end gap-[8px] sm:gap-[16px]">
+      <PodiumCard entry={byRank(2)} place={2} />
+      <PodiumCard entry={byRank(1)} place={1} />
+      <PodiumCard entry={byRank(3)} place={3} />
+    </div>
+  )
+}
