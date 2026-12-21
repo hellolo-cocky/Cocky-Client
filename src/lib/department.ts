@@ -1,6 +1,6 @@
 const labels: Record<string, string> = {
   SMART_IOT: '스마트IoT과',
-  SOFTWARE: '소프트웨어개발과',
+  SW_DEVELOPMENT: '소프트웨어개발과',
   AI: 'AI과',
 }
 
