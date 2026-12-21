@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
+import { departmentLabel } from '../../lib/department'
 
 const navItems = [
   { to: '/', label: '문제', matches: ['/', '/problems'] },
@@ -76,7 +77,7 @@ export default function AppHeader() {
                   <div className="px-[12px] py-[8px]">
                     <p className="text-[13px] font-semibold text-ink">{user.name}</p>
                     <p className="mt-[2px] text-[12px] text-muted">
-                      {user.grade}학년 {user.classNo}반 · {user.department}
+                      {user.grade}학년 {user.classNo}반 · {departmentLabel(user.department)}
                     </p>
                   </div>
                   <div className="my-[4px] h-px bg-line" />
