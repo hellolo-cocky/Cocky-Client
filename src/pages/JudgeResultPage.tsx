@@ -71,9 +71,9 @@ export default function JudgeResultPage() {
 
   if (error) {
     return (
-      <p className="pt-[40px] text-[15px] text-danger" role="alert">
-        {error}
-      </p>
+      <div className="mt-[40px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
+        <span aria-hidden="true">💡</span> {error}
+      </div>
     )
   }
 

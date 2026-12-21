@@ -173,9 +173,9 @@ export default function ProblemsPage() {
       <Tabs className="mt-[14px]" items={tabs} value={tab} onChange={changeTab} />
 
       {error && (
-        <p className="mt-[20px] text-[14px] text-danger" role="alert">
-          {error}
-        </p>
+        <div className="mt-[20px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
+          <span aria-hidden="true">💡</span> {error}
+        </div>
       )}
 
       {tab === 'recommended' && (
