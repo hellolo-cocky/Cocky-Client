@@ -4,6 +4,7 @@ import { getApiErrorMessage } from '../api/client'
 import { learningApi, problemsApi, rankingsApi, submissionsApi } from '../api/services'
 import type { PeriodFeedback, ProblemListItem, RankingEntry, RoundProblems, SubmissionSummary } from '../api/types'
 import { useAuth } from '../auth/useAuth'
+import { departmentLabel } from '../lib/department'
 import ExploreCards from '../components/home/ExploreCards'
 import HomeHero from '../components/home/HomeHero'
 import HomeInfoStrip from '../components/home/HomeInfoStrip'
@@ -315,7 +316,7 @@ export default function HomePage() {
         >
           <RecordPanel
             name={user?.name ?? '로그인이 필요해요'}
-            affiliation={user ? `${user.grade}학년 ${user.classNo}반 · ${user.department}` : '학생 계정으로 로그인해주세요'}
+            affiliation={user ? `${user.grade}학년 ${user.classNo}반 · ${departmentLabel(user.department)}` : '학생 계정으로 로그인해주세요'}
             rankLabel={rankLabel}
             weeklySolved={weeklySolved}
             progressPercent={progressPercent}
