@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { getApiErrorMessage } from '../api/client'
@@ -21,15 +21,20 @@ const templates: Record<Language, string> = {
 
 export default function SolvePage() {
   const { problemId } = useParams()
+  // 문제가 바뀌면 코드·입력 상태를 새로 시작한다.
+  return <SolveScreen key={problemId} />
+}
+
+function SolveScreen() {
+  const { problemId } = useParams()
   const navigate = useNavigate()
   const [problem, setProblem] = useState<ProblemDetail | null>(null)
   const [deadline, setDeadline] = useState<string | null>(null)
   const [language, setLanguage] = useState<Language>('PYTHON')
   const [code, setCode] = useState('')
-  const seededCodeRef = useRef('')
+  const [ready, setReady] = useState(false)
   const { user } = useAuth()
   const draftKey = user ? `cocky:draft:${user.id}:${problemId}:${language}` : null
-  const draftState = useRef<{ key: string; fromDraft: boolean } | null>(null)
   const [stdin, setStdin] = useState('')
   const [stdinEdited, setStdinEdited] = useState(false)
   const [lines, setLines] = useState<RunLine[]>([])
@@ -79,53 +84,38 @@ export default function SolvePage() {
     }
   }, [id])
 
-  const seedCode = useCallback((next: string) => {
-    setCode((previous) => {
-      if (previous.trim() && previous !== seededCodeRef.current) return previous
-      seededCodeRef.current = next
-      return next
-    })
-  }, [])
-
+  // 문제·언어가 정해진 뒤에 임시 저장 → 마지막 제출 코드 → 기본 템플릿 순으로 불러온다.
   useEffect(() => {
-    if (!Number.isInteger(id)) return
+    if (!problem) return
     let active = true
+    const finish = (next: string) => {
+      if (!active) return
+      setCode(next)
+      setReady(true)
+    }
     const draft = draftKey ? localStorage.getItem(draftKey) : null
-    if (draftKey && draft !== null) {
-      seededCodeRef.current = draft
-      draftState.current = { key: draftKey, fromDraft: true }
-      setCode(draft)
+    if (draft) {
+      finish(draft)
       return
     }
     submissionsApi
-      .history({ problemId: id, size: 20 })
+      .history({ problemId: problem.problemId, size: 20 })
       .then((data) => {
         const mine = data.content.find((item) => item.language === language)
-        if (!mine) return null
-        return submissionsApi.detail(mine.submissionId)
+        return mine ? submissionsApi.detail(mine.submissionId) : null
       })
-      .then((detail) => {
-        if (!active) return
-        seedCode(detail?.code ?? templates[language])
-        draftState.current = draftKey ? { key: draftKey, fromDraft: false } : null
-      })
-      .catch(() => {
-        if (!active) return
-        seedCode(templates[language])
-        draftState.current = draftKey ? { key: draftKey, fromDraft: false } : null
-      })
+      .then((detail) => finish(detail?.code ?? templates[language]))
+      .catch(() => finish(templates[language]))
     return () => {
       active = false
     }
-  }, [id, language, seedCode, draftKey])
+  }, [problem, language, draftKey])
 
-  // 시드 전에는 저장하지 않고, 시드된 코드와 같으면(초안 복원 제외) 임시 저장을 지운다.
-  useEffect(() => {
-    const state = draftState.current
-    if (!draftKey || state?.key !== draftKey) return
-    if (code !== seededCodeRef.current || state.fromDraft) localStorage.setItem(draftKey, code)
-    else localStorage.removeItem(draftKey)
-  }, [code, draftKey])
+  // 입력할 때만 저장해서 불러오기 전에 빈 값으로 덮어쓰는 일이 없게 한다.
+  const editCode = (next: string) => {
+    setCode(next)
+    if (draftKey) localStorage.setItem(draftKey, next)
+  }
 
   const sections = useMemo(() => (problem ? parseProblemContent(problem.content) : []), [problem])
 
@@ -145,7 +135,7 @@ export default function SolvePage() {
     try {
       const result = await submissionsApi.run({ language, code, stdin })
       const stdout = result.stdout?.trim() ?? ''
-      const compare = example !== null && stdin === example.input
+      const compare = example !== null && stdin.trim() === example.input.trim()
       const passed = compare && stdout === example.output.trim()
       const next: RunLine[] = []
       if (result.compileOutput) next.push({ tone: 'danger', text: `컴파일 메시지 ${result.compileOutput.trim()}` })
@@ -174,6 +164,7 @@ export default function SolvePage() {
     setLines([{ tone: 'muted', text: '채점 서버에 코드를 보냈어요' }])
     try {
       const result = await submissionsApi.submit({ problemId: problem.problemId, language, code })
+      if (draftKey) localStorage.removeItem(draftKey)
       setFailure(null)
       setLines((previous) => [...previous, { tone: 'success', text: '채점을 마쳤어요' }])
       navigate(`/submissions/${result.submissionId}`)
@@ -184,7 +175,7 @@ export default function SolvePage() {
     } finally {
       setSubmitting(false)
     }
-  }, [code, language, navigate, problem, readonly])
+  }, [code, draftKey, language, navigate, problem, readonly])
 
   if (loadError) {
     return (
@@ -235,7 +226,7 @@ export default function SolvePage() {
         </section>
 
         <div className="flex min-h-0 flex-1 flex-col">
-          <CodeEditor fileName={sourceFileName[language]} value={code} onChange={setCode} disabled={submitting} />
+          <CodeEditor fileName={sourceFileName[language]} value={code} onChange={editCode} disabled={submitting || !ready} />
           <label className="flex shrink-0 flex-col gap-[6px] border-t border-white/8 bg-[#0f1624] px-[24px] py-[12px]">
             <span className="font-mono text-[13px] text-[#8b97ad]">직접 입력</span>
             <textarea
