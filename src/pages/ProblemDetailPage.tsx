@@ -139,9 +139,9 @@ export default function ProblemDetailPage() {
 
   if (error) {
     return (
-      <p className="pt-[40px] text-[15px] text-danger" role="alert">
-        {error}
-      </p>
+      <div className="mt-[40px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
+        <span aria-hidden="true">💡</span> {error}
+      </div>
     )
   }
 
@@ -213,9 +213,9 @@ export default function ProblemDetailPage() {
           ) : (
             <div className="flex flex-col gap-[12px]">
               {submissionError && (
-                <p className="text-[14px] text-danger" role="alert">
-                  {submissionError}
-                </p>
+                <div className="flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
+                  <span aria-hidden="true">💡</span> {submissionError}
+                </div>
               )}
               {submissions.map((submission) => (
                 <div key={submission.submissionId} className="flex items-center rounded-control bg-pill px-[18px] py-[14px]">

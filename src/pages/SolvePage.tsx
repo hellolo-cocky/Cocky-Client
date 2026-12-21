@@ -160,9 +160,9 @@ export default function SolvePage() {
     return (
       <div className="min-h-screen bg-canvas">
         <AppHeader />
-        <p className="px-[20px] pt-[32px] lg:px-[60px] lg:pt-[40px] text-[15px] text-danger" role="alert">
-          {loadError}
-        </p>
+        <div className="mx-[20px] mt-[32px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card lg:mx-[60px] lg:mt-[40px]" role="status">
+          <span aria-hidden="true">💡</span> {loadError}
+        </div>
       </div>
     )
   }

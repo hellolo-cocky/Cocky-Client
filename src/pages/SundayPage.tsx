@@ -139,9 +139,9 @@ export default function SundayPage() {
       {view === 'ranking' ? (
         <>
           {error && (
-            <p className="mt-[20px] text-[14px] text-danger" role="alert">
-              {error}
-            </p>
+            <div className="mt-[20px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
+              <span aria-hidden="true">💡</span> {error}
+            </div>
           )}
 
           <div className="mt-[22px] flex flex-col gap-[16px] xl:flex-row xl:items-start">
@@ -205,9 +205,9 @@ export default function SundayPage() {
       ) : (
         <>
           {historyError && (
-            <p className="mt-[20px] text-[14px] text-danger" role="alert">
-              {historyError}
-            </p>
+            <div className="mt-[20px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
+              <span aria-hidden="true">💡</span> {historyError}
+            </div>
           )}
 
           <div className="mt-[20px] flex flex-col gap-[12px]">
