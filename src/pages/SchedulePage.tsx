@@ -1,40 +1,26 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { learningApi, problemsApi } from '../api/services'
 import DayCard from '../components/schedule/DayCard'
-import TopicCard from '../components/schedule/TopicCard'
 import LevelPill from '../components/ui/LevelPill'
 import PageHeading from '../components/ui/PageHeading'
-import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { toLevel, type ProblemLevel } from '../lib/problem'
-import { buildWeek, formatRange, formatRoundMoment, startOfWeek, weekOfMonthLabel } from '../lib/schedule'
+import { buildWeek, formatRoundMoment, weekOfMonthLabel } from '../lib/schedule'
 import type { CurrentRound, ProblemSummary, Topic } from '../api/types'
 
-type TabValue = 'week' | 'topics'
-
-const tabs: TabItem<TabValue>[] = [
-  { value: 'week', label: '이번 주' },
-  { value: 'topics', label: '8주 주제' },
-]
-
 const levels: ProblemLevel[] = ['Bronze', 'Normal', 'Gold']
-const CYCLE_WEEKS = 8
 
 export default function SchedulePage() {
   const navigate = useNavigate()
-  const [searchParams, setSearchParams] = useSearchParams()
-  const tab: TabValue = searchParams.get('tab') === 'topics' ? 'topics' : 'week'
 
   const [round, setRound] = useState<CurrentRound | null>(null)
   const [problems, setProblems] = useState<ProblemSummary[] | null>(null)
   const [topic, setTopic] = useState<Topic | null>(null)
-  const [nextTopic, setNextTopic] = useState<Topic | null>(null)
   const [loadError, setLoadError] = useState('')
 
   const now = useMemo(() => new Date(), [])
   const week = useMemo(() => buildWeek(now), [now])
-  const monday = useMemo(() => startOfWeek(now), [now])
 
   useEffect(() => {
     let active = true
@@ -63,13 +49,6 @@ export default function SchedulePage() {
       })
       .catch(() => undefined)
 
-    learningApi
-      .nextTopic()
-      .then((data) => {
-        if (active) setNextTopic(data)
-      })
-      .catch(() => undefined)
-
     return () => {
       active = false
     }
@@ -83,38 +62,20 @@ export default function SchedulePage() {
 
   const generationFailed = round !== null && !round.isSunday && problems !== null && problems.length === 0
 
-  const topicCards = useMemo(() => {
-    const currentOrder = topic?.topicOrder ?? 1
-    return Array.from({ length: CYCLE_WEEKS }, (_, index) => {
-      const order = index + 1
-      const offset = (((order - currentOrder) % CYCLE_WEEKS) + CYCLE_WEEKS) % CYCLE_WEEKS
-      const start = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + offset * 7)
-      const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6)
-      const nextOrder = (currentOrder % CYCLE_WEEKS) + 1
-      const label = order === currentOrder ? (topic?.topic ?? null) : order === nextOrder ? (nextTopic?.topic ?? null) : null
-      return { order, topic: label, range: formatRange(start, end), current: order === currentOrder }
-    })
-  }, [monday, nextTopic, topic])
-
   return (
     <div className="pt-[8px]">
       <PageHeading
-        title={tab === 'week' ? '이번 주 출제 일정' : '8주 주제 순환'}
-        description={
-          tab === 'week'
-            ? '월~토 매일 0시에 문제가 공개되고 당일 23시 59분에 마감돼요. 일요일은 쉬는 날이에요.'
-            : `문제 주제는 ${CYCLE_WEEKS}주마다 한 바퀴 돌아요.${topic ? ` 이번 주는 ${topic.topicOrder}주차, ${topic.topic}이에요.` : ''}`
-        }
+        title="이번 주 출제 일정"
+        description="월~토 매일 0시에 문제가 공개되고 당일 23시 59분에 마감돼요. 일요일은 쉬는 날이에요."
       />
 
-      <div className="mt-[14px] flex items-center">
-        <Tabs items={tabs} value={tab} onChange={(value) => setSearchParams(value === 'week' ? {} : { tab: value }, { replace: true })} />
-        {tab === 'week' && topic && (
-          <span className="ml-auto rounded-full bg-brand-soft px-[16px] py-[8px] text-[13px] font-bold text-brand">
+      {topic && (
+        <div className="mt-[14px] flex items-center">
+          <span className="rounded-full bg-brand-soft px-[16px] py-[8px] text-[13px] font-bold text-brand">
             {weekOfMonthLabel(now)} · {topic.topic}
           </span>
-        )}
-      </div>
+        </div>
+      )}
 
       {loadError && (
         <div className="mt-[20px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
@@ -122,9 +83,8 @@ export default function SchedulePage() {
         </div>
       )}
 
-      {tab === 'week' ? (
-        <>
-          {generationFailed && (
+      <>
+        {generationFailed && (
             <div className="mt-[20px] flex items-start gap-[14px] rounded-card bg-danger-soft px-[24px] py-[18px]" role="alert">
               <span className="mt-[1px] flex size-[22px] shrink-0 items-center justify-center rounded-full bg-danger text-[13px] font-bold text-white" aria-hidden="true">
                 !
@@ -183,14 +143,7 @@ export default function SchedulePage() {
               </div>
             </section>
           )}
-        </>
-      ) : (
-        <div className="mt-[22px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 xl:grid-cols-4">
-          {topicCards.map((card) => (
-            <TopicCard key={card.order} order={card.order} topic={card.topic} range={card.range} current={card.current} />
-          ))}
-        </div>
-      )}
+      </>
     </div>
   )
 }
