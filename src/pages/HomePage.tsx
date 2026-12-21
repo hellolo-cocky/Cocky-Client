@@ -162,7 +162,13 @@ export default function HomePage() {
     return { verdict: latestSubmission.verdict, score: latestSubmission.score }
   }, [latestSubmission, submission])
 
-  const weeklySolved = useMemo(() => Object.values(weekly?.difficultyStats ?? {}).reduce((sum, value) => sum + value, 0), [weekly])
+  const weeklySolved = useMemo(() => {
+    const solved = new Set<number>()
+    for (const item of submissions) {
+      if (item.verdict === 'AC') solved.add(item.problemId)
+    }
+    return solved.size
+  }, [submissions])
   const roundSize = round?.problems.length ?? 0
   const progressPercent = roundSize === 0 ? 0 : Math.min(100, Math.round((weeklySolved / roundSize) * 100))
   const streakDays = useMemo(() => countStreakDays(submissions.map((item) => item.submittedAt)), [submissions])
