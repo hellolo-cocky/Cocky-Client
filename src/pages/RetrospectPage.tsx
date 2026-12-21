@@ -174,7 +174,7 @@ export default function RetrospectPage() {
                   <span className="ml-[16px] w-[60px] shrink-0 text-right font-bold text-muted">{row.count}문제</span>
                 </div>
               ))}
-              {difficultyRows.length === 0 && <p className="text-[14px] text-muted">이번 주 기록이 아직 없어요.</p>}
+              {difficultyRows.length === 0 && weeklySolved === 0 && <p className="text-[14px] text-muted">이번 주 기록이 아직 없어요.</p>}
             </div>
 
             {feedback?.aiSummary && (
