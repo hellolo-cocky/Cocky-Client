@@ -17,6 +17,7 @@ import Skeleton from '../components/ui/Skeleton'
 import SolvingPanel, { type SolvingProblem, type SubmissionView } from '../components/home/SolvingPanel'
 import { useSundayMode } from '../hooks/useSundayMode'
 import { toLevel } from '../lib/problem'
+import { isNoOpenRound } from '../lib/round'
 import { startOfWeek } from '../lib/schedule'
 import { countStreakDays } from '../lib/streak'
 import { weekdayCounts } from '../lib/weekdays'
@@ -54,6 +55,7 @@ export default function HomePage() {
 
   // undefined는 아직 불러오는 중, null은 데이터가 없거나 실패한 상태다.
   const [round, setRound] = useState<RoundProblems | null>()
+  const [noOpenRound, setNoOpenRound] = useState(false)
   const [problems, setProblems] = useState<ProblemListItem[]>()
   const [loadedSubmissions, setSubmissions] = useState<SubmissionSummary[]>()
   const [weekly, setWeekly] = useState<PeriodFeedback | null>()
@@ -90,7 +92,14 @@ export default function HomePage() {
       return
     }
     let active = true
-    problemsApi.currentRound().then((result) => active && setRound(result)).catch(() => active && setRound(null))
+    problemsApi
+      .currentRound()
+      .then((result) => active && setRound(result))
+      .catch((error) => {
+        if (!active) return
+        setRound(null)
+        setNoOpenRound(isNoOpenRound(error))
+      })
     void loadSubmissions(() => active)
     return () => {
       active = false
@@ -178,6 +187,9 @@ export default function HomePage() {
       description: `마지막 제출 언어: ${languageLabel[latestSubmission.language] ?? latestSubmission.language}`,
     }
   }, [latestSubmission])
+
+  // 회차를 확인하지 못했으면 마감으로 보지 않는다.
+  const solvingClosed = solvingProblem !== null && (noOpenRound || (round ? !round.problems.some((item) => item.problemId === solvingProblem.id) : false))
 
   const shownSubmission = useMemo<SubmissionView | null>(() => {
     if (submission) return submission
@@ -349,6 +361,8 @@ export default function HomePage() {
             problem={solvingProblem}
             submission={shownSubmission}
             error={submitError}
+            language={languageLabel[latestSubmission?.language ?? 'PYTHON']}
+            closed={solvingClosed}
             code={code}
             onCodeChange={setCode}
             onSubmit={handleSubmit}
