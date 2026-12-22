@@ -5,6 +5,7 @@ import { submissionsApi } from '../api/services'
 import Pill from '../components/ui/Pill'
 import { useOpenProblemIds } from '../hooks/useOpenProblemIds'
 import { languageLabel } from '../lib/language'
+import Skeleton from '../components/ui/Skeleton'
 import { maxScore, scoreRule } from '../lib/judge'
 import { toLevel, type ProblemLevel } from '../lib/problem'
 import { verdictLabel } from '../lib/verdict'
@@ -26,7 +27,8 @@ export default function JudgeResultPage() {
   const navigate = useNavigate()
   const judged = useLocation().state as JudgeResultState
   const [submission, setSubmission] = useState<SubmissionDetail | null>(null)
-  const [bestScores, setBestScores] = useState<BestScore[]>([])
+  const [bestScores, setBestScores] = useState<BestScore[] | null>(null)
+  const [bestFailed, setBestFailed] = useState(false)
   const [error, setError] = useState('')
   const [refreshing, setRefreshing] = useState(false)
   const detailTokenRef = useRef(0)
@@ -59,9 +61,11 @@ export default function JudgeResultPage() {
 
   const loadBestScores = useCallback(async () => {
     try {
+      setBestFailed(false)
       setBestScores(await submissionsApi.bestScores())
     } catch {
       setBestScores([])
+      setBestFailed(true)
     }
   }, [])
 
@@ -71,7 +75,7 @@ export default function JudgeResultPage() {
 
   const bestByLevel = useMemo(() => {
     const best = new Map<ProblemLevel, BestScore>()
-    for (const item of bestScores) best.set(toLevel(item.difficulty), item)
+    for (const item of bestScores ?? []) best.set(toLevel(item.difficulty), item)
     return best
   }, [bestScores])
 
@@ -152,15 +156,6 @@ export default function JudgeResultPage() {
             >
               {closed ? '연습하기' : '다시 제출'}
             </button>
-            {!closed && (
-              <button
-                type="button"
-                onClick={() => navigate(`/problems/${submission.problemId}/solve?language=${submission.language}`)}
-                className="h-[42px] rounded-control border border-line bg-surface px-[20px] text-[14px] font-bold text-ink"
-              >
-                다시 제출
-              </button>
-            )}
           </div>
         </div>
 
@@ -201,13 +196,13 @@ export default function JudgeResultPage() {
                 기본 {scoreRule[item].base} + AI {scoreRule[item].ai}
               </p>
               <strong className="mt-[8px] block text-[34px] leading-[41px] font-extrabold text-ink">
-                {best === null ? <span className="inline-block h-[4px] w-[26px] rounded-full bg-line-strong align-middle" /> : best.toFixed(2)}
+                {bestScores === null ? <Skeleton className="inline-block h-[30px] w-[80px] align-middle" /> : best === null ? <span className="inline-block h-[4px] w-[26px] rounded-full bg-line-strong align-middle" /> : best.toFixed(2)}
                 <span className="ml-[10px] text-[14px] font-bold text-subtle">/ 최대 {limit}점</span>
               </strong>
               <div className="mt-[21px] h-[8px] w-full overflow-hidden rounded-full bg-pill">
                 <div className={`h-full rounded-full ${levelBarClass[item]}`} style={{ width: `${Math.min(100, ((best ?? 0) / limit) * 100)}%` }} />
               </div>
-              {best === null && <p className="mt-[8px] text-right text-[12px] text-subtle">아직 풀지 않았어요</p>}
+              {bestScores !== null && best === null && <p className="mt-[8px] text-right text-[12px] text-subtle">{bestFailed ? '최고 점수를 불러오지 못했어요' : '아직 풀지 않았어요'}</p>}
             </article>
           )
         })}

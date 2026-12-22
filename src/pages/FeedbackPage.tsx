@@ -7,7 +7,7 @@ import SundayNotice from '../components/sunday/SundayNotice'
 import Pill from '../components/ui/Pill'
 import { useOpenProblemIds } from '../hooks/useOpenProblemIds'
 import { useSundayMode } from '../hooks/useSundayMode'
-import { AI_SCORE_MAX, splitFeedbackComment } from '../lib/feedback'
+import { AI_SCORE_MAX, CRITERIA, splitFeedbackComment, type CriterionKey } from '../lib/feedback'
 import { scoreRule } from '../lib/judge'
 import { toLevel } from '../lib/problem'
 import { languageLabel } from '../lib/language'
@@ -27,6 +27,7 @@ export default function FeedbackPage() {
   const openProblemIds = useOpenProblemIds()
   const requestTokenRef = useRef(0)
   const [error, setError] = useState('')
+  const [loadErrorMessage, setLoadErrorMessage] = useState('')
 
   const id = Number(submissionId)
   const valid = Boolean(submissionId) && Number.isInteger(id) && id > 0
@@ -68,8 +69,10 @@ export default function FeedbackPage() {
       }
       setFeedback(data)
       setState('ready')
-    } catch {
-      if (requestTokenRef.current === token) setState('loadError')
+    } catch (cause) {
+      if (requestTokenRef.current !== token) return
+      setLoadErrorMessage(getApiErrorMessage(cause, '잠시 후 다시 시도해 주세요.'))
+      setState('loadError')
     }
   }, [id, valid])
 
@@ -78,6 +81,12 @@ export default function FeedbackPage() {
   }, [loadFeedback])
 
   const parsed = useMemo(() => splitFeedbackComment(feedback?.comment), [feedback])
+
+  const scoreOf: Record<CriterionKey, number | null> = {
+    timeComplexity: feedback?.timeComplexityScore ?? null,
+    readability: feedback?.readabilityScore ?? null,
+    originality: feedback?.originalityScore ?? null,
+  }
 
   const totalScore = useMemo(() => {
     if (!feedback) return null
@@ -165,9 +174,9 @@ export default function FeedbackPage() {
         <div className="flex min-w-0 flex-1 flex-col gap-[12px]">
           {state === 'ready' && feedback && (
             <>
-              <CriterionCard title="시간복잡도 효율" score={feedback.timeComplexityScore} />
-              <CriterionCard title="코드 가독성" score={feedback.readabilityScore} />
-              <CriterionCard title="풀이 독창성" score={feedback.originalityScore} />
+              {(Object.keys(CRITERIA) as CriterionKey[]).map((k) => (
+                <CriterionCard key={k} title={CRITERIA[k]} score={scoreOf[k]} description={parsed.reasons[k]} />
+              ))}
 
               {parsed.suggestedCode && (
                 <section className="rounded-card bg-[#111827] px-[28px] py-[24px]">
@@ -192,7 +201,7 @@ export default function FeedbackPage() {
               <h2 className="mt-[22px] text-[19px] font-bold text-ink">{state === 'failed' ? 'AI 피드백을 만들지 못했어요' : 'AI 피드백을 불러오지 못했어요'}</h2>
               <p className="mt-[11px] text-[14px] leading-[18px] text-muted">
                 {state === 'loadError'
-                  ? '잠시 후 다시 시도해 주세요.'
+                  ? loadErrorMessage
                   : closed
                     ? '채점 결과는 저장됐어요. 마감된 문제라 다시 제출할 수 없어요.'
                     : '채점 결과는 저장됐어요. 다시 제출하면 AI 피드백을 받을 수 있어요.'}

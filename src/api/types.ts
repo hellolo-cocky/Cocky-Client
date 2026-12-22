@@ -125,6 +125,7 @@ export type UserMe = {
   number: number
   role: string
   isAnonymousDefault: boolean
+  anonymousNickname?: string | null
 }
 export type PeriodFeedback = {
   period: FeedbackPeriod
@@ -135,3 +136,8 @@ export type PeriodFeedback = {
   studyRecommend: string | null
 }
 
+
+export interface AnonymousResult {
+  anonymousDefault: boolean
+  anonymousNickname?: string | null
+}

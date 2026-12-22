@@ -6,6 +6,7 @@ import ExampleBlock from '../components/problem/ExampleBlock'
 import LevelPill from '../components/ui/LevelPill'
 import Pagination from '../components/ui/Pagination'
 import Pill from '../components/ui/Pill'
+import Skeleton from '../components/ui/Skeleton'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { languageLabel } from '../lib/language'
 import { problemListAddress } from '../lib/problemListAddress'
@@ -47,7 +48,7 @@ export default function ProblemDetailPage() {
   const [round, setRound] = useState<CurrentRound | null>(null)
   const [inCurrentRound, setInCurrentRound] = useState(false)
   const [roundChecked, setRoundChecked] = useState(false)
-  const [submissions, setSubmissions] = useState<SubmissionSummary[]>([])
+  const [submissions, setSubmissions] = useState<SubmissionSummary[] | null>(null)
   const [submissionPage, setSubmissionPage] = useState(0)
   const [submissionTotalPages, setSubmissionTotalPages] = useState(0)
   const [submissionError, setSubmissionError] = useState('')
@@ -107,6 +108,7 @@ export default function ProblemDetailPage() {
     if (tab !== 'submissions' || !Number.isInteger(id)) return
     let active = true
     setSubmissionError('')
+    setSubmissions(null)
     submissionsApi
       .history({ problemId: id, page: submissionPage, size: SUBMISSION_PAGE_SIZE })
       .then((data) => {
@@ -231,7 +233,8 @@ export default function ProblemDetailPage() {
                   <span aria-hidden="true">💡</span> {submissionError}
                 </div>
               )}
-              {submissions.map((submission) => (
+              {submissions === null && !submissionError && <Skeleton className="h-[48px]" />}
+              {submissions?.map((submission) => (
                 <Link
                   key={submission.submissionId}
                   to={`/submissions/${submission.submissionId}`}
@@ -245,7 +248,7 @@ export default function ProblemDetailPage() {
                   </span>
                 </Link>
               ))}
-              {submissions.length === 0 && !submissionError && <p className="text-[15px] text-muted">아직 이 문제에 제출한 기록이 없어요.</p>}
+              {submissions?.length === 0 && !submissionError && <p className="text-[15px] text-muted">아직 이 문제에 제출한 기록이 없어요.</p>}
               {submissionTotalPages > 1 && (
                 <div className="mt-[10px] flex justify-center">
                   <Pagination page={submissionPage} totalPages={submissionTotalPages} onChange={setSubmissionPage} />

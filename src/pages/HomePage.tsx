@@ -18,8 +18,9 @@ import SolvingPanel, { type SolvingProblem, type SubmissionView } from '../compo
 import { useSundayMode } from '../hooks/useSundayMode'
 import { languageLabel } from '../lib/language'
 import { toLevel } from '../lib/problem'
+import { pickRecommended } from '../lib/recommend'
 import { isNoOpenRound } from '../lib/round'
-import { startOfWeek } from '../lib/schedule'
+import { WEEKLY_GOAL, startOfWeek } from '../lib/schedule'
 import { countStreakDays } from '../lib/streak'
 import { weekdayCounts } from '../lib/weekdays'
 
@@ -61,6 +62,7 @@ export default function HomePage() {
   const [weekly, setWeekly] = useState<PeriodFeedback | null>()
   const [weeklyVersion, setWeeklyVersion] = useState(0)
   const [rankings, setRankings] = useState<RankingEntry[]>()
+  const [rankingFailed, setRankingFailed] = useState(false)
   const [myRanking, setMyRanking] = useState<RankingEntry | null>(null)
 
   const [keyword, setKeyword] = useState('')
@@ -131,11 +133,13 @@ export default function HomePage() {
       .then((result) => {
         if (!active) return
         setRankings(result.rankings)
+        setRankingFailed(false)
         setMyRanking(result.rankings.find((entry) => entry.userId === user.id) ?? null)
       })
       .catch(() => {
         if (!active) return
         setRankings([])
+        setRankingFailed(true)
         setMyRanking(null)
       })
     return () => {
@@ -158,22 +162,18 @@ export default function HomePage() {
     }
   }, [appliedKeyword, isAuthenticated, level, popularFirst])
 
-  const tagsByProblemId = useMemo(() => {
-    const map = new Map<number, string[]>()
-    for (const problem of problems ?? []) map.set(problem.problemId, problem.tags)
-    return map
-  }, [problems])
+  const solvedIds = useMemo(() => new Set(submissions.filter((item) => item.verdict === 'AC').map((item) => item.problemId)), [submissions])
 
   const recommended = useMemo(
     () =>
-      (round?.problems ?? []).slice(0, 4).map((problem) => ({
+      pickRecommended(round?.problems ?? [], solvedIds).map((problem) => ({
         id: problem.problemId,
         title: problem.title,
         level: toLevel(problem.difficulty),
-        tags: tagsByProblemId.get(problem.problemId) ?? [languageLabel(problem.language)],
+        tags: [languageLabel(problem.language)],
         accuracy: problem.acceptanceRate ?? undefined,
       })),
-    [round, tagsByProblemId],
+    [round, solvedIds],
   )
 
   const latestSubmission = submissions[0]
@@ -205,13 +205,13 @@ export default function HomePage() {
     }
     return solved.size
   }, [submissions])
-  const roundSize = round?.problems.length ?? 0
-  const progressPercent = roundSize === 0 ? 0 : Math.min(100, Math.round((weeklySolved / roundSize) * 100))
+  const progressPercent = Math.min(100, Math.round((weeklySolved / WEEKLY_GOAL) * 100))
   const streakDays = useMemo(() => countStreakDays(submissions.map((item) => item.submittedAt)), [submissions])
   const weekdays = useMemo(() => weekdayCounts(submissions.map((item) => item.submittedAt)), [submissions])
   const submissionsLoading = loadedSubmissions === undefined
-  const progressLoading = submissionsLoading || round === undefined
-  const rankLabel = rankings === undefined ? null : myRanking ? `전체 ${myRanking.rank}위` : '랭킹 집계 중'
+  const recommendLoading = round === undefined || submissionsLoading
+  const allSolved = (round?.problems.length ?? 0) > 0 && recommended.length === 0
+  const rankLabel = rankings === undefined ? null : myRanking ? `전체 ${myRanking.rank}위` : rankingFailed ? '—' : '이번 주 기록 없음'
 
   useEffect(() => {
     if (submissionsLoading) return
@@ -269,9 +269,9 @@ export default function HomePage() {
       <div className="mt-[20px]">
         <HomeInfoStrip
           items={[
-            { title: '오늘 추천', description: round === undefined ? null : `${roundSize}문제 준비됨` },
+            { title: '오늘 추천', description: recommendLoading ? null : allSolved ? '모두 풀었어요' : `${recommended.length}문제 준비됨` },
             { title: '이번 주 풀이', description: submissionsLoading ? null : `${weeklySolved}문제 완료` },
-            { title: '진행률', description: progressLoading ? null : `이번 주 ${progressPercent}%` },
+            { title: '진행률', description: submissionsLoading ? null : `이번 주 ${progressPercent}%` },
             { title: '내 랭킹', description: rankLabel },
           ]}
         />
@@ -284,12 +284,12 @@ export default function HomePage() {
             <>
               오늘 풀기 좋은 문제 4개를 골랐어요.
               <br />
-              어제 푼 유형과 겹치지 않게 섞었어요.
+              아직 안 푼 문제를 언어와 난이도별로 섞었어요.
             </>
           }
           link={{ label: '전체 문제 보기', to: '/problems' }}
         >
-          {round === undefined ? (
+          {recommendLoading ? (
             <div className="flex flex-wrap gap-[16px]">
               {Array.from({ length: 4 }, (_, index) => (
                 <Skeleton key={index} className="h-[176px] w-full rounded-card sm:w-[calc(50%-8px)]" />
@@ -303,7 +303,7 @@ export default function HomePage() {
             </div>
           ) : (
             <p className="rounded-card bg-surface px-[28px] py-[32px] text-[15px] text-muted shadow-card">
-              {isAuthenticated ? '이번 회차에 준비된 추천 문제가 없어요.' : '로그인하면 오늘의 추천 문제를 볼 수 있어요.'}
+              {!isAuthenticated ? '로그인하면 오늘의 추천 문제를 볼 수 있어요.' : allSolved ? '오늘 문제를 모두 풀었어요.' : '이번 회차에 준비된 추천 문제가 없어요.'}
             </p>
           )}
         </HomeSection>
@@ -314,7 +314,7 @@ export default function HomePage() {
             <>
               제목, 번호로 찾고
               <br />
-              난이도와 정답률로 걸러보세요.
+              난이도로 걸러보세요.
             </>
           }
           link={{ label: '문제 목록으로', to: '/problems' }}
@@ -385,7 +385,7 @@ export default function HomePage() {
             affiliation={user ? `${user.grade}학년 ${user.classNo}반 · ${departmentLabel(user.department)}` : '학생 계정으로 로그인해주세요'}
             rankLabel={rankLabel}
             weeklySolved={submissionsLoading ? null : weeklySolved}
-            progressPercent={progressLoading ? null : progressPercent}
+            progressPercent={submissionsLoading ? null : progressPercent}
             streakDays={submissionsLoading ? null : streakDays}
             difficulty={weekly === undefined ? null : toSegments(weekly?.difficultyStats, difficultySegments)}
             languages={weekly === undefined ? null : toSegments(weekly?.languageStats, languageSegments)}
