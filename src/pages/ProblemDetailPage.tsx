@@ -141,6 +141,9 @@ export default function ProblemDetailPage() {
     return (
       <div className="mt-[40px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
         <span aria-hidden="true">💡</span> {error}
+        <Link to="/problems" className="ml-auto shrink-0 rounded-control bg-brand px-[16px] py-[9px] font-bold text-white">
+          문제 목록으로
+        </Link>
       </div>
     )
   }

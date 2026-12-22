@@ -1,22 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, type Location } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { authApi } from '../api/services'
 import { useAuth } from '../auth/useAuth'
+import { readReturnPath, saveReturnPath } from '../lib/returnPath'
 
 const OAUTH_STATE_KEY = 'cocky.datagsm.oauthState'
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { refresh, isAuthenticated } = useAuth()
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   const oauthHandledRef = useRef(false)
 
+  // DataGSM에 다녀오면 router state가 사라져서 미리 저장한다. 돌아온 요청(code·error)이면 저장해 둔 값을 유지한다.
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    if (params.has('code') || params.has('error')) return
+    const from = (location.state as { from?: Location } | null)?.from
+    saveReturnPath(from ? `${from.pathname}${from.search}${from.hash}` : null)
+  }, [location])
+
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/', { replace: true })
+      navigate(readReturnPath(), { replace: true })
     }
   }, [isAuthenticated, navigate])
 
@@ -48,7 +58,7 @@ export default function LoginPage() {
     authApi
       .signIn(code)
       .then(() => refresh())
-      .then(() => navigate('/', { replace: true }))
+      .then(() => navigate(readReturnPath(), { replace: true }))
       .catch((err) => {
         setError(getApiErrorMessage(err, '로그인하지 못했어요. 잠시 후 다시 시도해 주세요.'))
       })

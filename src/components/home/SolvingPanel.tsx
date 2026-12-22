@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import LevelPill from '../ui/LevelPill'
+import Skeleton from '../ui/Skeleton'
 import type { ProblemLevel } from '../../lib/problem'
 import type { Verdict } from '../../api/types'
 
@@ -18,6 +19,7 @@ export type SolvingProblem = {
 }
 
 type SolvingPanelProps = {
+  loading: boolean
   problem: SolvingProblem | null
   submission: SubmissionView | null
   error: string
@@ -36,7 +38,18 @@ const verdictLabel: Record<Verdict, string> = {
   PENDING: '채점 중',
 }
 
-export default function SolvingPanel({ problem, submission, error, code, onCodeChange, onSubmit, submitting }: SolvingPanelProps) {
+export default function SolvingPanel({ loading, problem, submission, error, code, onCodeChange, onSubmit, submitting }: SolvingPanelProps) {
+  // 코드도 함께 가려서, 불러온 코드가 입력하던 내용을 덮어쓰지 않게 한다.
+  if (loading) {
+    return (
+      <div className="grid w-full grid-cols-1 gap-[16px] sm:grid-cols-2">
+        <Skeleton className="h-[150px] rounded-card" />
+        <Skeleton className="h-[150px] rounded-card" />
+        <Skeleton className="h-[200px] rounded-card sm:col-span-2" />
+      </div>
+    )
+  }
+
   const accepted = submission?.verdict === 'AC'
 
   return (
