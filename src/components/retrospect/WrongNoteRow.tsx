@@ -29,6 +29,10 @@ export default function WrongNoteRow({ note, closed }: { note: WrongNote; closed
         <p className="mt-[8px] truncate text-[14px] text-muted">{note.solved ? '다시 풀어서 맞혔어요.' : closed ? '마감된 문제예요. 테스트 실행만 할 수 있어요.' : '아직 다시 풀지 않았어요.'}</p>
       </div>
 
+      <Link to={`/submissions/${note.submissionId}`} className="mr-[10px] h-[40px] shrink-0 rounded-control border border-line px-[16px] text-[14px] leading-[38px] font-bold text-ink">
+        내 제출 보기
+      </Link>
+
       {note.solved ? (
         <span className="shrink-0 rounded-chip bg-success-soft px-[14px] py-[8px] text-[13px] font-bold text-success">✓ 해결함</span>
       ) : (

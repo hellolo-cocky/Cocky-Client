@@ -191,7 +191,7 @@ function SolveScreen() {
       if (draftKey) localStorage.removeItem(draftKey)
       setFailure(null)
       setLines((previous) => [...previous, { tone: 'success', text: '채점을 마쳤어요' }])
-      navigate(`/submissions/${result.submissionId}`)
+      navigate(`/submissions/${result.submissionId}`, { state: { passedCount: result.passedCount, totalCount: result.totalCount } })
     } catch (cause) {
       const retryable = isRetryableSubmitError(cause)
       const message = getApiErrorMessage(cause, retryable ? '채점 서버가 응답하지 않아요. 잠시 후 다시 시도해 주세요.' : '제출하지 못했어요.')

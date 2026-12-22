@@ -231,11 +231,18 @@ export default function ProblemDetailPage() {
                 </div>
               )}
               {submissions.map((submission) => (
-                <div key={submission.submissionId} className="flex items-center rounded-control bg-pill px-[18px] py-[14px]">
+                <Link
+                  key={submission.submissionId}
+                  to={`/submissions/${submission.submissionId}`}
+                  className="flex items-center rounded-control bg-pill px-[18px] py-[14px] hover:bg-line"
+                >
                   <span className="text-[14px] font-bold text-ink">{verdictLabel(submission.verdict)}</span>
                   <span className="ml-[14px] text-[13px] text-muted">{submission.language}</span>
                   <span className="ml-auto text-[13px] text-subtle">{new Date(submission.submittedAt).toLocaleString('ko-KR')}</span>
-                </div>
+                  <span className="ml-[12px] text-[14px] text-muted" aria-hidden="true">
+                    ›
+                  </span>
+                </Link>
               ))}
               {submissions.length === 0 && !submissionError && <p className="text-[15px] text-muted">아직 이 문제에 제출한 기록이 없어요.</p>}
               {submissionTotalPages > 1 && (
