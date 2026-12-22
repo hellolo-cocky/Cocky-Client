@@ -245,30 +245,38 @@ export default function ProblemsPage() {
       {tab === 'recent' && (
         <div className="mt-[22px] flex flex-col gap-[12px]">
           {submissions.map((submission) => (
-            <article key={submission.submissionId} className="flex h-[92px] w-full items-center rounded-card bg-surface px-[28px] shadow-card">
+            <article key={submission.submissionId} className="flex min-h-[92px] w-full items-center gap-[12px] rounded-card bg-surface px-[18px] py-[12px] shadow-card sm:gap-0 sm:px-[28px]">
               <div className="min-w-0 flex-1">
                 <h3 className="truncate text-[17px] font-bold text-ink">
                   {submission.problemId}번 {submission.problemTitle}
                 </h3>
-                <div className="mt-[8px] flex items-center gap-[6px]">
+                <div className="mt-[8px] flex flex-wrap items-center gap-[6px]">
                   <Pill tone="brand">{submission.language}</Pill>
                   <span className="text-[12px] text-subtle">{new Date(submission.submittedAt).toLocaleString('ko-KR')}</span>
                 </div>
               </div>
 
-              <LevelLabel level={toLevel(submission.difficulty)} className="w-[72px] shrink-0 text-center sm:w-[120px]" />
+              <LevelLabel level={toLevel(submission.difficulty)} className="shrink-0 text-center sm:w-[120px]" />
 
               <div className="hidden w-[120px] shrink-0 lg:block">
                 <span className="block text-[12px] font-medium text-subtle">결과</span>
                 <strong className="text-[17px] font-bold text-ink">{verdictLabel(submission.verdict)}</strong>
               </div>
 
-              <Link
-                to={`/problems/${submission.problemId}`}
-                className="h-[38px] w-[72px] shrink-0 rounded-control bg-brand text-center text-[14px] leading-[38px] font-bold text-white"
-              >
-                다시
-              </Link>
+              <div className="flex shrink-0 flex-col gap-[6px] sm:flex-row sm:gap-[8px]">
+                <Link
+                  to={`/submissions/${submission.submissionId}`}
+                  className="h-[34px] w-[84px] rounded-control border border-line text-center text-[14px] leading-[32px] font-bold text-ink sm:h-[38px] sm:leading-[36px]"
+                >
+                  결과 보기
+                </Link>
+                <Link
+                  to={`/problems/${submission.problemId}`}
+                  className="h-[34px] w-[84px] rounded-control bg-brand text-center text-[14px] leading-[34px] font-bold text-white sm:h-[38px] sm:w-[72px] sm:leading-[38px]"
+                >
+                  다시
+                </Link>
+              </div>
             </article>
           ))}
           {submissions.length === 0 && !error && <EmptyResult title="아직 제출한 문제가 없어요" description="추천 문제부터 하나씩 풀어 보세요." />}
