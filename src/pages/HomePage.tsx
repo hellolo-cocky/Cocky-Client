@@ -68,11 +68,22 @@ export default function HomePage() {
   const [submitError, setSubmitError] = useState('')
 
   const loadRecord = useCallback(async (isActive: () => boolean = () => true) => {
-    const [history, feedback] = await Promise.allSettled([submissionsApi.history({ size: 100 }), learningApi.periodicFeedback('WEEKLY')])
-    if (!isActive()) return
-    setSubmissions(history.status === 'fulfilled' ? history.value.content : [])
-    setWeekly(feedback.status === 'fulfilled' ? feedback.value : null)
-    setWeeklyError(feedback.status === 'rejected' ? getApiErrorMessage(feedback.reason, '총평을 불러오지 못했어요.') : '')
+    // 총평은 최대 120초 걸려서 기록 표시를 막지 않도록 따로 처리한다.
+    const historyDone = submissionsApi.history({ size: 100 })
+      .then((history) => isActive() && setSubmissions(history.content))
+      .catch(() => isActive() && setSubmissions([]))
+    void learningApi.periodicFeedback('WEEKLY')
+      .then((feedback) => {
+        if (!isActive()) return
+        setWeekly(feedback)
+        setWeeklyError('')
+      })
+      .catch((cause) => {
+        if (!isActive()) return
+        setWeekly(null)
+        setWeeklyError(getApiErrorMessage(cause, '총평을 불러오지 못했어요.'))
+      })
+    await historyDone
   }, [])
 
   useEffect(() => {
