@@ -27,6 +27,7 @@ export default function FeedbackPage() {
   const openProblemIds = useOpenProblemIds()
   const requestTokenRef = useRef(0)
   const [error, setError] = useState('')
+  const [loadErrorMessage, setLoadErrorMessage] = useState('')
 
   const id = Number(submissionId)
   const valid = Boolean(submissionId) && Number.isInteger(id) && id > 0
@@ -68,8 +69,10 @@ export default function FeedbackPage() {
       }
       setFeedback(data)
       setState('ready')
-    } catch {
-      if (requestTokenRef.current === token) setState('loadError')
+    } catch (cause) {
+      if (requestTokenRef.current !== token) return
+      setLoadErrorMessage(getApiErrorMessage(cause, '잠시 후 다시 시도해 주세요.'))
+      setState('loadError')
     }
   }, [id, valid])
 
@@ -198,7 +201,7 @@ export default function FeedbackPage() {
               <h2 className="mt-[22px] text-[19px] font-bold text-ink">{state === 'failed' ? 'AI 피드백을 만들지 못했어요' : 'AI 피드백을 불러오지 못했어요'}</h2>
               <p className="mt-[11px] text-[14px] leading-[18px] text-muted">
                 {state === 'loadError'
-                  ? '잠시 후 다시 시도해 주세요.'
+                  ? loadErrorMessage
                   : closed
                     ? '채점 결과는 저장됐어요. 마감된 문제라 다시 제출할 수 없어요.'
                     : '채점 결과는 저장됐어요. 다시 제출하면 AI 피드백을 받을 수 있어요.'}
