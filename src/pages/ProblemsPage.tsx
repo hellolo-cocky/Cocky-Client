@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { problemsApi, submissionsApi } from '../api/services'
 import EmptyResult from '../components/problem/EmptyResult'
@@ -11,8 +11,10 @@ import PageHeading from '../components/ui/PageHeading'
 import Pagination from '../components/ui/Pagination'
 import Pill from '../components/ui/Pill'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
+import { useOpenProblemIds } from '../hooks/useOpenProblemIds'
 import { toLevel } from '../lib/problem'
-import { sortLabels, type LevelFilter, type SortOption } from '../lib/problemFilters'
+import { levelFilters, sortLabels, sortOptions, type LevelFilter, type SortOption } from '../lib/problemFilters'
+import { rememberProblemList } from '../lib/problemListAddress'
 import { verdictLabel } from '../lib/verdict'
 import type { ProblemListItem, SubmissionSummary } from '../api/types'
 
@@ -42,12 +44,28 @@ const sortParam: Record<SortOption, string> = {
   latest: 'createdAt,desc',
 }
 
+const DEFAULT_SORT: SortOption = 'latest'
+
+type ListQuery = { page: number; keyword: string; level: LevelFilter; sort: SortOption }
+
+/** 주소의 page는 화면에 보이는 번호와 같게 1부터 센다. */
+function readListQuery(params: URLSearchParams): ListQuery {
+  const page = Number(params.get('page'))
+  return {
+    page: Number.isInteger(page) && page > 0 ? page - 1 : 0,
+    keyword: params.get('keyword') ?? '',
+    level: levelFilters.find((item) => item === params.get('level')) ?? '전체',
+    sort: sortOptions.find((item) => item.value === params.get('sort'))?.value ?? DEFAULT_SORT,
+  }
+}
+
 function toRow(item: ProblemListItem): ProblemListRowItem {
   return { id: item.problemId, title: item.title, level: toLevel(item.difficulty), tags: item.tags ?? [], language: item.language, accuracy: item.acceptanceRate ?? undefined }
 }
 
 export default function ProblemsPage() {
   const navigate = useNavigate()
+  const { search } = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
   const tab = (tabs.find((item) => item.value === searchParams.get('tab'))?.value ?? 'list') as TabValue
 
@@ -55,19 +73,40 @@ export default function ProblemsPage() {
   const [problems, setProblems] = useState<ProblemListRowItem[]>([])
   const [totalPages, setTotalPages] = useState(0)
   const [totalCount, setTotalCount] = useState<number | null>(null)
-  const [page, setPage] = useState(0)
+  const { page, keyword, level, sort } = readListQuery(searchParams)
+  const openProblemIds = useOpenProblemIds()
   const [submissions, setSubmissions] = useState<SubmissionSummary[]>([])
-  const [keywordInput, setKeywordInput] = useState('')
-  const [keyword, setKeyword] = useState('')
-  const [level, setLevel] = useState<LevelFilter>('전체')
-  const [sort, setSort] = useState<SortOption>('accuracyAsc')
+  const [keywordInput, setKeywordInput] = useState(keyword)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
 
   const changeTab = (value: TabValue) => {
     setError('')
-    setSearchParams(value === 'list' ? {} : { tab: value }, { replace: true })
+    const next = new URLSearchParams(searchParams)
+    if (value === 'list') next.delete('tab')
+    else next.set('tab', value)
+    setSearchParams(next, { replace: true })
   }
+
+  // 검색 조건이 바뀌면 첫 페이지부터 다시 본다.
+  const changeList = (changes: Partial<ListQuery>) => {
+    const query = { page: 0, keyword, level, sort, ...changes }
+    const next = new URLSearchParams()
+    if (query.page > 0) next.set('page', String(query.page + 1))
+    if (query.keyword) next.set('keyword', query.keyword)
+    if (query.level !== '전체') next.set('level', query.level)
+    if (query.sort !== DEFAULT_SORT) next.set('sort', query.sort)
+    setSearchParams(next, { replace: true })
+  }
+
+  useEffect(() => {
+    rememberProblemList(search)
+  }, [search])
+
+  // 상단 메뉴처럼 주소만 바뀌어도 검색창이 실제 검색어와 맞게 한다.
+  useEffect(() => {
+    setKeywordInput(keyword)
+  }, [keyword])
 
   useEffect(() => {
     if (tab !== 'recommended') return
@@ -141,9 +180,7 @@ export default function ProblemsPage() {
 
   const resetFilters = () => {
     setKeywordInput('')
-    setKeyword('')
-    setLevel('전체')
-    setPage(0)
+    changeList({ keyword: '', level: '전체' })
   }
 
   const emptyTitle = useMemo(() => {
@@ -181,7 +218,7 @@ export default function ProblemsPage() {
       {tab === 'recommended' && (
         <div className="mt-[22px] flex flex-col gap-[12px]">
           {recommended.map((problem) => (
-            <ProblemListRow key={problem.id} problem={problem} />
+            <ProblemListRow key={problem.id} problem={problem} open />
           ))}
           {recommended.length === 0 && !error && <EmptyResult title="추천할 문제가 아직 없어요" description="이번 회차가 열리면 추천 문제가 올라와요." />}
         </div>
@@ -193,25 +230,13 @@ export default function ProblemsPage() {
             keyword={keywordInput}
             onKeywordChange={(value) => {
               setKeywordInput(value)
-              if (!value) {
-                setKeyword('')
-                setPage(0)
-              }
+              if (!value) changeList({ keyword: '' })
             }}
-            onSubmit={() => {
-              setKeyword(keywordInput.trim())
-              setPage(0)
-            }}
+            onSubmit={() => changeList({ keyword: keywordInput.trim() })}
             level={level}
-            onLevelChange={(value) => {
-              setLevel(value)
-              setPage(0)
-            }}
+            onLevelChange={(value) => changeList({ level: value })}
             sort={sort}
-            onSortChange={(value) => {
-              setSort(value)
-              setPage(0)
-            }}
+            onSortChange={(value) => changeList({ sort: value })}
           />
 
           {keyword && !loading && totalCount !== null && problems.length > 0 && (
@@ -222,7 +247,7 @@ export default function ProblemsPage() {
 
           <div className="mt-[14px] flex flex-col gap-[12px]">
             {problems.map((problem) => (
-              <ProblemListRow key={problem.id} problem={problem} />
+              <ProblemListRow key={problem.id} problem={problem} open={openProblemIds?.has(problem.id)} />
             ))}
           </div>
 
@@ -234,7 +259,7 @@ export default function ProblemsPage() {
 
           {problems.length > 0 && (
             <div className="mt-[28px] flex justify-center">
-              <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+              <Pagination page={page} totalPages={totalPages} onChange={(value) => changeList({ page: value })} />
             </div>
           )}
 

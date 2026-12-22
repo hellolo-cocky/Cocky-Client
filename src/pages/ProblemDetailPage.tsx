@@ -7,6 +7,7 @@ import LevelPill from '../components/ui/LevelPill'
 import Pagination from '../components/ui/Pagination'
 import Pill from '../components/ui/Pill'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
+import { problemListAddress } from '../lib/problemListAddress'
 import { toLevel } from '../lib/problem'
 import { isExampleSection, parseProblemContent } from '../lib/problemContent'
 import { verdictLabel } from '../lib/verdict'
@@ -163,7 +164,7 @@ export default function ProblemDetailPage() {
 
   return (
     <div>
-      <Link to="/problems?tab=list" className="text-[14px] font-semibold text-muted">
+      <Link to={problemListAddress()} className="text-[14px] font-semibold text-muted">
         ‹ 문제 목록
       </Link>
 
