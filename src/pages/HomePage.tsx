@@ -140,6 +140,7 @@ export default function HomePage() {
         title: problem.title,
         level: toLevel(problem.difficulty),
         tags: tagsByProblemId.get(problem.problemId) ?? [languageLabel[problem.language] ?? problem.language],
+        accuracy: problem.acceptanceRate ?? undefined,
       })),
     [round, tagsByProblemId],
   )
@@ -278,7 +279,7 @@ export default function HomePage() {
               problems.map((problem) => (
                 <ProblemRow
                   key={problem.problemId}
-                  problem={{ id: problem.problemId, title: problem.title, level: toLevel(problem.difficulty), tags: problem.tags }}
+                  problem={{ id: problem.problemId, title: problem.title, level: toLevel(problem.difficulty), tags: problem.tags, accuracy: problem.acceptanceRate ?? undefined }}
                 />
               ))
             ) : (
