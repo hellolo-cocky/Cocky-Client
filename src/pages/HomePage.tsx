@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { learningApi, problemsApi, rankingsApi, submissionsApi } from '../api/services'
@@ -67,6 +67,8 @@ export default function HomePage() {
   const [popularFirst, setPopularFirst] = useState(false)
 
   const [code, setCode] = useState(defaultCode)
+  const [codeReady, setCodeReady] = useState(false)
+  const submittedIdRef = useRef<number | null>(null)
   const [submission, setSubmission] = useState<SubmissionView | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
@@ -199,19 +201,28 @@ export default function HomePage() {
   const rankLabel = rankings === undefined ? null : myRanking ? `전체 ${myRanking.rank}위` : '랭킹 집계 중'
 
   useEffect(() => {
+    if (submissionsLoading) return
     if (!latestSubmission) {
       setCode(defaultCode)
+      setCodeReady(true)
       return
     }
+    // 방금 여기서 제출한 코드는 이미 편집기에 있다. 다시 불러오면 그 사이 입력한 내용을 덮어쓴다.
+    if (latestSubmission.submissionId === submittedIdRef.current) return
     let active = true
     submissionsApi
       .detail(latestSubmission.submissionId)
-      .then((detail) => active && setCode(detail.code || defaultCode))
-      .catch(() => active && setCode(defaultCode))
+      .then((detail) => detail.code || defaultCode)
+      .catch(() => defaultCode)
+      .then((loadedCode) => {
+        if (!active) return
+        setCode(loadedCode)
+        setCodeReady(true)
+      })
     return () => {
       active = false
     }
-  }, [latestSubmission])
+  }, [latestSubmission, submissionsLoading])
 
   const handleSubmit = useCallback(async () => {
     if (!solvingProblem || !latestSubmission) return
@@ -220,6 +231,7 @@ export default function HomePage() {
     try {
       const result = await submissionsApi.submit({ problemId: solvingProblem.id, language: latestSubmission.language, code })
       setSubmission({ verdict: result.verdict, score: result.score, passedCount: result.passedCount, totalCount: result.totalCount })
+      submittedIdRef.current = result.submissionId
       setWeeklyVersion((version) => version + 1)
       await loadSubmissions()
     } catch (error) {
@@ -332,7 +344,7 @@ export default function HomePage() {
           }
         >
           <SolvingPanel
-            loading={submissionsLoading}
+            loading={submissionsLoading || !codeReady}
             problem={solvingProblem}
             submission={shownSubmission}
             error={submitError}
