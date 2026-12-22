@@ -16,6 +16,7 @@ import SearchFilterCard, { type LevelFilter } from '../components/home/SearchFil
 import Skeleton from '../components/ui/Skeleton'
 import SolvingPanel, { type SolvingProblem, type SubmissionView } from '../components/home/SolvingPanel'
 import { useSundayMode } from '../hooks/useSundayMode'
+import { languageLabel } from '../lib/language'
 import { toLevel } from '../lib/problem'
 import { pickRecommended } from '../lib/recommend'
 import { isNoOpenRound } from '../lib/round'
@@ -23,7 +24,6 @@ import { WEEKLY_GOAL, startOfWeek } from '../lib/schedule'
 import { countStreakDays } from '../lib/streak'
 import { weekdayCounts } from '../lib/weekdays'
 
-const languageLabel: Record<string, string> = { PYTHON: 'Python', C: 'C', JAVA: 'Java' }
 const noSubmissions: SubmissionSummary[] = []
 const defaultCode = 'import sys\na, b = map(int, input().split())\nprint(a + b)'
 
@@ -170,7 +170,7 @@ export default function HomePage() {
         id: problem.problemId,
         title: problem.title,
         level: toLevel(problem.difficulty),
-        tags: [languageLabel[problem.language] ?? problem.language],
+        tags: [languageLabel(problem.language)],
         accuracy: problem.acceptanceRate ?? undefined,
       })),
     [round, solvedIds],
@@ -184,7 +184,7 @@ export default function HomePage() {
       id: latestSubmission.problemId,
       title: latestSubmission.problemTitle,
       level: toLevel(latestSubmission.difficulty),
-      description: `마지막 제출 언어: ${languageLabel[latestSubmission.language] ?? latestSubmission.language}`,
+      description: `마지막 제출 언어: ${languageLabel(latestSubmission.language)}`,
     }
   }, [latestSubmission])
 
@@ -312,9 +312,9 @@ export default function HomePage() {
           title="문제 찾기"
           description={
             <>
-              제목, 태그, 번호로 찾고
+              제목, 번호로 찾고
               <br />
-              난이도와 정답률로 걸러보세요.
+              난이도로 걸러보세요.
             </>
           }
           link={{ label: '문제 목록으로', to: '/problems' }}
@@ -361,7 +361,7 @@ export default function HomePage() {
             problem={solvingProblem}
             submission={shownSubmission}
             error={submitError}
-            language={languageLabel[latestSubmission?.language ?? 'PYTHON']}
+            language={languageLabel(latestSubmission?.language ?? 'PYTHON')}
             closed={solvingClosed}
             code={code}
             onCodeChange={setCode}
@@ -396,7 +396,7 @@ export default function HomePage() {
           title="더 둘러보기"
           description={
             <>
-              학습 로드맵과 랭킹으로
+              출제 일정과 랭킹으로
               <br />
               다음 목표를 정해 보세요.
             </>

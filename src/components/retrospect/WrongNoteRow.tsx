@@ -19,7 +19,7 @@ export default function WrongNoteRow({ note, closed }: { note: WrongNote; closed
     <article className="flex flex-wrap items-center gap-y-[12px] rounded-card bg-surface px-[18px] py-[18px] shadow-card sm:flex-nowrap sm:px-[26px] sm:py-[22px]">
       <div className="flex shrink-0 flex-row items-center gap-[8px] sm:w-[110px] sm:flex-col sm:items-start">
         <LevelPill level={note.level} />
-        <Pill tone="danger">{verdictLabel(note.verdict)}</Pill>
+        <Pill tone={note.solved ? 'success' : 'danger'}>{verdictLabel(note.verdict)}</Pill>
       </div>
 
       <div className="min-w-0 flex-1 basis-full sm:ml-[14px] sm:basis-auto">

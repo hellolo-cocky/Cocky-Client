@@ -8,7 +8,7 @@ import LevelPill from '../components/ui/LevelPill'
 import PageHeading from '../components/ui/PageHeading'
 import { isNoOpenRound } from '../lib/round'
 import { toLevel, type ProblemLevel } from '../lib/problem'
-import { buildWeek, formatRoundMoment, isSundayInKorea, weekOfMonthLabel } from '../lib/schedule'
+import { buildWeek, formatRoundMoment, isSundayInKorea } from '../lib/schedule'
 import type { CurrentRound, ProblemSummary, Topic } from '../api/types'
 
 const levels: ProblemLevel[] = ['Bronze', 'Normal', 'Gold']
@@ -74,14 +74,14 @@ export default function SchedulePage() {
   return (
     <div className="pt-[8px]">
       <PageHeading
-        title="이번 주 출제 일정"
+        title="학습"
         description="월~토 매일 0시에 문제가 공개되고 당일 23시 59분에 마감돼요. 일요일은 쉬는 날이에요."
       />
 
       {topic && (
         <div className="mt-[14px] flex items-center">
           <span className="rounded-full bg-brand-soft px-[16px] py-[8px] text-[13px] font-bold text-brand">
-            {weekOfMonthLabel(now)} · {topic.topic}
+            오늘 주제 · {topic.topic}
           </span>
         </div>
       )}

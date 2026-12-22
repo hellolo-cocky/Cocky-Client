@@ -12,6 +12,7 @@ import Pagination from '../components/ui/Pagination'
 import Pill from '../components/ui/Pill'
 import Skeleton from '../components/ui/Skeleton'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
+import { languageLabel } from '../lib/language'
 import { useOpenProblemIds } from '../hooks/useOpenProblemIds'
 import { toLevel } from '../lib/problem'
 import { levelFilters, sortLabels, sortOptions, type LevelFilter, type SortOption } from '../lib/problemFilters'
@@ -29,7 +30,7 @@ const tabs: TabItem<TabValue>[] = [
 
 const headings: Record<TabValue, { title: string; description: string }> = {
   recommended: { title: '풀이 할 문제를 선택하세요', description: '추천 문제부터 풀거나 전체 목록에서 골라 보세요.' },
-  list: { title: '풀이 할 문제를 선택하세요', description: '제목·태그·번호로 찾고 난이도와 정답률로 걸러 보세요.' },
+  list: { title: '풀이 할 문제를 선택하세요', description: '제목·번호로 찾고 난이도와 정답률로 걸러 보세요.' },
   recent: { title: '풀이 할 문제를 선택하세요', description: '최근에 제출한 문제를 다시 확인해 보세요.' },
 }
 
@@ -291,7 +292,7 @@ export default function ProblemsPage() {
                   {submission.problemId}번 {submission.problemTitle}
                 </h3>
                 <div className="mt-[8px] flex flex-wrap items-center gap-[6px]">
-                  <Pill tone="brand">{submission.language}</Pill>
+                  <Pill tone="brand">{languageLabel(submission.language)}</Pill>
                   <span className="text-[12px] text-subtle">{new Date(submission.submittedAt).toLocaleString('ko-KR')}</span>
                 </div>
               </div>

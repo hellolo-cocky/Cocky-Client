@@ -140,7 +140,7 @@ export default function RetrospectPage() {
 
   return (
     <div className="pt-[8px]">
-      <PageHeading title="학습노트" description="틀린 문제와 이번 주 목표를 한곳에서 관리해요." />
+      <PageHeading title="회고" description="틀린 문제와 이번 주 목표를 한곳에서 관리해요." />
 
       <Tabs
         className="mt-[14px]"

@@ -1,10 +1,10 @@
 import type { Difficulty, Language } from '../api/types'
 import type { ProblemLevel } from './problem'
 
-export const judgeLanguages: { value: Language; label: string; judgeId: number }[] = [
-  { value: 'PYTHON', label: 'Python 3', judgeId: 71 },
-  { value: 'C', label: 'C (GCC 9.2)', judgeId: 50 },
-  { value: 'JAVA', label: 'Java (OpenJDK 13)', judgeId: 62 },
+export const judgeLanguages: { value: Language; label: string }[] = [
+  { value: 'PYTHON', label: 'Python 3.11' },
+  { value: 'C', label: 'C (GCC 14)' },
+  { value: 'JAVA', label: 'Java 21' },
 ]
 
 export const sourceFileName: Record<Language, string> = {

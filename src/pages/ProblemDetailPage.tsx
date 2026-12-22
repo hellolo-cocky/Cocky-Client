@@ -8,6 +8,7 @@ import Pagination from '../components/ui/Pagination'
 import Pill from '../components/ui/Pill'
 import Skeleton from '../components/ui/Skeleton'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
+import { languageLabel } from '../lib/language'
 import { problemListAddress } from '../lib/problemListAddress'
 import { toLevel } from '../lib/problem'
 import { isExampleSection, parseProblemContent } from '../lib/problemContent'
@@ -240,7 +241,7 @@ export default function ProblemDetailPage() {
                   className="flex items-center rounded-control bg-pill px-[18px] py-[14px] hover:bg-line"
                 >
                   <span className="text-[14px] font-bold text-ink">{verdictLabel(submission.verdict)}</span>
-                  <span className="ml-[14px] text-[13px] text-muted">{submission.language}</span>
+                  <span className="ml-[14px] text-[13px] text-muted">{languageLabel(submission.language)}</span>
                   <span className="ml-auto text-[13px] text-subtle">{new Date(submission.submittedAt).toLocaleString('ko-KR')}</span>
                   <span className="ml-[12px] text-[14px] text-muted" aria-hidden="true">
                     ›

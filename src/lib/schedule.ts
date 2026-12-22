@@ -67,8 +67,3 @@ export function formatRoundMoment(value: string) {
   const minutes = date.getMinutes()
   return `${date.getMonth() + 1}월 ${date.getDate()}일 (${weekday}) ${date.getHours()}시${minutes > 0 ? ` ${minutes}분` : ''}`
 }
-
-export function weekOfMonthLabel(date: Date) {
-  const week = Math.ceil((date.getDate() + ((new Date(date.getFullYear(), date.getMonth(), 1).getDay() + 6) % 7)) / 7)
-  return `${date.getMonth() + 1}월 ${week}주차`
-}
