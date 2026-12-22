@@ -16,6 +16,8 @@ import SearchFilterCard, { type LevelFilter } from '../components/home/SearchFil
 import SolvingPanel, { type SolvingProblem, type SubmissionView } from '../components/home/SolvingPanel'
 import { useSundayMode } from '../hooks/useSundayMode'
 import { toLevel } from '../lib/problem'
+import { pickRecommended } from '../lib/recommend'
+import { WEEKLY_GOAL, startOfWeek } from '../lib/schedule'
 import { countStreakDays } from '../lib/streak'
 import { weekdayCounts } from '../lib/weekdays'
 
@@ -127,21 +129,17 @@ export default function HomePage() {
     }
   }, [appliedKeyword, isAuthenticated, level, popularFirst])
 
-  const tagsByProblemId = useMemo(() => {
-    const map = new Map<number, string[]>()
-    for (const problem of problems) map.set(problem.problemId, problem.tags)
-    return map
-  }, [problems])
+  const solvedIds = useMemo(() => new Set(submissions.filter((item) => item.verdict === 'AC').map((item) => item.problemId)), [submissions])
 
   const recommended = useMemo(
     () =>
-      (round?.problems ?? []).slice(0, 4).map((problem) => ({
+      pickRecommended(round?.problems ?? [], solvedIds).map((problem) => ({
         id: problem.problemId,
         title: problem.title,
         level: toLevel(problem.difficulty),
-        tags: tagsByProblemId.get(problem.problemId) ?? [languageLabel[problem.language] ?? problem.language],
+        tags: [languageLabel[problem.language] ?? problem.language],
       })),
-    [round, tagsByProblemId],
+    [round, solvedIds],
   )
 
   const latestSubmission = submissions[0]
@@ -164,13 +162,13 @@ export default function HomePage() {
 
   const weeklySolved = useMemo(() => {
     const solved = new Set<number>()
+    const weekStart = startOfWeek(new Date()).getTime()
     for (const item of submissions) {
-      if (item.verdict === 'AC') solved.add(item.problemId)
+      if (item.verdict === 'AC' && new Date(item.submittedAt).getTime() >= weekStart) solved.add(item.problemId)
     }
     return solved.size
   }, [submissions])
-  const roundSize = round?.problems.length ?? 0
-  const progressPercent = roundSize === 0 ? 0 : Math.min(100, Math.round((weeklySolved / roundSize) * 100))
+  const progressPercent = Math.min(100, Math.round((weeklySolved / WEEKLY_GOAL) * 100))
   const streakDays = useMemo(() => countStreakDays(submissions.map((item) => item.submittedAt)), [submissions])
   const weekdays = useMemo(() => weekdayCounts(submissions.map((item) => item.submittedAt)), [submissions])
   const rankLabel = myRanking ? `전체 ${myRanking.rank}위` : '랭킹 집계 중'
@@ -220,7 +218,7 @@ export default function HomePage() {
       <div className="mt-[20px]">
         <HomeInfoStrip
           items={[
-            { title: '오늘 추천', description: `${roundSize}문제 준비됨` },
+            { title: '오늘 추천', description: `${recommended.length}문제 준비됨` },
             { title: '이번 주 풀이', description: `${weeklySolved}문제 완료` },
             { title: '진행률', description: `이번 주 ${progressPercent}%` },
             { title: '내 랭킹', description: rankLabel },
@@ -235,7 +233,7 @@ export default function HomePage() {
             <>
               오늘 풀기 좋은 문제 4개를 골랐어요.
               <br />
-              어제 푼 유형과 겹치지 않게 섞었어요.
+              아직 안 푼 문제를 언어와 난이도별로 섞었어요.
             </>
           }
           link={{ label: '전체 문제 보기', to: '/problems' }}

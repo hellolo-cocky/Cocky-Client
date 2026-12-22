@@ -1,3 +1,5 @@
+export const WEEKLY_GOAL = 20
+
 export const weekdayNames = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일']
 
 export type DayKind = 'open' | 'close' | 'rest'

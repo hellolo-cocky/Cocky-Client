@@ -8,7 +8,7 @@ import Pagination from '../components/ui/Pagination'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { toLevel } from '../lib/problem'
 import { toIsoOffset } from '../lib/datetime'
-import { startOfWeek } from '../lib/schedule'
+import { WEEKLY_GOAL, startOfWeek } from '../lib/schedule'
 import type { PeriodFeedback, SubmissionSummary } from '../api/types'
 
 type TabValue = 'all' | 'wrong' | 'goal' | 'retrospect'
@@ -22,7 +22,6 @@ const tabs: TabItem<TabValue>[] = [
 
 const WRONG_NOTE_PREVIEW = 3
 const WRONG_NOTE_PAGE_SIZE = 10
-const WEEKLY_GOAL = 20
 
 const barColors = ['bg-brand', 'bg-[#6d33c4]', 'bg-success', 'bg-gold']
 
