@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { getApiErrorMessage } from '../api/client'
 import { learningApi, problemsApi, submissionsApi } from '../api/services'
@@ -184,6 +184,9 @@ function SolveScreen() {
         <AppHeader />
         <div className="mx-[20px] mt-[32px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card lg:mx-[60px] lg:mt-[40px]" role="status">
           <span aria-hidden="true">💡</span> {loadError}
+          <Link to="/problems" className="ml-auto shrink-0 rounded-control bg-brand px-[16px] py-[9px] font-bold text-white">
+            문제 목록으로
+          </Link>
         </div>
       </div>
     )

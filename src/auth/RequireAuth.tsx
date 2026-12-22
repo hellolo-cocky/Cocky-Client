@@ -3,7 +3,7 @@ import { useAuth } from './useAuth'
 import { tokenStore } from '../api/client'
 
 export default function RequireAuth({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, loading } = useAuth()
+  const { isAuthenticated, loading, signedOut } = useAuth()
   const location = useLocation()
 
   if (loading) {
@@ -15,7 +15,7 @@ export default function RequireAuth({ children }: { children: React.ReactNode })
   }
 
   if (!isAuthenticated && !tokenStore.getAccess()) {
-    return <Navigate to="/login" state={{ from: location }} replace />
+    return <Navigate to="/login" state={signedOut ? null : { from: location }} replace />
   }
 
   return <>{children}</>

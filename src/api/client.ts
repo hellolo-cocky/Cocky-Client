@@ -76,6 +76,8 @@ export function getApiErrorMessage(error: unknown, fallback = '요청을 처리�
       TOKEN_EXPIRED: '로그인이 만료되었습니다. 다시 로그인해주세요.',
       TOKEN_INVALID: '로그인 정보를 확인할 수 없습니다. 다시 로그인해주세요.',
       SIGNUP_NOT_ALLOWED: 'DataGSM 계정의 가입 조건을 확인해주세요.',
+      PROBLEM_NOT_FOUND: '존재하지 않는 문제예요.',
+      SUBMISSION_NOT_FOUND: '제출 기록을 찾을 수 없어요.',
       OAUTH_CODE_INVALID: '인증 코드가 유효하지 않습니다. 다시 로그인해주세요.',
     }
     return messages[code] || `요청 오류 (${code})`
