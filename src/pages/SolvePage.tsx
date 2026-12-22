@@ -137,7 +137,8 @@ function SolveScreen() {
       const stdout = normalizeOutput(result.stdout ?? '')
       const crashed = result.status === 'CE' || result.status === 'RE' || result.status === 'TLE'
       const compare = example !== null && stdin.trim() === example.input.trim()
-      const passed = compare && !crashed && stdout === normalizeOutput(example.output)
+      // 예제를 읽을 때 첫 줄의 앞 공백이 지워지므로(#98) 비교할 때도 맨 앞 공백은 무시한다.
+      const passed = compare && !crashed && stdout.trimStart() === normalizeOutput(example.output).trimStart()
       const next: RunLine[] = []
       if (result.compileOutput) next.push({ tone: 'danger', text: `컴파일 메시지\n${result.compileOutput.trim()}` })
       if (result.stderr) next.push({ tone: 'danger', text: `표준 에러\n${result.stderr.trim()}` })
