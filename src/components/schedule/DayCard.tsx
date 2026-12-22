@@ -40,7 +40,7 @@ export default function DayCard({ day, failed }: { day: ScheduleDay; failed?: bo
         {kindIcon[day.kind]}
       </span>
 
-      <p className="mt-[14px] text-[15px] leading-[18px] font-bold text-ink">{kindLabel[day.kind]}</p>
+      <p className="mt-[14px] text-[15px] leading-[18px] font-bold break-keep text-ink">{kindLabel[day.kind]}</p>
 
       <span className={clsx('mt-[14px] inline-flex rounded-full px-[10px] py-[4px] text-[12px] leading-[15px] font-bold', failed && day.isToday ? 'bg-danger-soft text-danger' : statusClass[day.status])}>
         {failed && day.isToday ? '생성 실패' : statusLabel[day.status]}

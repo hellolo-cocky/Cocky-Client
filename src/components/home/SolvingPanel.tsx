@@ -1,6 +1,7 @@
 import clsx from 'clsx'
+import { Link } from 'react-router-dom'
 import LevelPill from '../ui/LevelPill'
-import { languageLabel } from '../../lib/language'
+import Skeleton from '../ui/Skeleton'
 import type { ProblemLevel } from '../../lib/problem'
 import type { Verdict } from '../../api/types'
 
@@ -16,13 +17,16 @@ export type SolvingProblem = {
   title: string
   level: ProblemLevel
   description: string
-  language: string
 }
 
 type SolvingPanelProps = {
+  loading: boolean
   problem: SolvingProblem | null
   submission: SubmissionView | null
   error: string
+  language: string
+  /** 마감돼서 더 제출할 수 없는 문제인지 */
+  closed: boolean
   code: string
   onCodeChange: (code: string) => void
   onSubmit: () => void
@@ -38,13 +42,24 @@ const verdictLabel: Record<Verdict, string> = {
   PENDING: '채점 중',
 }
 
-export default function SolvingPanel({ problem, submission, error, code, onCodeChange, onSubmit, submitting }: SolvingPanelProps) {
+export default function SolvingPanel({ loading, problem, submission, error, language, closed, code, onCodeChange, onSubmit, submitting }: SolvingPanelProps) {
+  // 코드도 함께 가려서, 불러온 코드가 입력하던 내용을 덮어쓰지 않게 한다.
+  if (loading) {
+    return (
+      <div className="grid w-full grid-cols-1 gap-[16px] sm:grid-cols-2">
+        <Skeleton className="h-[150px] rounded-card" />
+        <Skeleton className="h-[150px] rounded-card" />
+        <Skeleton className="h-[200px] rounded-card sm:col-span-2" />
+      </div>
+    )
+  }
+
   const accepted = submission?.verdict === 'AC'
 
   return (
     <div className="flex w-full flex-col gap-[16px]">
-      <div className="flex gap-[16px]">
-        <article className="h-[150px] min-w-0 flex-1 overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card">
+      <div className="flex flex-col gap-[16px] sm:flex-row">
+        <article className="h-[150px] min-w-0 sm:flex-1 overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card">
           {problem ? (
             <>
               <LevelPill level={problem.level} />
@@ -58,9 +73,11 @@ export default function SolvingPanel({ problem, submission, error, code, onCodeC
           )}
         </article>
 
-        <article className="h-[150px] min-w-0 flex-1 overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card" aria-live="polite">
+        <article className="h-[150px] min-w-0 sm:flex-1 overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card" aria-live="polite">
           <p className="text-[15px] font-medium text-muted">제출 결과</p>
-          {submission ? (
+          {error ? (
+            <p className="mt-[20px] text-[14px] font-medium text-danger">{error}</p>
+          ) : submission ? (
             <>
               <span
                 className={clsx(
@@ -76,7 +93,7 @@ export default function SolvingPanel({ problem, submission, error, code, onCodeC
               </p>
             </>
           ) : (
-            <p className="mt-[20px] text-[14px] font-medium text-muted">{error || '아직 제출 기록이 없습니다.'}</p>
+            <p className="mt-[20px] text-[14px] font-medium text-muted">아직 제출 기록이 없습니다.</p>
           )}
         </article>
       </div>
@@ -86,7 +103,8 @@ export default function SolvingPanel({ problem, submission, error, code, onCodeC
           <i className="size-[10px] rounded-full bg-[#ff5f57]" />
           <i className="size-[10px] rounded-full bg-[#febc2e]" />
           <i className="size-[10px] rounded-full bg-[#28c840]" />
-          <span className="ml-[26px] text-[12px] font-bold text-[#99a6bf]">{problem ? languageLabel(problem.language) : 'Python'}</span>
+          <span className="ml-[26px] text-[12px] font-bold text-[#99a6bf]">{language}</span>
+          {closed && <span className="ml-[10px] text-[12px] text-[#f2c75c]">마감된 문제라 제출할 수 없어요</span>}
         </div>
         <textarea
           className="mt-[18px] h-[104px] w-full resize-none bg-transparent pr-[160px] pl-[24px] font-mono text-[15px] leading-[1.75] text-[#e0e5f2] outline-none"
@@ -95,14 +113,23 @@ export default function SolvingPanel({ problem, submission, error, code, onCodeC
           spellCheck={false}
           aria-label="풀이 코드"
         />
-        <button
-          type="button"
-          onClick={onSubmit}
-          disabled={submitting || !problem}
-          className="absolute right-[24px] bottom-[24px] h-[44px] w-[112px] rounded-control bg-white text-[14px] font-bold text-ink disabled:opacity-50"
-        >
-          {submitting ? '제출 중' : '제출하기'}
-        </button>
+        {closed ? (
+          <Link
+            to="/problems?tab=recommended"
+            className="absolute right-[24px] bottom-[24px] h-[44px] rounded-control bg-white px-[16px] text-[14px] leading-[44px] font-bold text-ink"
+          >
+            오늘 문제 보러 가기
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={onSubmit}
+            disabled={submitting || !problem}
+            className="absolute right-[24px] bottom-[24px] h-[44px] w-[112px] rounded-control bg-white text-[14px] font-bold text-ink disabled:opacity-50"
+          >
+            {submitting ? '제출 중' : '제출하기'}
+          </button>
+        )}
       </div>
     </div>
   )

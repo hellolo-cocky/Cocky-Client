@@ -39,14 +39,14 @@ export default function ProblemSearchBar({ keyword, onKeywordChange, onSubmit, l
         )}
       </div>
 
-      <div className="flex gap-[9px]">
+      <div className="flex flex-wrap gap-[6px] sm:gap-[9px]">
         {levelFilters.map((item) => (
           <button
             key={item}
             type="button"
             aria-pressed={item === level}
             onClick={() => onLevelChange(item)}
-            className={clsx('rounded-full px-[16px] py-[7px] text-[13px] leading-[16px] font-bold', item === level ? 'bg-ink text-white' : clsx('bg-pill', levelFilterClass[item]))}
+            className={clsx('rounded-full px-[14px] py-[7px] text-[13px] leading-[16px] font-bold whitespace-nowrap sm:px-[16px]', item === level ? 'bg-ink text-white' : clsx('bg-pill', levelFilterClass[item]))}
           >
             {item}
           </button>

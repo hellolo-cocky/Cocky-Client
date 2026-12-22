@@ -6,7 +6,7 @@ import DayCard from '../components/schedule/DayCard'
 import LevelPill from '../components/ui/LevelPill'
 import PageHeading from '../components/ui/PageHeading'
 import { toLevel, type ProblemLevel } from '../lib/problem'
-import { buildWeek, formatRoundMoment } from '../lib/schedule'
+import { buildWeek, formatRoundMoment, isSundayInKorea } from '../lib/schedule'
 import type { CurrentRound, ProblemSummary, Topic } from '../api/types'
 
 const levels: ProblemLevel[] = ['Bronze', 'Normal', 'Gold']
@@ -18,6 +18,7 @@ export default function SchedulePage() {
   const [problems, setProblems] = useState<ProblemSummary[] | null>(null)
   const [topic, setTopic] = useState<Topic | null>(null)
   const [loadError, setLoadError] = useState('')
+  const [restDay, setRestDay] = useState(false)
 
   const now = useMemo(() => new Date(), [])
   const week = useMemo(() => buildWeek(now), [now])
@@ -30,7 +31,9 @@ export default function SchedulePage() {
         if (active) setRound(data)
       })
       .catch((cause) => {
-        if (active) setLoadError(getApiErrorMessage(cause, '일정을 불러오지 못했어요.'))
+        if (!active) return
+        setRestDay(isSundayInKorea())
+        setLoadError(getApiErrorMessage(cause, '일정을 불러오지 못했어요.'))
       })
 
     problemsApi
@@ -60,7 +63,7 @@ export default function SchedulePage() {
     return result
   }, [problems])
 
-  const generationFailed = round !== null && !round.isSunday && problems !== null && problems.length === 0
+  const generationFailed = round !== null && problems !== null && problems.length === 0
 
   return (
     <div className="pt-[8px]">
@@ -77,7 +80,7 @@ export default function SchedulePage() {
         </div>
       )}
 
-      {loadError && (
+      {loadError && !restDay && (
         <div className="mt-[20px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
           <span aria-hidden="true">💡</span> {loadError}
         </div>
@@ -115,10 +118,10 @@ export default function SchedulePage() {
               <div>
                 <span className="text-[14px] text-muted">지금 열린 회차</span>
                 <h2 className="mt-[8px] text-[20px] font-bold text-ink sm:text-[24px]">
-                  {round ? `${round.roundId}회차` : '회차 정보 없음'} · 문제 {problems?.length ?? 0}개
+                  {restDay ? '오늘은 쉬는 날이에요' : `${round ? `${round.roundId}회차` : '회차 정보 없음'} · 문제 ${problems?.length ?? 0}개`}
                 </h2>
                 <p className="mt-[10px] text-[14px] text-muted">
-                  {round ? `${formatRoundMoment(round.openAt)} 공개 → ${formatRoundMoment(round.closeAt)} 마감` : '열린 회차가 없어요.'}
+                  {round ? `${formatRoundMoment(round.openAt)} 공개 → ${formatRoundMoment(round.closeAt)} 마감` : restDay ? '월요일 0시에 새 회차가 열려요.' : '열린 회차가 없어요.'}
                 </p>
                 <button
                   type="button"
