@@ -8,7 +8,7 @@ function isNumberedTitle(text: string, title: string) {
   return suffix.length > 0 && /^[0-9]+$/.test(suffix)
 }
 
-function headingOf(line: string): string | null {
+function headingOf(line: string, knownOnly: boolean): string | null {
   const trimmed = line.trim()
   if (!trimmed) return null
   const isMarkdownHeading = /^#{1,6}\s/.test(trimmed)
@@ -18,7 +18,7 @@ function headingOf(line: string): string | null {
     .trim()
   if (!text || text.length > 20) return null
   if (knownTitles.some((title) => text === title || isNumberedTitle(text, title))) return text
-  return isMarkdownHeading ? text : null
+  return isMarkdownHeading && !knownOnly ? text : null
 }
 
 export function parseProblemContent(content: string): ProblemSection[] {
@@ -26,7 +26,7 @@ export function parseProblemContent(content: string): ProblemSection[] {
   let current: ProblemSection | null = null
 
   for (const line of content.replace(/\r\n/g, '\n').split('\n')) {
-    const heading = headingOf(line)
+    const heading = headingOf(line, !!current && isExampleSection(current.title))
     if (heading) {
       current = { title: heading, body: '' }
       sections.push(current)
@@ -39,7 +39,13 @@ export function parseProblemContent(content: string): ProblemSection[] {
     current.body += current.body ? `\n${line}` : line
   }
 
-  return sections.map((section) => ({ ...section, body: section.body.trim() })).filter((section) => section.body)
+  return sections
+    .map((section) => ({
+      ...section,
+      // 예제는 첫 줄의 앞 공백(별 찍기 등)을 보존한다
+      body: isExampleSection(section.title) ? section.body.replace(/^\s*\n/, '').trimEnd() : section.body.trim(),
+    }))
+    .filter((section) => section.body.trim())
 }
 
 export function isExampleSection(title: string) {
