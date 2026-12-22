@@ -26,7 +26,7 @@ export default function AppHeader() {
   const [anonNickname, setAnonNickname] = useState<string | null>(null)
   const [anonError, setAnonError] = useState(false)
 
-  const toggleAnonymous = async (next: boolean) => {
+  const setAnonymousDefault = async (next: boolean) => {
     setAnonSaving(true)
     setAnonError(false)
     try {
@@ -107,14 +107,14 @@ export default function AppHeader() {
                       className="size-[16px] shrink-0 accent-brand"
                       checked={user.isAnonymousDefault}
                       disabled={anonSaving}
-                      onChange={(e) => void toggleAnonymous(e.target.checked)}
+                      onChange={(e) => void setAnonymousDefault(e.target.checked)}
                     />
                   </label>
-                  {anonSaving && <p className="px-[12px] pb-[6px] text-[12px] text-muted">닉네임을 만드는 중이에요…</p>}
+                  {anonSaving && !user.isAnonymousDefault && <p className="px-[12px] pb-[6px] text-[12px] text-muted">닉네임을 만드는 중이에요…</p>}
                   {!anonSaving && user.isAnonymousDefault && anonNickname && (
-                    <p className="px-[12px] pb-[6px] text-[12px] text-muted">{anonNickname}로 보여요</p>
+                    <p className="px-[12px] pb-[6px] text-[12px] text-muted">익명 닉네임: {anonNickname}</p>
                   )}
-                  {anonError && <p className="px-[12px] pb-[6px] text-[12px] text-red-500">변경하지 못했어요</p>}
+                  {anonError && <p className="px-[12px] pb-[6px] text-[12px] text-danger">변경하지 못했어요</p>}
                   <div className="my-[4px] h-px bg-line" />
                   <button
                     type="button"

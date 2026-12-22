@@ -135,3 +135,7 @@ export type PeriodFeedback = {
   studyRecommend: string | null
 }
 
+
+export interface AnonymousResult {
+  anonymousNickname?: string | null
+}
