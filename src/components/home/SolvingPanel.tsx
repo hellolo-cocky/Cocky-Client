@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import LevelPill from '../ui/LevelPill'
+import { languageLabel } from '../../lib/language'
 import type { ProblemLevel } from '../../lib/problem'
 import type { Verdict } from '../../api/types'
 
@@ -15,6 +16,7 @@ export type SolvingProblem = {
   title: string
   level: ProblemLevel
   description: string
+  language: string
 }
 
 type SolvingPanelProps = {
@@ -84,7 +86,7 @@ export default function SolvingPanel({ problem, submission, error, code, onCodeC
           <i className="size-[10px] rounded-full bg-[#ff5f57]" />
           <i className="size-[10px] rounded-full bg-[#febc2e]" />
           <i className="size-[10px] rounded-full bg-[#28c840]" />
-          <span className="ml-[26px] text-[12px] font-bold text-[#99a6bf]">Python</span>
+          <span className="ml-[26px] text-[12px] font-bold text-[#99a6bf]">{problem ? languageLabel(problem.language) : 'Python'}</span>
         </div>
         <textarea
           className="mt-[18px] h-[104px] w-full resize-none bg-transparent pr-[160px] pl-[24px] font-mono text-[15px] leading-[1.75] text-[#e0e5f2] outline-none"

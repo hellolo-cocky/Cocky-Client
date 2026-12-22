@@ -152,6 +152,7 @@ export default function HomePage() {
       id: latestSubmission.problemId,
       title: latestSubmission.problemTitle,
       level: toLevel(latestSubmission.difficulty),
+      language: latestSubmission.language,
       description: `${languageLabel(latestSubmission.language)}로 마지막에 제출한 문제예요.`,
     }
   }, [latestSubmission])
