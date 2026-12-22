@@ -11,6 +11,7 @@ import SolveTopBar from '../components/solve/SolveTopBar'
 import { sourceFileName } from '../lib/judge'
 import { toLevel } from '../lib/problem'
 import { isExampleSection, parseProblemContent } from '../lib/problemContent'
+import { useSundayMode } from '../hooks/useSundayMode'
 import type { Language, ProblemDetail } from '../api/types'
 
 const templates: Record<Language, string> = {
@@ -42,7 +43,7 @@ function SolveScreen() {
   const [submitting, setSubmitting] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
   const [loadError, setLoadError] = useState('')
-  const [readonly, setReadonly] = useState(false)
+  const readonly = useSundayMode()
 
   const id = Number(problemId)
 
@@ -76,7 +77,6 @@ function SolveScreen() {
       .then(([current, roundProblems]) => {
         if (!active) return
         setDeadline(roundProblems.problems.some((item) => item.problemId === id) ? current.closeAt : null)
-        setReadonly(current.isSunday)
       })
       .catch(() => undefined)
     return () => {
