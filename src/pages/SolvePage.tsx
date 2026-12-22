@@ -140,6 +140,7 @@ function SolveScreen() {
       const next: RunLine[] = []
       if (result.compileOutput) next.push({ tone: 'danger', text: `컴파일 메시지 ${result.compileOutput.trim()}` })
       if (result.stderr) next.push({ tone: 'danger', text: `표준 에러 ${result.stderr.trim()}` })
+      if (result.status === 'TLE') next.push({ tone: 'danger', text: '시간 초과' })
       if (compare) {
         next.push({
           tone: passed ? 'success' : 'danger',
@@ -198,7 +199,7 @@ function SolveScreen() {
   }
 
   return (
-    <div className="flex h-screen flex-col bg-canvas">
+    <div className="flex min-h-screen flex-col bg-canvas lg:h-screen">
       <AppHeader />
       <SolveTopBar
         problemId={problem.problemId}
@@ -208,8 +209,8 @@ function SolveScreen() {
         language={language}
       />
 
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <section className="max-h-[40vh] w-full shrink-0 overflow-y-auto border-b border-line bg-surface px-[20px] py-[20px] lg:max-h-none lg:w-[368px] lg:border-r lg:border-b-0 lg:px-[28px] lg:py-[26px]">
+      <div className="flex flex-col lg:min-h-0 lg:flex-1 lg:flex-row">
+        <section className="w-full shrink-0 border-b border-line bg-surface px-[20px] py-[20px] lg:w-[368px] lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-[28px] lg:py-[26px]">
           <div className="flex flex-col gap-[24px]">
             {sections.map((section) => (
               <div key={section.title}>
@@ -225,22 +226,24 @@ function SolveScreen() {
           </div>
         </section>
 
-        <div className="flex min-h-0 flex-1 flex-col">
+        <div className="flex flex-col lg:min-h-0 lg:flex-1">
           <CodeEditor fileName={sourceFileName[language]} value={code} onChange={editCode} disabled={submitting || !ready} />
-          <label className="flex shrink-0 flex-col gap-[6px] border-t border-white/8 bg-[#0f1624] px-[24px] py-[12px]">
-            <span className="font-mono text-[13px] text-[#8b97ad]">직접 입력</span>
-            <textarea
-              value={stdin}
-              onChange={(event) => {
-                setStdin(event.target.value)
-                setStdinEdited(true)
-              }}
-              rows={3}
-              spellCheck={false}
-              className="resize-none rounded-control bg-[#111827] px-[12px] py-[8px] font-mono text-[13px] text-[#e5ebf5] outline-none"
-            />
-          </label>
-          <RunConsole lines={lines} running={running} />
+          <div className="flex shrink-0 flex-col lg:flex-row">
+            <label className="flex flex-col gap-[6px] border-t border-white/8 bg-[#0f1624] px-[24px] py-[12px] lg:w-1/2">
+              <span className="font-mono text-[13px] text-[#8b97ad]">직접 입력</span>
+              <textarea
+                value={stdin}
+                onChange={(event) => {
+                  setStdin(event.target.value)
+                  setStdinEdited(true)
+                }}
+                rows={3}
+                spellCheck={false}
+                className="resize-none rounded-control bg-[#111827] lg:flex-1 px-[12px] py-[8px] font-mono text-[13px] text-[#e5ebf5] outline-none"
+              />
+            </label>
+            <RunConsole lines={lines} running={running} />
+          </div>
 
           <div className="flex min-h-[76px] shrink-0 flex-wrap items-center justify-end gap-[12px] border-t border-white/8 bg-[#111827] px-[16px] py-[12px] lg:px-[24px] lg:py-0">
             {readonly && <p className="mr-auto text-[13px] text-[#f2c75c]">일요일에는 제출이 막혀 있어요. 월요일 0시에 다시 열려요.</p>}
