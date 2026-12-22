@@ -126,9 +126,9 @@ export default function RankingPage() {
                     <tr className="text-left text-[12px] whitespace-nowrap text-subtle sm:text-[13px]">
                       <th className="w-[36px] px-[4px] sm:w-[70px] sm:px-[12px] pb-[14px] font-medium">순위</th>
                       <th className="px-[4px] sm:px-[12px] pb-[14px] font-medium">이름</th>
-                      <th className="w-[62px] px-[4px] sm:w-[110px] sm:px-[12px] pb-[14px] font-medium">해결 문제</th>
+                      <th className="w-[60px] px-[4px] sm:w-[110px] sm:px-[12px] pb-[14px] font-medium">해결 문제</th>
                       <th className="w-[46px] px-[4px] sm:w-[90px] sm:px-[12px] pb-[14px] font-medium">변동</th>
-                      <th className="w-[68px] px-[4px] sm:w-[100px] sm:px-[12px] pb-[14px] text-right font-medium">점수</th>
+                      <th className="w-[84px] px-[4px] sm:w-[100px] sm:px-[12px] pb-[14px] text-right font-medium">점수</th>
                     </tr>
                   </thead>
                   <tbody>

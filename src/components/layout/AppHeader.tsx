@@ -47,7 +47,7 @@ export default function AppHeader() {
                 key={item.to}
                 to={item.to}
                 className={clsx(
-                  'rounded-[8px] px-[8px] py-[7px] text-[14px] font-medium whitespace-nowrap transition-colors sm:px-[14px]',
+                  'rounded-[8px] px-[6px] py-[7px] text-[14px] font-medium whitespace-nowrap transition-colors sm:px-[14px]',
                   isActive ? 'bg-brand-soft text-brand' : 'text-muted hover:bg-pill hover:text-ink',
                 )}
                 aria-current={isActive ? 'page' : undefined}
@@ -100,7 +100,7 @@ export default function AppHeader() {
             <button
               type="button"
               onClick={() => navigate('/login')}
-              className="h-[34px] rounded-[8px] bg-brand px-[16px] text-[13px] font-semibold text-white transition-colors hover:bg-brand/90"
+              className="h-[34px] rounded-[8px] bg-brand px-[10px] text-[13px] font-semibold whitespace-nowrap text-white sm:px-[16px] transition-colors hover:bg-brand/90"
             >
               로그인
             </button>
