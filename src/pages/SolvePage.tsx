@@ -32,7 +32,8 @@ function SolveScreen() {
   const navigate = useNavigate()
   const [problem, setProblem] = useState<ProblemDetail | null>(null)
   const [deadline, setDeadline] = useState<string | null>(null)
-  const [roundChecked, setRoundChecked] = useState(false)
+  // 조회에 실패하면 마감인지 알 수 없으므로 막지 않는다.
+  const [roundState, setRoundState] = useState<'checking' | 'checked' | 'unknown'>('checking')
   const [deadlinePassed, setDeadlinePassed] = useState(false)
   const [language, setLanguage] = useState<Language>('PYTHON')
   const [code, setCode] = useState('')
@@ -79,12 +80,12 @@ function SolveScreen() {
     Promise.all([learningApi.currentRound(), problemsApi.currentRound()])
       .then(([current, roundProblems]) => {
         if (!active) return
-        setRoundChecked(true)
+        setRoundState('checked')
         setDeadline(roundProblems.problems.some((item) => item.problemId === id) ? current.closeAt : null)
         setReadonly(current.isSunday)
       })
       .catch((cause) => {
-        if (active && isNoOpenRound(cause)) setRoundChecked(true)
+        if (active) setRoundState(isNoOpenRound(cause) ? 'checked' : 'unknown')
       })
     return () => {
       active = false
@@ -98,7 +99,7 @@ function SolveScreen() {
     return () => window.clearTimeout(timer)
   }, [deadline])
 
-  const closed = roundChecked && (deadline === null || deadlinePassed)
+  const closed = roundState === 'checked' && (deadline === null || deadlinePassed)
 
   // 문제·언어가 정해진 뒤에 임시 저장 → 마지막 제출 코드 → 기본 템플릿 순으로 불러온다.
   useEffect(() => {
@@ -283,7 +284,7 @@ function SolveScreen() {
             <button
               type="button"
               onClick={submit}
-              disabled={submitting || readonly || closed || !code.trim()}
+              disabled={submitting || readonly || closed || roundState === 'checking' || !code.trim()}
               className="h-[44px] rounded-control bg-brand px-[26px] text-[14px] font-bold text-white disabled:opacity-50"
             >
               {submitting ? '제출 중' : readonly || closed ? '제출 잠김' : '제출하기'}
