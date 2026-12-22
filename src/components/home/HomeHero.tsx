@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import { useEffect, useState } from 'react'
+import { formatScore } from '../../lib/ranking'
 import BannerShell from './BannerShell'
 import type { RankingEntry } from '../../api/types'
 
@@ -101,7 +102,7 @@ function RankingPreview({ rankings, myRanking }: { rankings: RankingEntry[]; myR
             <li key={entry.userId} className="flex items-center">
               <span className={clsx('flex size-[32px] items-center justify-center rounded-full text-[13px] font-bold text-white', rankBadgeColor[index])}>{entry.rank}</span>
               <span className="ml-[14px] truncate text-[15px] font-semibold text-ink">{entry.nickname}</span>
-              <span className="ml-auto text-[14px] font-bold text-ink">{entry.score}점</span>
+              <span className="ml-auto text-[14px] font-bold text-ink">{formatScore(entry.score)}</span>
             </li>
           ))
         ) : (
@@ -113,7 +114,7 @@ function RankingPreview({ rankings, myRanking }: { rankings: RankingEntry[]; myR
         <div className="absolute inset-x-[12px] bottom-[22px] flex h-[48px] items-center rounded-control bg-[#f2edff] px-[12px]">
           <span className="flex size-[32px] items-center justify-center rounded-full bg-[#542e9e] text-[13px] font-bold text-white">{myRanking.rank}</span>
           <span className="ml-[14px] truncate text-[15px] font-bold text-ink">{myRanking.nickname} (나)</span>
-          <span className="ml-auto text-[14px] font-bold text-[#542e9e]">{myRanking.score}점</span>
+          <span className="ml-auto text-[14px] font-bold text-[#542e9e]">{formatScore(myRanking.score)}</span>
         </div>
       )}
     </div>

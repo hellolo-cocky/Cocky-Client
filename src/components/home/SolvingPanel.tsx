@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import LevelPill from '../ui/LevelPill'
+import { formatScore } from '../../lib/ranking'
 import type { ProblemLevel } from '../../lib/problem'
 import type { Verdict } from '../../api/types'
 
@@ -70,7 +71,7 @@ export default function SolvingPanel({ problem, submission, error, code, onCodeC
               </span>
               <p className="mt-[16px] text-[14px] font-medium text-muted">
                 {submission.totalCount === undefined ? '' : `테스트 케이스 ${submission.passedCount}/${submission.totalCount} 통과  ·  `}
-                {Number(submission.score).toFixed(2)}점
+                {formatScore(Number(submission.score))}
               </p>
             </>
           ) : (

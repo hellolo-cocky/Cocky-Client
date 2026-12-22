@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { initials } from '../../lib/ranking'
+import { formatScore, initials } from '../../lib/ranking'
 import type { RankingEntry } from '../../api/types'
 
 const badgeClass: Record<number, string> = {
@@ -22,7 +22,7 @@ function PodiumCard({ entry, place }: { entry: RankingEntry | undefined; place: 
         {entry ? initials(entry.nickname) : '—'}
       </span>
       <strong className="mt-[8px] max-w-full truncate text-[17px] leading-[19px] font-bold text-ink">{entry?.nickname ?? '아직 없어요'}</strong>
-      <span className="mt-[3px] text-[14px] leading-[17px] text-muted">{entry ? `${entry.score}점` : '—'}</span>
+      <span className="mt-[3px] text-[14px] leading-[17px] text-muted">{entry ? formatScore(entry.score) : '—'}</span>
     </article>
   )
 }

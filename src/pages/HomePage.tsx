@@ -173,7 +173,7 @@ export default function HomePage() {
   const progressPercent = roundSize === 0 ? 0 : Math.min(100, Math.round((weeklySolved / roundSize) * 100))
   const streakDays = useMemo(() => countStreakDays(submissions.map((item) => item.submittedAt)), [submissions])
   const weekdays = useMemo(() => weekdayCounts(submissions.map((item) => item.submittedAt)), [submissions])
-  const rankLabel = myRanking ? `전체 ${myRanking.rank}위` : '랭킹 집계 중'
+  const rankLabel = myRanking ? `전체 ${myRanking.rank}위` : '이번 주 기록 없음'
 
   useEffect(() => {
     if (!latestSubmission) {
