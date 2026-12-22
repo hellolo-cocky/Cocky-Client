@@ -10,6 +10,7 @@ import LevelLabel from '../components/ui/LevelLabel'
 import PageHeading from '../components/ui/PageHeading'
 import Pagination from '../components/ui/Pagination'
 import Pill from '../components/ui/Pill'
+import Skeleton from '../components/ui/Skeleton'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { useOpenProblemIds } from '../hooks/useOpenProblemIds'
 import { toLevel } from '../lib/problem'
@@ -63,19 +64,29 @@ function toRow(item: ProblemListItem): ProblemListRowItem {
   return { id: item.problemId, title: item.title, level: toLevel(item.difficulty), tags: item.tags ?? [], language: item.language, accuracy: item.acceptanceRate ?? undefined }
 }
 
+function ListSkeleton() {
+  return (
+    <>
+      <Skeleton className="h-[92px] rounded-card" />
+      <Skeleton className="h-[92px] rounded-card" />
+      <Skeleton className="h-[92px] rounded-card" />
+    </>
+  )
+}
+
 export default function ProblemsPage() {
   const navigate = useNavigate()
   const { search } = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
   const tab = (tabs.find((item) => item.value === searchParams.get('tab'))?.value ?? 'list') as TabValue
 
-  const [recommended, setRecommended] = useState<ProblemListRowItem[]>([])
+  const [recommended, setRecommended] = useState<ProblemListRowItem[] | null>(null)
   const [problems, setProblems] = useState<ProblemListRowItem[]>([])
   const [totalPages, setTotalPages] = useState(0)
   const [totalCount, setTotalCount] = useState<number | null>(null)
   const { page, keyword, level, sort } = readListQuery(searchParams)
   const openProblemIds = useOpenProblemIds()
-  const [submissions, setSubmissions] = useState<SubmissionSummary[]>([])
+  const [submissions, setSubmissions] = useState<SubmissionSummary[] | null>(null)
   const [keywordInput, setKeywordInput] = useState(keyword)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -111,6 +122,7 @@ export default function ProblemsPage() {
   useEffect(() => {
     if (tab !== 'recommended') return
     let active = true
+    setRecommended(null)
     problemsApi
       .currentRound()
       .then((round) => {
@@ -163,6 +175,7 @@ export default function ProblemsPage() {
   useEffect(() => {
     if (tab !== 'recent') return
     let active = true
+    setSubmissions(null)
     submissionsApi
       .history({ size: 10 })
       .then((data) => {
@@ -217,10 +230,11 @@ export default function ProblemsPage() {
 
       {tab === 'recommended' && (
         <div className="mt-[22px] flex flex-col gap-[12px]">
-          {recommended.map((problem) => (
+          {recommended === null && !error && <ListSkeleton />}
+          {recommended?.map((problem) => (
             <ProblemListRow key={problem.id} problem={problem} open />
           ))}
-          {recommended.length === 0 && !error && <EmptyResult title="추천할 문제가 아직 없어요" description="이번 회차가 열리면 추천 문제가 올라와요." />}
+          {recommended?.length === 0 && !error && <EmptyResult title="추천할 문제가 아직 없어요" description="이번 회차가 열리면 추천 문제가 올라와요." />}
         </div>
       )}
 
@@ -269,7 +283,8 @@ export default function ProblemsPage() {
 
       {tab === 'recent' && (
         <div className="mt-[22px] flex flex-col gap-[12px]">
-          {submissions.map((submission) => (
+          {submissions === null && !error && <ListSkeleton />}
+          {submissions?.map((submission) => (
             <article key={submission.submissionId} className="flex min-h-[92px] w-full items-center gap-[12px] rounded-card bg-surface px-[18px] py-[12px] shadow-card sm:gap-0 sm:px-[28px]">
               <div className="min-w-0 flex-1">
                 <h3 className="truncate text-[17px] font-bold text-ink">
@@ -304,7 +319,7 @@ export default function ProblemsPage() {
               </div>
             </article>
           ))}
-          {submissions.length === 0 && !error && <EmptyResult title="아직 제출한 문제가 없어요" description="추천 문제부터 하나씩 풀어 보세요." />}
+          {submissions?.length === 0 && !error && <EmptyResult title="아직 제출한 문제가 없어요" description="추천 문제부터 하나씩 풀어 보세요." />}
         </div>
       )}
     </div>

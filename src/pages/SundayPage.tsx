@@ -8,6 +8,7 @@ import SundayFeedbackRow from '../components/sunday/SundayFeedbackRow'
 import SundayNotice from '../components/sunday/SundayNotice'
 import PageHeading from '../components/ui/PageHeading'
 import Pagination from '../components/ui/Pagination'
+import Skeleton from '../components/ui/Skeleton'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { useSundayMode } from '../hooks/useSundayMode'
 import { formatScore, initials, rankChangeLabel, weekRangeLabel } from '../lib/ranking'
@@ -41,8 +42,8 @@ export default function SundayPage() {
   const view: ViewValue = isView(viewParam) ? viewParam : 'ranking'
   const isSunday = useSundayMode()
 
-  const [entries, setEntries] = useState<RankingEntry[]>([])
-  const [user, setUser] = useState<UserMe | null>(null)
+  const [entries, setEntries] = useState<RankingEntry[] | null>(null)
+  const [user, setUser] = useState<UserMe | null | undefined>(undefined)
   const [submissions, setSubmissions] = useState<SubmissionSummary[]>([])
   const [page, setPage] = useState(0)
   const [error, setError] = useState('')
@@ -78,7 +79,7 @@ export default function SundayPage() {
       })
       .catch((cause) => {
         if (!active) return
-        setEntries([])
+        setEntries(null)
         setError(getApiErrorMessage(cause, '랭킹을 불러오지 못했어요.'))
       })
     return () => {
@@ -109,8 +110,8 @@ export default function SundayPage() {
   const safePage = Math.min(page, totalPages - 1)
   const pageItems = submissions.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE)
 
-  const mine = user ? entries.find((entry) => entry.userId === user.id) : undefined
-  const rest = entries.slice(3)
+  const mine = user ? entries?.find((entry) => entry.userId === user.id) : undefined
+  const rest = entries?.slice(3) ?? []
   const weeklySolved = useMemo(() => {
     if (mine?.solvedCount !== undefined) return mine.solvedCount
     const solved = new Set<number>()
@@ -146,13 +147,13 @@ export default function SundayPage() {
 
           <div className="mt-[22px] flex flex-col gap-[16px] xl:flex-row xl:items-start">
             <div className="min-w-0 flex-1">
-              <Podium entries={entries} />
+              <Podium entries={entries} failed={Boolean(error)} />
 
               <section className="mt-[18px] rounded-card bg-surface px-[18px] py-[18px] shadow-card">
                 <h2 className="px-[12px] pb-[14px] text-[13px] text-subtle">{rest[0]?.rank ?? 4}위부터</h2>
                 <ul className="flex flex-col">
                   {rest.map((entry) => {
-                    const isMine = user !== null && entry.userId === user.id
+                    const isMine = entry.userId === user?.id
                     return (
                       <li key={entry.userId} className={clsx('flex items-center rounded-control px-[12px] py-[14px] text-[14px]', isMine && 'bg-brand-soft')}>
                         <span className={clsx('w-[44px] shrink-0 font-bold', isMine ? 'text-brand' : 'text-ink')}>{entry.rank}</span>
@@ -167,7 +168,8 @@ export default function SundayPage() {
                       </li>
                     )
                   })}
-                  {rest.length === 0 && <li className="px-[12px] py-[30px] text-center text-[14px] text-muted">아직 4위부터의 순위가 없어요.</li>}
+                  {entries === null && !error && <Skeleton className="mx-[12px] my-[14px] h-[32px]" />}
+                  {entries !== null && !error && rest.length === 0 && <li className="px-[12px] py-[30px] text-center text-[14px] text-muted">아직 4위부터의 순위가 없어요.</li>}
                 </ul>
               </section>
             </div>
@@ -197,7 +199,11 @@ export default function SundayPage() {
                   </dl>
                 </>
               ) : (
-                <p className="mt-[18px] text-[14px] text-muted">{user ? '이번 주에는 아직 순위가 없어요.' : '로그인하면 내 순위를 볼 수 있어요.'}</p>
+                user === undefined || (entries === null && !error) ? (
+                <Skeleton className="mt-[18px] h-[44px] w-[120px]" />
+              ) : (
+                <p className="mt-[18px] text-[14px] text-muted">{error ? '내 순위를 불러오지 못했어요.' : user ? '이번 주에는 아직 순위가 없어요.' : '로그인하면 내 순위를 볼 수 있어요.'}</p>
+              )
               )}
             </aside>
           </div>

@@ -5,7 +5,8 @@ const API_BASE_URL = (import.meta.env.DEV ? '/api/v1' : (import.meta.env.VITE_AP
 const ACCESS_TOKEN_KEY = 'cocky.accessToken'
 const REFRESH_TOKEN_KEY = 'cocky.refreshToken'
 
-export const api = axios.create({ baseURL: API_BASE_URL, headers: { 'Content-Type': 'application/json' } })
+export const api = axios.create({ baseURL: API_BASE_URL, timeout: 20_000, headers: { 'Content-Type': 'application/json' } })
+export const LONG_TIMEOUT = 120_000
 // 재발급이 끝날 때까지 다른 탭도 기다리므로, 응답이 없으면 끊는다.
 const refreshClient = axios.create({ baseURL: API_BASE_URL, headers: { 'Content-Type': 'application/json' }, timeout: 15_000 })
 
@@ -104,6 +105,7 @@ export function getApiErrorCode(error: unknown) {
 }
 
 export function getApiErrorMessage(error: unknown, fallback = '요청을 처리하지 못했습니다.') {
+  if (axios.isAxiosError(error) && error.code === 'ECONNABORTED') return '서버 응답이 늦어요. 잠시 후 다시 시도해 주세요'
   const code = getApiErrorCode(error)
   if (!code) return fallback
   const messages: Record<string, string> = {
