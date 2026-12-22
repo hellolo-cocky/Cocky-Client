@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { submissionsApi } from '../api/services'
 import Pill from '../components/ui/Pill'
+import { useOpenProblemIds } from '../hooks/useOpenProblemIds'
 import { languageLabel } from '../lib/language'
 import Skeleton from '../components/ui/Skeleton'
 import { maxScore, scoreRule } from '../lib/judge'
@@ -18,15 +19,20 @@ const levelBarClass: Record<ProblemLevel, string> = {
   Gold: 'bg-gold',
 }
 
+/** 통과 개수는 제출 응답에만 있어서, 풀이 화면이 넘겨준 경우에만 알 수 있다. */
+type JudgeResultState = { passedCount?: number; totalCount?: number } | null
+
 export default function JudgeResultPage() {
   const { submissionId } = useParams()
   const navigate = useNavigate()
+  const judged = useLocation().state as JudgeResultState
   const [submission, setSubmission] = useState<SubmissionDetail | null>(null)
   const [bestScores, setBestScores] = useState<BestScore[] | null>(null)
   const [bestFailed, setBestFailed] = useState(false)
   const [error, setError] = useState('')
   const [refreshing, setRefreshing] = useState(false)
   const detailTokenRef = useRef(0)
+  const openProblemIds = useOpenProblemIds()
 
   const id = Number(submissionId)
 
@@ -86,6 +92,7 @@ export default function JudgeResultPage() {
   const level = toLevel(submission.difficulty)
   const accepted = submission.verdict === 'AC'
   const pending = submission.verdict === 'PENDING'
+  const closed = openProblemIds?.has(submission.problemId) === false
   const total = bestByLevel.get(level)?.maxScore ?? maxScore(level)
 
   const refresh = async () => {
@@ -116,9 +123,14 @@ export default function JudgeResultPage() {
             {accepted ? 'Accepted' : verdictLabel(submission.verdict)}
           </h2>
           <p className="mt-[8px] text-[14px] leading-[18px] text-muted">
-            {pending ? '채점이 끝나면 점수가 올라와요' : accepted ? '모든 테스트를 통과했어요' : '다시 제출해 볼 수 있어요'} · {languageLabel(submission.language)} ·{' '}
+            {pending ? '채점이 끝나면 점수가 올라와요' : accepted ? '모든 테스트를 통과했어요' : closed ? '마감된 문제라 다시 제출할 수 없어요' : '다시 제출해 볼 수 있어요'} · {languageLabel(submission.language)} ·{' '}
             {new Date(submission.submittedAt).toLocaleString('ko-KR')}
           </p>
+          {judged?.totalCount && !pending ? (
+            <p className="mt-[8px] text-[14px] font-bold text-ink">
+              테스트 {judged.totalCount}개 중 {judged.passedCount ?? 0}개 통과
+            </p>
+          ) : null}
 
           <div className="mt-[22px] flex flex-wrap gap-[10px] whitespace-nowrap">
             {pending && (
@@ -142,15 +154,17 @@ export default function JudgeResultPage() {
               onClick={() => navigate(`/problems/${submission.problemId}/solve?language=${submission.language}`)}
               className="h-[42px] rounded-control border border-line bg-surface px-[20px] text-[14px] font-bold text-ink"
             >
-              코드 수정
+              {closed ? '연습하기' : '코드 수정'}
             </button>
-            <button
-              type="button"
-              onClick={() => navigate(`/problems/${submission.problemId}/solve?language=${submission.language}`)}
-              className="h-[42px] rounded-control border border-line bg-surface px-[20px] text-[14px] font-bold text-ink"
-            >
-              다시 제출
-            </button>
+            {!closed && (
+              <button
+                type="button"
+                onClick={() => navigate(`/problems/${submission.problemId}/solve?language=${submission.language}`)}
+                className="h-[42px] rounded-control border border-line bg-surface px-[20px] text-[14px] font-bold text-ink"
+              >
+                다시 제출
+              </button>
+            )}
           </div>
         </div>
 
@@ -169,9 +183,14 @@ export default function JudgeResultPage() {
         </span>
         <span>
           <strong className="block text-[14px] font-bold text-brand">같은 문제는 마지막 제출 점수만 랭킹에 반영돼요</strong>
-          <span className="mt-[4px] block text-[13px] text-muted">다시 제출하면 이 점수 대신 새 점수가 반영되니 신중하게 제출해 주세요.</span>
+          {!closed && <span className="mt-[4px] block text-[13px] text-muted">다시 제출하면 이 점수 대신 새 점수가 반영되니 신중하게 제출해 주세요.</span>}
         </span>
       </div>
+
+      <h2 className="mt-[34px] text-[20px] font-bold text-ink">제출한 코드</h2>
+      <pre className="mt-[18px] max-h-[480px] overflow-auto rounded-card bg-[#111827] px-[28px] py-[24px] font-mono text-[13px] leading-[1.9] text-[#e5ebf5]" tabIndex={0} aria-label="제출한 코드">
+        {submission.code}
+      </pre>
 
       <h2 className="mt-[34px] text-[20px] font-bold text-ink">난이도별 최고 점수</h2>
       <div className="mt-[18px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-3">

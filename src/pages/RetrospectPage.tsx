@@ -7,6 +7,7 @@ import PageHeading from '../components/ui/PageHeading'
 import Pagination from '../components/ui/Pagination'
 import Skeleton from '../components/ui/Skeleton'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
+import { useOpenProblemIds } from '../hooks/useOpenProblemIds'
 import { toLevel } from '../lib/problem'
 import { toIsoOffset } from '../lib/datetime'
 import { startOfWeek } from '../lib/schedule'
@@ -45,6 +46,7 @@ export default function RetrospectPage() {
   const [wrongError, setWrongError] = useState('')
   const [feedbackFailed, setFeedbackFailed] = useState(false)
   const [error, setError] = useState('')
+  const openProblemIds = useOpenProblemIds()
 
   const now = useMemo(() => new Date(), [])
   const weekStart = useMemo(() => startOfWeek(now), [now])
@@ -132,6 +134,7 @@ export default function RetrospectPage() {
     }
   }, [tab, wrongPage])
 
+  const goalKnown = submissions !== null
   const goalRatio = Math.min(100, Math.round((weeklySolved / WEEKLY_GOAL) * 100))
   const showGoal = tab === 'all' || tab === 'goal'
   const showWrong = tab === 'all' || tab === 'wrong'
@@ -163,10 +166,10 @@ export default function RetrospectPage() {
             <div className="mt-[14px] flex items-end">
               {submissions === null && !error ? <Skeleton className="h-[44px] w-[48px]" /> : error ? <strong className="text-[40px] leading-[1.1] font-extrabold text-subtle">—</strong> : <strong className="text-[40px] leading-[1.1] font-extrabold text-ink">{weeklySolved}</strong>}
               <span className="ml-[8px] pb-[6px] text-[17px] font-bold text-muted">/ {WEEKLY_GOAL}문제</span>
-              <span className="ml-auto pb-[6px] text-[17px] font-bold text-brand">{goalRatio}%</span>
+              <span className="ml-auto pb-[6px] text-[17px] font-bold text-brand">{goalKnown ? `${goalRatio}%` : ''}</span>
             </div>
             <div className="mt-[16px] h-[8px] w-full overflow-hidden rounded-full bg-pill">
-              <div className="h-full rounded-full bg-brand" style={{ width: `${goalRatio}%` }} />
+              <div className="h-full rounded-full bg-brand" style={{ width: `${goalKnown ? goalRatio : 0}%` }} />
             </div>
 
             <div className="mt-[26px] flex flex-col gap-[14px]">
@@ -180,6 +183,7 @@ export default function RetrospectPage() {
                 </div>
               ))}
               {feedback === null && !feedbackFailed && <Skeleton className="h-[14px] w-full" />}
+              {feedbackFailed && <p className="text-[14px] text-muted">난이도별 기록을 불러오지 못했어요.</p>}
               {feedback !== null && difficultyRows.length === 0 && weeklySolved === 0 && <p className="text-[14px] text-muted">이번 주 기록이 아직 없어요.</p>}
             </div>
 
@@ -220,7 +224,7 @@ export default function RetrospectPage() {
           <div className="mt-[16px] flex flex-col gap-[12px]">
             {wrongNotes === null && !wrongError && <Skeleton className="h-[92px] rounded-card" />}
             {wrongNotes?.map((note) => (
-              <WrongNoteRow key={note.submissionId} note={note} />
+              <WrongNoteRow key={note.submissionId} note={note} closed={openProblemIds?.has(note.problemId) === false} />
             ))}
             {wrongNotes?.length === 0 && !wrongError && (
               <div className="flex min-h-[200px] items-center justify-center rounded-card bg-surface text-[15px] text-muted shadow-card">틀린 문제가 아직 없어요.</div>

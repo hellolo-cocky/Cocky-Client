@@ -1,4 +1,3 @@
-import axios from 'axios'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
@@ -7,12 +6,10 @@ import DayCard from '../components/schedule/DayCard'
 import Skeleton from '../components/ui/Skeleton'
 import LevelPill from '../components/ui/LevelPill'
 import PageHeading from '../components/ui/PageHeading'
+import { isNoOpenRound } from '../lib/round'
 import { toLevel, type ProblemLevel } from '../lib/problem'
-import { buildWeek, formatRoundMoment, weekOfMonthLabel } from '../lib/schedule'
+import { buildWeek, formatRoundMoment, isSundayInKorea, weekOfMonthLabel } from '../lib/schedule'
 import type { CurrentRound, ProblemSummary, Topic } from '../api/types'
-
-// 문제 생성에 실패한 날에는 서버가 404를 돌려준다
-const isNotFound = (cause: unknown) => axios.isAxiosError(cause) && cause.response?.status === 404
 
 const levels: ProblemLevel[] = ['Bronze', 'Normal', 'Gold']
 
@@ -23,6 +20,7 @@ export default function SchedulePage() {
   const [problems, setProblems] = useState<ProblemSummary[] | undefined>(undefined)
   const [topic, setTopic] = useState<Topic | null>(null)
   const [loadError, setLoadError] = useState('')
+  const restDay = isSundayInKorea()
 
   const now = useMemo(() => new Date(), [])
   const week = useMemo(() => buildWeek(now), [now])
@@ -36,7 +34,7 @@ export default function SchedulePage() {
       })
       .catch((cause) => {
         if (!active) return
-        if (isNotFound(cause)) setRound(null)
+        if (isNoOpenRound(cause)) setRound(null)
         else setLoadError(getApiErrorMessage(cause, '일정을 불러오지 못했어요.'))
       })
 
@@ -47,7 +45,7 @@ export default function SchedulePage() {
       })
       .catch((cause) => {
         if (!active) return
-        if (isNotFound(cause)) setProblems([])
+        if (isNoOpenRound(cause)) setProblems([])
         else setLoadError(getApiErrorMessage(cause, '회차 문제를 불러오지 못했어요.'))
       })
 
@@ -69,9 +67,9 @@ export default function SchedulePage() {
     return result
   }, [problems])
 
-  const loading = (round === undefined || problems === undefined) && !loadError
+  const loading = (round === undefined || problems === undefined) && !loadError && !restDay
   // 월~토인데 열린 회차나 문제가 없는 경우
-  const generationFailed = !loading && !loadError && now.getDay() !== 0 && !round?.isSunday && (round === null || problems?.length === 0)
+  const generationFailed = !loading && !loadError && !restDay && (round === null || problems?.length === 0)
 
   return (
     <div className="pt-[8px]">
@@ -88,7 +86,7 @@ export default function SchedulePage() {
         </div>
       )}
 
-      {loadError && (
+      {loadError && !restDay && (
         <div className="mt-[20px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
           <span aria-hidden="true">💡</span> {loadError}
         </div>
@@ -125,7 +123,7 @@ export default function SchedulePage() {
             <section className="mt-[20px] flex flex-col gap-[24px] rounded-card bg-surface px-[20px] py-[24px] shadow-card sm:px-[30px] sm:py-[30px] lg:flex-row lg:items-center lg:gap-0">
               <div>
                 <span className="text-[14px] text-muted">지금 열린 회차</span>
-                {loadError ? (
+                {loadError && !restDay ? (
                   <p className="mt-[8px] text-[14px] text-muted">회차 정보를 불러오지 못했어요.</p>
                 ) : loading ? (
                   <>
@@ -135,10 +133,10 @@ export default function SchedulePage() {
                 ) : (
                   <>
                     <h2 className="mt-[8px] text-[20px] font-bold text-ink sm:text-[24px]">
-                      {round ? `${round.roundId}회차` : '회차 정보 없음'} · 문제 {problems?.length ?? 0}개
+                      {restDay ? '오늘은 쉬는 날이에요' : `${round ? `${round.roundId}회차` : '회차 정보 없음'} · 문제 ${problems?.length ?? 0}개`}
                     </h2>
                     <p className="mt-[10px] text-[14px] text-muted">
-                      {round ? `${formatRoundMoment(round.openAt)} 공개 → ${formatRoundMoment(round.closeAt)} 마감` : '열린 회차가 없어요.'}
+                      {round ? `${formatRoundMoment(round.openAt)} 공개 → ${formatRoundMoment(round.closeAt)} 마감` : restDay ? '월요일 0시에 새 회차가 열려요.' : '열린 회차가 없어요.'}
                     </p>
                   </>
                 )}

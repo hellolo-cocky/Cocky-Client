@@ -13,7 +13,13 @@ export type ProblemListRowItem = {
   accuracy?: number
 }
 
-export default function ProblemListRow({ problem }: { problem: ProblemListRowItem }) {
+type ProblemListRowProps = {
+  problem: ProblemListRowItem
+  /** 이번 회차 문제인지. 아직 모르면 표시하지 않는다. */
+  open?: boolean
+}
+
+export default function ProblemListRow({ problem, open }: ProblemListRowProps) {
   return (
     <article className="flex w-full items-center gap-[12px] rounded-card bg-surface px-[18px] py-[16px] shadow-card sm:px-[28px] xl:h-[80px] xl:gap-0 xl:py-0">
       <div className="min-w-0 flex-1">
@@ -21,6 +27,7 @@ export default function ProblemListRow({ problem }: { problem: ProblemListRowIte
           {problem.id}번 {problem.title}
         </h3>
         <div className="mt-[8px] flex flex-wrap gap-[6px]">
+          {open !== undefined && <Pill tone={open ? 'success' : undefined}>{open ? '오늘' : '마감'}</Pill>}
           {problem.tags.slice(0, 3).map((tag) => (
             <Pill key={tag}>{tag}</Pill>
           ))}

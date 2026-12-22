@@ -111,7 +111,7 @@ export default function SundayPage() {
   const pageItems = submissions.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE)
 
   const mine = user ? entries?.find((entry) => entry.userId === user.id) : undefined
-  const rest = entries?.filter((entry) => entry.rank > 3) ?? []
+  const rest = entries?.slice(3) ?? []
   const weeklySolved = useMemo(() => {
     if (mine?.solvedCount !== undefined) return mine.solvedCount
     const solved = new Set<number>()
@@ -150,7 +150,7 @@ export default function SundayPage() {
               <Podium entries={entries} failed={Boolean(error)} />
 
               <section className="mt-[18px] rounded-card bg-surface px-[18px] py-[18px] shadow-card">
-                <h2 className="px-[12px] pb-[14px] text-[13px] text-subtle">4위부터</h2>
+                <h2 className="px-[12px] pb-[14px] text-[13px] text-subtle">{rest[0]?.rank ?? 4}위부터</h2>
                 <ul className="flex flex-col">
                   {rest.map((entry) => {
                     const isMine = entry.userId === user?.id

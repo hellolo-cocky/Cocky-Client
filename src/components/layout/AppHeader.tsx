@@ -16,7 +16,7 @@ function isNavActive(matches: string[], pathname: string) {
 }
 
 export default function AppHeader() {
-  const { user, loading, signOut } = useAuth()
+  const { user, loading, unavailable, refresh, signOut } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -99,10 +99,10 @@ export default function AppHeader() {
           ) : (
             <button
               type="button"
-              onClick={() => navigate('/login')}
+              onClick={() => (unavailable ? void refresh() : navigate('/login'))}
               className="h-[34px] rounded-[8px] bg-brand px-[10px] text-[13px] font-semibold whitespace-nowrap text-white sm:px-[16px] transition-colors hover:bg-brand/90"
             >
-              로그인
+              {unavailable ? '다시 시도' : '로그인'}
             </button>
           )}
         </div>
