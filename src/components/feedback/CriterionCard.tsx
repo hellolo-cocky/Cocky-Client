@@ -12,7 +12,7 @@ export default function CriterionCard({ title, score, description }: { title: st
           <span className="ml-[6px] text-[13px] font-bold text-subtle">/ {AI_CRITERION_MAX}</span>
         </strong>
       </div>
-      {description && <p className="mt-[11px] text-[14px] leading-[17px] text-muted">{description}</p>}
+      {description && <p className="mt-[11px] text-[14px] leading-[1.6] text-muted">{description}</p>}
       <div className="mt-[17px] h-[6px] w-full overflow-hidden rounded-full bg-pill">
         <div className="h-full rounded-full bg-brand" style={{ width: `${ratio}%` }} />
       </div>

@@ -6,7 +6,7 @@ import CriterionCard from '../components/feedback/CriterionCard'
 import SundayNotice from '../components/sunday/SundayNotice'
 import Pill from '../components/ui/Pill'
 import { useSundayMode } from '../hooks/useSundayMode'
-import { AI_SCORE_MAX, splitFeedbackComment } from '../lib/feedback'
+import { AI_SCORE_MAX, CRITERIA, splitFeedbackComment, type CriterionKey } from '../lib/feedback'
 import { scoreRule } from '../lib/judge'
 import { toLevel } from '../lib/problem'
 import { languageLabel } from '../lib/language'
@@ -75,6 +75,12 @@ export default function FeedbackPage() {
   }, [loadFeedback])
 
   const parsed = useMemo(() => splitFeedbackComment(feedback?.comment), [feedback])
+
+  const scoreOf: Record<CriterionKey, number | null> = {
+    timeComplexity: feedback?.timeComplexityScore ?? null,
+    readability: feedback?.readabilityScore ?? null,
+    originality: feedback?.originalityScore ?? null,
+  }
 
   const totalScore = useMemo(() => {
     if (!feedback) return null
@@ -161,9 +167,9 @@ export default function FeedbackPage() {
         <div className="flex min-w-0 flex-1 flex-col gap-[12px]">
           {state === 'ready' && feedback && (
             <>
-              <CriterionCard title="시간복잡도 효율" score={feedback.timeComplexityScore} />
-              <CriterionCard title="코드 가독성" score={feedback.readabilityScore} />
-              <CriterionCard title="풀이 독창성" score={feedback.originalityScore} />
+              {(Object.keys(CRITERIA) as CriterionKey[]).map((k) => (
+                <CriterionCard key={k} title={CRITERIA[k]} score={scoreOf[k]} description={parsed.reasons[k]} />
+              ))}
 
               {parsed.suggestedCode && (
                 <section className="rounded-card bg-[#111827] px-[28px] py-[24px]">
