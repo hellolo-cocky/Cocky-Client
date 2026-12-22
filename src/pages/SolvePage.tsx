@@ -8,7 +8,7 @@ import CodeEditor from '../components/solve/CodeEditor'
 import JudgeFailDialog from '../components/solve/JudgeFailDialog'
 import RunConsole, { type RunLine } from '../components/solve/RunConsole'
 import SolveTopBar from '../components/solve/SolveTopBar'
-import { sourceFileName } from '../lib/judge'
+import { normalizeOutput, sourceFileName } from '../lib/judge'
 import { toLevel } from '../lib/problem'
 import { isExampleSection, parseProblemContent } from '../lib/problemContent'
 import { useSundayMode } from '../hooks/useSundayMode'
@@ -134,21 +134,23 @@ function SolveScreen() {
     setLines([])
     try {
       const result = await submissionsApi.run({ language, code, stdin })
-      const stdout = result.stdout?.trim() ?? ''
+      const stdout = normalizeOutput(result.stdout ?? '')
+      const crashed = result.status === 'CE' || result.status === 'RE' || result.status === 'TLE'
       const compare = example !== null && stdin.trim() === example.input.trim()
-      const passed = compare && stdout === example.output.trim()
+      // 예제를 읽을 때 첫 줄의 앞 공백이 지워지므로(#98) 비교할 때도 맨 앞 공백은 무시한다.
+      const passed = compare && !crashed && stdout.trimStart() === normalizeOutput(example.output).trimStart()
       const next: RunLine[] = []
-      if (result.compileOutput) next.push({ tone: 'danger', text: `컴파일 메시지 ${result.compileOutput.trim()}` })
-      if (result.stderr) next.push({ tone: 'danger', text: `표준 에러 ${result.stderr.trim()}` })
+      if (result.compileOutput) next.push({ tone: 'danger', text: `컴파일 메시지\n${result.compileOutput.trim()}` })
+      if (result.stderr) next.push({ tone: 'danger', text: `표준 에러\n${result.stderr.trim()}` })
+      if (result.status === 'CE') next.push({ tone: 'danger', text: '컴파일 에러' })
+      if (result.status === 'RE') next.push({ tone: 'danger', text: '런타임 에러 (메모리 초과일 수도 있어요)' })
       if (result.status === 'TLE') next.push({ tone: 'danger', text: '시간 초과' })
-      if (compare) {
-        next.push({
-          tone: passed ? 'success' : 'danger',
-          text: `${passed ? '✓' : '✗'} 예제 1 ${passed ? '통과' : '실패'}   입력 ${example.input.replace(/\n/g, ' ')} → 출력 ${stdout || '(없음)'}`,
-        })
-        if (!passed) next.push({ tone: 'muted', text: `기대한 출력 ${example.output.replace(/\n/g, ' ')}` })
-      } else {
-        next.push({ tone: 'muted', text: `출력 ${stdout || '(없음)'}` })
+      if (compare) next.push({ tone: passed ? 'success' : 'danger', text: passed ? '✓ 예제 1 통과' : '✗ 예제 1 실패' })
+      // 컴파일이 안 되면 실행한 적이 없으니 출력을 보여주지 않는다.
+      if (result.status !== 'CE') {
+        if (compare) next.push({ tone: 'muted', text: `입력\n${example.input}` })
+        next.push({ tone: 'muted', text: `출력\n${stdout || '(없음)'}` })
+        if (compare && !passed) next.push({ tone: 'muted', text: `기대한 출력\n${example.output}` })
       }
       if (typeof result.timeMs === 'number') next.push({ tone: 'muted', text: `실행 시간 ${result.timeMs} ms` })
       setLines(next)

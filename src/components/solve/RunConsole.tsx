@@ -15,7 +15,7 @@ export default function RunConsole({ lines, running }: { lines: RunLine[]; runni
         {!running && lines.length === 0 && <p className="font-mono text-[13px] text-[#64718c]">테스트 실행을 누르면 입력값으로 코드를 돌려봐요.</p>}
         {!running &&
           lines.map((line, index) => (
-            <p key={index} className={`font-mono text-[13px] ${toneClass[line.tone]}`}>
+            <p key={index} className={`font-mono text-[13px] break-words whitespace-pre-wrap ${toneClass[line.tone]}`}>
               {line.text}
             </p>
           ))}
