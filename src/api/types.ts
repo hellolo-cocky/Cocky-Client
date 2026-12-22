@@ -12,6 +12,8 @@ export type ProblemSummary = {
   title: string
   language: Language
   difficulty: Difficulty
+  acceptanceRate?: number | null
+  submissionCount?: number
 }
 
 export type ProblemListItem = ProblemSummary & { tags: string[] }
@@ -21,8 +23,6 @@ export type ProblemDetail = ProblemSummary & {
   tags?: string[]
   timeLimitMs?: number
   memoryLimitMb?: number
-  acceptanceRate?: number | null
-  submissionCount?: number
   acceptedUserCount?: number
   attemptedUserCount?: number
 }

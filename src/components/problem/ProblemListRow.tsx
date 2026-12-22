@@ -30,12 +30,10 @@ export default function ProblemListRow({ problem }: { problem: ProblemListRowIte
 
       <LevelLabel level={problem.level} className="w-[72px] shrink-0 text-center sm:w-[120px]" />
 
-      {problem.accuracy !== undefined && (
-        <div className="hidden w-[120px] shrink-0 lg:block">
-          <span className="block text-[12px] font-medium text-subtle">정답률</span>
-          <strong className="text-[17px] font-bold text-ink">{problem.accuracy.toFixed(1)}%</strong>
-        </div>
-      )}
+      <div className="hidden w-[120px] shrink-0 lg:block">
+        <span className="block text-[12px] font-medium text-subtle">정답률</span>
+        <strong className="text-[17px] font-bold text-ink">{problem.accuracy === undefined ? '—' : `${problem.accuracy.toFixed(1)}%`}</strong>
+      </div>
 
       <Link
         to={`/problems/${problem.id}`}
