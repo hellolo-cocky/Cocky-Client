@@ -14,7 +14,7 @@ export type WrongNote = {
   solved: boolean
 }
 
-export default function WrongNoteRow({ note }: { note: WrongNote }) {
+export default function WrongNoteRow({ note, closed }: { note: WrongNote; closed: boolean }) {
   return (
     <article className="flex flex-wrap items-center gap-y-[12px] rounded-card bg-surface px-[18px] py-[18px] shadow-card sm:flex-nowrap sm:px-[26px] sm:py-[22px]">
       <div className="flex shrink-0 flex-row items-center gap-[8px] sm:w-[110px] sm:flex-col sm:items-start">
@@ -26,17 +26,21 @@ export default function WrongNoteRow({ note }: { note: WrongNote }) {
         <h3 className="text-[17px] font-bold text-ink">
           {note.problemId}번 {note.problemTitle}
         </h3>
-        <p className="mt-[8px] truncate text-[14px] text-muted">{note.solved ? '다시 풀어서 맞혔어요.' : '아직 다시 풀지 않았어요.'}</p>
+        <p className="mt-[8px] truncate text-[14px] text-muted">{note.solved ? '다시 풀어서 맞혔어요.' : closed ? '마감된 문제예요. 테스트 실행만 할 수 있어요.' : '아직 다시 풀지 않았어요.'}</p>
       </div>
+
+      <Link to={`/submissions/${note.submissionId}`} className="mr-[10px] h-[40px] shrink-0 rounded-control border border-line px-[16px] text-[14px] leading-[38px] font-bold text-ink">
+        내 제출 보기
+      </Link>
 
       {note.solved ? (
         <span className="shrink-0 rounded-chip bg-success-soft px-[14px] py-[8px] text-[13px] font-bold text-success">✓ 해결함</span>
       ) : (
         <Link
           to={`/problems/${note.problemId}/solve`}
-          className="h-[40px] shrink-0 rounded-control bg-brand px-[18px] text-[14px] leading-[40px] font-bold text-white"
+          className={`h-[40px] shrink-0 rounded-control px-[18px] text-[14px] leading-[40px] font-bold ${closed ? 'bg-pill text-ink' : 'bg-brand text-white'}`}
         >
-          다시 풀기
+          {closed ? '연습하기' : '다시 풀기'}
         </Link>
       )}
     </article>

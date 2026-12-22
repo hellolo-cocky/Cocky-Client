@@ -1,22 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, type Location } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { authApi } from '../api/services'
 import { useAuth } from '../auth/useAuth'
+import { readReturnPath, saveReturnPath } from '../lib/returnPath'
 
 const OAUTH_STATE_KEY = 'cocky.datagsm.oauthState'
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { refresh, isAuthenticated } = useAuth()
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   const oauthHandledRef = useRef(false)
 
+  // DataGSM에 다녀오면 router state가 사라져서 미리 저장한다. 돌아온 요청(code·error)이면 저장해 둔 값을 유지한다.
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    if (params.has('code') || params.has('error')) return
+    const from = (location.state as { from?: Location } | null)?.from
+    saveReturnPath(from ? `${from.pathname}${from.search}${from.hash}` : null)
+  }, [location])
+
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/', { replace: true })
+      navigate(readReturnPath(), { replace: true })
     }
   }, [isAuthenticated, navigate])
 
@@ -39,7 +49,7 @@ export default function LoginPage() {
     const savedState = sessionStorage.getItem(OAUTH_STATE_KEY)
     sessionStorage.removeItem(OAUTH_STATE_KEY)
     window.history.replaceState({}, '', '/login')
-    if (savedState && receivedState !== savedState) {
+    if (!savedState || receivedState !== savedState) {
       setError('인증 상태가 일치하지 않아요. 다시 로그인해 주세요.')
       return
     }
@@ -48,7 +58,7 @@ export default function LoginPage() {
     authApi
       .signIn(code)
       .then(() => refresh())
-      .then(() => navigate('/', { replace: true }))
+      .then(() => navigate(readReturnPath(), { replace: true }))
       .catch((err) => {
         setError(getApiErrorMessage(err, '로그인하지 못했어요. 잠시 후 다시 시도해 주세요.'))
       })
@@ -74,7 +84,7 @@ export default function LoginPage() {
       {/* 왼쪽: 다크 패널 (코드 에디터 느낌) */}
       <section className="hidden lg:flex lg:w-[480px] lg:shrink-0 lg:flex-col lg:justify-between lg:bg-[#0f1117] lg:px-[48px] lg:py-[48px]">
         <div className="flex items-center gap-[10px]">
-          <img src="/assets/cocky-logo.png" alt="" className="size-[28px] rounded-[8px] object-cover" />
+          <img src="/images/cocky-logo.webp" alt="" className="size-[28px] rounded-[8px] object-cover" />
           <span className="text-[16px] font-bold text-white/90">Cocky</span>
         </div>
 
@@ -107,7 +117,7 @@ export default function LoginPage() {
       {/* 오른쪽: 로그인 영역 */}
       <section className="flex flex-1 flex-col items-center justify-center bg-white px-[24px]">
         <div className="flex w-full max-w-[380px] flex-col items-center">
-          <img src="/assets/cocky-logo.png" alt="" className="size-[64px] rounded-[16px] object-cover shadow-sm" />
+          <img src="/images/cocky-logo.webp" alt="" className="size-[64px] rounded-[16px] object-cover shadow-sm" />
           <h1 className="mt-[20px] text-[28px] font-extrabold tracking-tight text-ink">Cocky</h1>
           <p className="mt-[6px] text-[14px] text-muted lg:hidden">GSM 학생을 위한 코딩 연습장</p>
 

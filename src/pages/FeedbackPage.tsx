@@ -5,6 +5,7 @@ import { submissionsApi } from '../api/services'
 import CriterionCard from '../components/feedback/CriterionCard'
 import SundayNotice from '../components/sunday/SundayNotice'
 import Pill from '../components/ui/Pill'
+import { useOpenProblemIds } from '../hooks/useOpenProblemIds'
 import { useSundayMode } from '../hooks/useSundayMode'
 import { AI_SCORE_MAX, splitFeedbackComment } from '../lib/feedback'
 import { scoreRule } from '../lib/judge'
@@ -14,7 +15,7 @@ import { verdictLabel } from '../lib/verdict'
 import type { SubmissionDetail } from '../api/types'
 
 type AiFeedback = { timeComplexityScore: number; readabilityScore: number; originalityScore: number; comment: string }
-type FeedbackState = 'loading' | 'ready' | 'pending' | 'failed'
+type FeedbackState = 'loading' | 'ready' | 'failed' | 'loadError'
 
 export default function FeedbackPage() {
   const { submissionId } = useParams()
@@ -23,6 +24,7 @@ export default function FeedbackPage() {
   const [feedback, setFeedback] = useState<AiFeedback | null>(null)
   const [state, setState] = useState<FeedbackState>('loading')
   const isSunday = useSundayMode()
+  const openProblemIds = useOpenProblemIds()
   const requestTokenRef = useRef(0)
   const [error, setError] = useState('')
 
@@ -59,14 +61,15 @@ export default function FeedbackPage() {
     try {
       const data = await submissionsApi.feedback(id)
       if (requestTokenRef.current !== token) return
+      // 피드백은 제출할 때 서버가 바로 만들기 때문에, 비어 있으면 생성에 실패한 것이다.
       if (!data) {
-        setState('pending')
+        setState('failed')
         return
       }
       setFeedback(data)
       setState('ready')
     } catch {
-      if (requestTokenRef.current === token) setState('failed')
+      if (requestTokenRef.current === token) setState('loadError')
     }
   }, [id, valid])
 
@@ -92,6 +95,7 @@ export default function FeedbackPage() {
   if (!submission) return <p className="pt-[40px] text-[15px] text-muted">제출 정보를 불러오는 중이에요.</p>
 
   const accepted = submission.verdict === 'AC'
+  const closed = openProblemIds?.has(submission.problemId) === false
   const baseScore = submission.aiScore === null ? submission.score : submission.score - submission.aiScore
   const baseMax = scoreRule[toLevel(submission.difficulty)].base
 
@@ -180,17 +184,18 @@ export default function FeedbackPage() {
             </section>
           )}
 
-          {state !== 'loading' && state !== 'ready' && (
+          {(state === 'failed' || state === 'loadError') && (
             <section className="flex min-h-[380px] flex-col items-center justify-center rounded-card bg-surface px-[40px] py-[60px] text-center shadow-card">
-              <span
-                className={`flex size-[58px] items-center justify-center rounded-full text-[22px] font-bold ${state === 'pending' ? 'bg-brand-soft text-brand' : 'bg-danger-soft text-danger'}`}
-                aria-hidden="true"
-              >
-                {state === 'pending' ? '…' : '!'}
+              <span className="flex size-[58px] items-center justify-center rounded-full bg-danger-soft text-[22px] font-bold text-danger" aria-hidden="true">
+                !
               </span>
-              <h2 className="mt-[22px] text-[19px] font-bold text-ink">{state === 'pending' ? 'AI 피드백을 만들고 있어요' : 'AI 피드백을 만들지 못했어요'}</h2>
+              <h2 className="mt-[22px] text-[19px] font-bold text-ink">{state === 'failed' ? 'AI 피드백을 만들지 못했어요' : 'AI 피드백을 불러오지 못했어요'}</h2>
               <p className="mt-[11px] text-[14px] leading-[18px] text-muted">
-                {state === 'pending' ? '조금만 기다렸다가 다시 확인해 주세요.' : '채점 결과는 저장됐어요. 피드백은 잠시 후 다시 만들 수 있어요.'}
+                {state === 'loadError'
+                  ? '잠시 후 다시 시도해 주세요.'
+                  : closed
+                    ? '채점 결과는 저장됐어요. 마감된 문제라 다시 제출할 수 없어요.'
+                    : '채점 결과는 저장됐어요. 다시 제출하면 AI 피드백을 받을 수 있어요.'}
               </p>
 
               <div className="mt-[26px] flex gap-[12px]">
@@ -201,9 +206,15 @@ export default function FeedbackPage() {
                 >
                   결과만 보기
                 </button>
-                <button type="button" onClick={() => void loadFeedback()} className="h-[46px] rounded-control bg-brand px-[22px] text-[15px] font-bold text-white">
-                  {state === 'pending' ? '다시 확인' : '다시 생성'}
-                </button>
+                {!(closed && state === 'failed') && (
+                  <button
+                    type="button"
+                    onClick={() => (state === 'failed' ? navigate(`/problems/${submission.problemId}/solve`) : void loadFeedback())}
+                    className="h-[46px] rounded-control bg-brand px-[22px] text-[15px] font-bold text-white"
+                  >
+                    {state === 'failed' ? '다시 제출' : '다시 시도'}
+                  </button>
+                )}
               </div>
 
               {state === 'failed' && <p className="mt-[20px] text-[12px] text-subtle">여러 번 실패하면 관리자에게 알려 주세요.</p>}

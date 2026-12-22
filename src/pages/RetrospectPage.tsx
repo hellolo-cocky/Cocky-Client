@@ -6,6 +6,7 @@ import WrongNoteRow, { type WrongNote } from '../components/retrospect/WrongNote
 import PageHeading from '../components/ui/PageHeading'
 import Pagination from '../components/ui/Pagination'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
+import { useOpenProblemIds } from '../hooks/useOpenProblemIds'
 import { toLevel } from '../lib/problem'
 import { toIsoOffset } from '../lib/datetime'
 import { WEEKLY_GOAL, startOfWeek } from '../lib/schedule'
@@ -42,6 +43,7 @@ export default function RetrospectPage() {
   const [wrongPage, setWrongPage] = useState(0)
   const [wrongError, setWrongError] = useState('')
   const [error, setError] = useState('')
+  const openProblemIds = useOpenProblemIds()
 
   const now = useMemo(() => new Date(), [])
   const weekStart = useMemo(() => startOfWeek(now), [now])
@@ -212,7 +214,7 @@ export default function RetrospectPage() {
 
           <div className="mt-[16px] flex flex-col gap-[12px]">
             {wrongNotes.map((note) => (
-              <WrongNoteRow key={note.submissionId} note={note} />
+              <WrongNoteRow key={note.submissionId} note={note} closed={openProblemIds?.has(note.problemId) === false} />
             ))}
             {wrongNotes.length === 0 && !wrongError && (
               <div className="flex min-h-[200px] items-center justify-center rounded-card bg-surface text-[15px] text-muted shadow-card">틀린 문제가 아직 없어요.</div>
