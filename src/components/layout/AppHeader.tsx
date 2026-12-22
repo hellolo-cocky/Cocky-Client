@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
+import { learningApi } from '../../api/services'
 import { departmentLabel } from '../../lib/department'
 
 const navItems = [
@@ -16,11 +17,28 @@ function isNavActive(matches: string[], pathname: string) {
 }
 
 export default function AppHeader() {
-  const { user, loading, signOut } = useAuth()
+  const { user, loading, signOut, refresh } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const [anonSaving, setAnonSaving] = useState(false)
+  const [anonNickname, setAnonNickname] = useState<string | null>(null)
+  const [anonError, setAnonError] = useState(false)
+
+  const toggleAnonymous = async (next: boolean) => {
+    setAnonSaving(true)
+    setAnonError(false)
+    try {
+      const res = await learningApi.setAnonymous(next)
+      setAnonNickname(next ? res?.anonymousNickname ?? null : null)
+      await refresh()
+    } catch {
+      setAnonError(true)
+    } finally {
+      setAnonSaving(false)
+    }
+  }
 
   useEffect(() => {
     if (!menuOpen) return
@@ -73,13 +91,30 @@ export default function AppHeader() {
                 {user.name.slice(-2)}
               </button>
               {menuOpen && (
-                <div className="absolute right-0 top-[44px] w-[180px] rounded-[12px] border border-line bg-white p-[6px] shadow-lg" role="menu">
+                <div className="absolute right-0 top-[44px] w-[220px] rounded-[12px] border border-line bg-white p-[6px] shadow-lg" role="menu">
                   <div className="px-[12px] py-[8px]">
                     <p className="text-[13px] font-semibold text-ink">{user.name}</p>
                     <p className="mt-[2px] text-[12px] text-muted">
                       {user.grade}학년 {user.classNo}반 · {departmentLabel(user.department)}
                     </p>
                   </div>
+                  <div className="my-[4px] h-px bg-line" />
+                  <label className="flex cursor-pointer items-center justify-between gap-[8px] px-[12px] py-[8px] text-[13px] font-medium text-ink">
+                    랭킹에서 익명으로 보이기
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      className="size-[16px] shrink-0 accent-brand"
+                      checked={user.isAnonymousDefault}
+                      disabled={anonSaving}
+                      onChange={(e) => void toggleAnonymous(e.target.checked)}
+                    />
+                  </label>
+                  {anonSaving && <p className="px-[12px] pb-[6px] text-[12px] text-muted">닉네임을 만드는 중이에요…</p>}
+                  {!anonSaving && user.isAnonymousDefault && anonNickname && (
+                    <p className="px-[12px] pb-[6px] text-[12px] text-muted">{anonNickname}로 보여요</p>
+                  )}
+                  {anonError && <p className="px-[12px] pb-[6px] text-[12px] text-red-500">변경하지 못했어요</p>}
                   <div className="my-[4px] h-px bg-line" />
                   <button
                     type="button"
