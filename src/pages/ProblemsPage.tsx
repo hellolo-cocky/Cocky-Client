@@ -43,7 +43,7 @@ const sortParam: Record<SortOption, string> = {
 }
 
 function toRow(item: ProblemListItem): ProblemListRowItem {
-  return { id: item.problemId, title: item.title, level: toLevel(item.difficulty), tags: item.tags ?? [], language: item.language }
+  return { id: item.problemId, title: item.title, level: toLevel(item.difficulty), tags: item.tags ?? [], language: item.language, accuracy: item.acceptanceRate ?? undefined }
 }
 
 export default function ProblemsPage() {
@@ -76,7 +76,7 @@ export default function ProblemsPage() {
       .currentRound()
       .then((round) => {
         if (!active) return
-        setRecommended(round.problems.map((item) => ({ id: item.problemId, title: item.title, level: toLevel(item.difficulty), tags: [], language: item.language })))
+        setRecommended(round.problems.map((item) => ({ id: item.problemId, title: item.title, level: toLevel(item.difficulty), tags: [], language: item.language, accuracy: item.acceptanceRate ?? undefined })))
         setError('')
       })
       .catch((cause) => {

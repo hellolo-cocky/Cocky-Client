@@ -5,6 +5,7 @@ import FeedbackPage from './pages/FeedbackPage'
 import HomePage from './pages/HomePage'
 import JudgeResultPage from './pages/JudgeResultPage'
 import LoginPage from './pages/LoginPage'
+import NotFoundPage from './pages/NotFoundPage'
 import RetrospectPage from './pages/RetrospectPage'
 import ProblemDetailPage from './pages/ProblemDetailPage'
 import ProblemsPage from './pages/ProblemsPage'
@@ -43,7 +44,9 @@ export default function App() {
       </Route>
 
       <Route path="/problems/:problemId/solve" element={<RequireAuth><SolvePage /></RequireAuth>} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route element={<AppLayout />}>
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
     </Routes>
   )
 }

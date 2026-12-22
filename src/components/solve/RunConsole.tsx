@@ -8,11 +8,11 @@ const toneClass: Record<RunLine['tone'], string> = {
 
 export default function RunConsole({ lines, running }: { lines: RunLine[]; running: boolean }) {
   return (
-    <section className="h-[200px] shrink-0 overflow-y-auto border-t border-white/8 bg-[#0f1624] px-[24px] py-[18px]" aria-live="polite">
+    <section className="h-[200px] shrink-0 overflow-y-auto border-t border-white/8 lg:w-1/2 lg:border-l bg-[#0f1624] px-[24px] py-[18px]" aria-live="polite">
       <h2 className="font-mono text-[13px] text-[#8b97ad]">실행 결과</h2>
       <div className="mt-[14px] flex flex-col gap-[8px]">
         {running && <p className="font-mono text-[13px] text-[#8b97ad]">실행 중이에요…</p>}
-        {!running && lines.length === 0 && <p className="font-mono text-[13px] text-[#64718c]">테스트 실행을 누르면 예제로 코드를 돌려봐요.</p>}
+        {!running && lines.length === 0 && <p className="font-mono text-[13px] text-[#64718c]">테스트 실행을 누르면 입력값으로 코드를 돌려봐요.</p>}
         {!running &&
           lines.map((line, index) => (
             <p key={index} className={`font-mono text-[13px] ${toneClass[line.tone]}`}>

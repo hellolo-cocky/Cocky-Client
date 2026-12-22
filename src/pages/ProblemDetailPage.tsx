@@ -141,6 +141,9 @@ export default function ProblemDetailPage() {
     return (
       <div className="mt-[40px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
         <span aria-hidden="true">💡</span> {error}
+        <Link to="/problems" className="ml-auto shrink-0 rounded-control bg-brand px-[16px] py-[9px] font-bold text-white">
+          문제 목록으로
+        </Link>
       </div>
     )
   }
@@ -164,20 +167,20 @@ export default function ProblemDetailPage() {
         ‹ 문제 목록
       </Link>
 
-      <div className="mt-[14px] flex items-start">
-        <div>
+      <div className="mt-[14px] flex flex-col gap-[20px] xl:flex-row xl:items-start xl:gap-[56px]">
+        <div className="min-w-0">
           <LevelPill level={toLevel(problem.difficulty)} />
           <h1 className="mt-[15px] text-[32px] leading-[39px] font-bold text-ink">
             {problem.problemId}번 {problem.title}
           </h1>
-          <div className="mt-[14px] flex gap-[6px]">
+          <div className="mt-[14px] flex flex-wrap gap-[6px]">
             {(problem.tags ?? []).map((tag) => (
               <Pill key={tag}>{tag}</Pill>
             ))}
           </div>
         </div>
 
-        <div className="flex gap-[28px] pt-[12px] xl:ml-auto xl:gap-[56px] xl:pt-[26px]">
+        <div className="flex shrink-0 flex-wrap gap-x-[28px] gap-y-[12px] whitespace-nowrap xl:ml-auto xl:gap-x-[56px] xl:pt-[26px]">
           {stats.map((stat) => (
             <div key={stat.label}>
               <span className="block text-[12px] font-medium text-subtle">{stat.label}</span>
@@ -191,7 +194,7 @@ export default function ProblemDetailPage() {
       <Tabs className="mt-[24px]" items={detailTabs} value={tab} onChange={setTab} />
 
       <div className="mt-[18px] flex flex-col gap-[16px] xl:flex-row xl:items-start">
-        <section className="min-h-[640px] flex-1 rounded-card bg-surface px-[30px] py-[30px] shadow-card">
+        <section className="min-h-[640px] min-w-0 flex-1 rounded-card bg-surface px-[20px] py-[24px] sm:px-[30px] sm:py-[30px] shadow-card">
           {tab === 'problem' ? (
             <div className="flex flex-col gap-[30px]">
               {body.map((node, index) =>
@@ -201,7 +204,7 @@ export default function ProblemDetailPage() {
                     <p className="mt-[12px] text-[15px] leading-[1.8] whitespace-pre-wrap text-ink">{node.items[0].body}</p>
                   </div>
                 ) : (
-                  <div key={`${node.items[0].title}-${index}`} className="grid grid-cols-2 gap-[20px]">
+                  <div key={`${node.items[0].title}-${index}`} className="grid grid-cols-1 gap-[20px] sm:grid-cols-2">
                     {node.items.map((item) => (
                       <ExampleBlock key={item.title} title={item.title} body={item.body} />
                     ))}

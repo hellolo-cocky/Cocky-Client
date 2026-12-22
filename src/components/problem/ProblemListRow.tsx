@@ -20,7 +20,7 @@ export default function ProblemListRow({ problem }: { problem: ProblemListRowIte
         <h3 className="truncate text-[15px] font-bold text-ink sm:text-[17px]">
           {problem.id}번 {problem.title}
         </h3>
-        <div className="mt-[8px] flex gap-[6px]">
+        <div className="mt-[8px] flex flex-wrap gap-[6px]">
           {problem.tags.slice(0, 3).map((tag) => (
             <Pill key={tag}>{tag}</Pill>
           ))}
@@ -28,14 +28,18 @@ export default function ProblemListRow({ problem }: { problem: ProblemListRowIte
         </div>
       </div>
 
-      <LevelLabel level={problem.level} className="w-[72px] shrink-0 text-center sm:w-[120px]" />
+      <div className="w-[72px] shrink-0 text-center sm:w-[120px]">
+        <LevelLabel level={problem.level} />
+        <span className="mt-[2px] block text-[12px] whitespace-nowrap text-muted lg:hidden">
+          <span className="sr-only sm:not-sr-only">정답률 </span>
+          {problem.accuracy === undefined ? '—' : `${problem.accuracy.toFixed(1)}%`}
+        </span>
+      </div>
 
-      {problem.accuracy !== undefined && (
-        <div className="hidden w-[120px] shrink-0 lg:block">
-          <span className="block text-[12px] font-medium text-subtle">정답률</span>
-          <strong className="text-[17px] font-bold text-ink">{problem.accuracy.toFixed(1)}%</strong>
-        </div>
-      )}
+      <div className="hidden w-[120px] shrink-0 lg:block">
+        <span className="block text-[12px] font-medium text-subtle">정답률</span>
+        <strong className="text-[17px] font-bold text-ink">{problem.accuracy === undefined ? '—' : `${problem.accuracy.toFixed(1)}%`}</strong>
+      </div>
 
       <Link
         to={`/problems/${problem.id}`}

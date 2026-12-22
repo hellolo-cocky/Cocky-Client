@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import LevelPill from '../ui/LevelPill'
+import Skeleton from '../ui/Skeleton'
 import type { ProblemLevel } from '../../lib/problem'
 import type { Verdict } from '../../api/types'
 
@@ -18,6 +19,7 @@ export type SolvingProblem = {
 }
 
 type SolvingPanelProps = {
+  loading: boolean
   problem: SolvingProblem | null
   submission: SubmissionView | null
   error: string
@@ -36,13 +38,24 @@ const verdictLabel: Record<Verdict, string> = {
   PENDING: '채점 중',
 }
 
-export default function SolvingPanel({ problem, submission, error, code, onCodeChange, onSubmit, submitting }: SolvingPanelProps) {
+export default function SolvingPanel({ loading, problem, submission, error, code, onCodeChange, onSubmit, submitting }: SolvingPanelProps) {
+  // 코드도 함께 가려서, 불러온 코드가 입력하던 내용을 덮어쓰지 않게 한다.
+  if (loading) {
+    return (
+      <div className="grid w-full grid-cols-1 gap-[16px] sm:grid-cols-2">
+        <Skeleton className="h-[150px] rounded-card" />
+        <Skeleton className="h-[150px] rounded-card" />
+        <Skeleton className="h-[200px] rounded-card sm:col-span-2" />
+      </div>
+    )
+  }
+
   const accepted = submission?.verdict === 'AC'
 
   return (
     <div className="flex w-full flex-col gap-[16px]">
-      <div className="flex gap-[16px]">
-        <article className="h-[150px] min-w-0 flex-1 overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card">
+      <div className="flex flex-col gap-[16px] sm:flex-row">
+        <article className="h-[150px] min-w-0 sm:flex-1 overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card">
           {problem ? (
             <>
               <LevelPill level={problem.level} />
@@ -56,7 +69,7 @@ export default function SolvingPanel({ problem, submission, error, code, onCodeC
           )}
         </article>
 
-        <article className="h-[150px] min-w-0 flex-1 overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card" aria-live="polite">
+        <article className="h-[150px] min-w-0 sm:flex-1 overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card" aria-live="polite">
           <p className="text-[15px] font-medium text-muted">제출 결과</p>
           {submission ? (
             <>

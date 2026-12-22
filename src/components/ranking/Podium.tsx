@@ -16,12 +16,12 @@ const avatarClass: Record<number, string> = {
 
 function PodiumCard({ entry, place }: { entry: RankingEntry | undefined; place: number }) {
   return (
-    <article className={clsx('flex flex-col items-center rounded-card bg-surface px-[24px] pt-[20px] shadow-card', place === 1 ? 'h-[196px]' : 'h-[172px]')}>
+    <article className={clsx('flex flex-col items-center rounded-card bg-surface px-[8px] pt-[20px] sm:px-[24px] shadow-card', place === 1 ? 'h-[196px]' : 'h-[172px]')}>
       <span className={clsx('flex size-[32px] items-center justify-center rounded-full text-[13px] font-bold', badgeClass[place])}>{place}</span>
       <span className={clsx('mt-[12px] flex size-[56px] items-center justify-center rounded-full text-[15px] font-bold', avatarClass[place])}>
         {entry ? initials(entry.nickname) : '—'}
       </span>
-      <strong className="mt-[8px] max-w-full truncate text-[17px] leading-[19px] font-bold text-ink">{entry?.nickname ?? '아직 없어요'}</strong>
+      <strong className="mt-[8px] max-w-full truncate text-[13px] leading-[19px] font-bold text-ink sm:text-[17px]">{entry?.nickname ?? '아직 없어요'}</strong>
       <span className="mt-[3px] text-[14px] leading-[17px] text-muted">{entry ? `${entry.score}점` : '—'}</span>
     </article>
   )
