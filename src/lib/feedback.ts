@@ -22,11 +22,16 @@ export function splitFeedbackComment(comment: string | null | undefined): Feedba
 
   const reasons: FeedbackComment['reasons'] = {}
   const rest: string[] = []
+  let last: CriterionKey | null = null
   for (const line of text.split('\n')) {
     const key = (Object.keys(CRITERIA) as CriterionKey[]).find((k) => line.trim().startsWith(`${CRITERIA[k]}:`))
-    if (key && !reasons[key]) reasons[key] = line.trim().slice(CRITERIA[key].length + 1).trim()
+    if (key && !reasons[key]) {
+      reasons[key] = line.trim().slice(CRITERIA[key].length + 1).trim()
+      last = key
+    } else if (last) reasons[last] += `\n${line}` // 항목 이유는 요약 뒤에만 오므로 이어지는 줄은 직전 항목 것
     else rest.push(line)
   }
+  for (const k of Object.keys(reasons) as CriterionKey[]) reasons[k] = reasons[k]!.trim()
 
   return {
     summary: rest.join('\n').trim(),
