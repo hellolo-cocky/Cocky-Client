@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
-import { getApiErrorMessage } from '../api/client'
+import { getApiErrorMessage, isRetryableSubmitError } from '../api/client'
 import { learningApi, problemsApi, submissionsApi } from '../api/services'
 import AppHeader from '../components/layout/AppHeader'
 import CodeEditor from '../components/solve/CodeEditor'
@@ -40,7 +40,7 @@ function SolveScreen() {
   const [lines, setLines] = useState<RunLine[]>([])
   const [running, setRunning] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useState<{ message: string; retryable: boolean } | null>(null)
   const [loadError, setLoadError] = useState('')
   const [readonly, setReadonly] = useState(false)
 
@@ -170,9 +170,10 @@ function SolveScreen() {
       setLines((previous) => [...previous, { tone: 'success', text: '채점을 마쳤어요' }])
       navigate(`/submissions/${result.submissionId}`)
     } catch (cause) {
-      const message = getApiErrorMessage(cause, '채점 서버가 응답하지 않아요.')
+      const retryable = isRetryableSubmitError(cause)
+      const message = getApiErrorMessage(cause, retryable ? '채점 서버가 응답하지 않아요. 잠시 후 다시 시도해 주세요.' : '제출하지 못했어요.')
       setLines((previous) => [...previous, { tone: 'danger', text: message }])
-      setFailure(`${message}\n잠시 후 다시 제출해 주세요.`)
+      setFailure({ message, retryable })
     } finally {
       setSubmitting(false)
     }
@@ -270,7 +271,15 @@ function SolveScreen() {
         </div>
       </div>
 
-      {failure && <JudgeFailDialog title="채점을 실행할 수 없어요" description={failure} retrying={submitting} onEdit={() => setFailure(null)} onRetry={submit} />}
+      {failure && (
+        <JudgeFailDialog
+          title={failure.retryable ? '채점을 실행할 수 없어요' : '제출할 수 없어요'}
+          description={failure.message}
+          retrying={submitting}
+          onEdit={() => setFailure(null)}
+          onRetry={failure.retryable ? submit : undefined}
+        />
+      )}
     </div>
   )
 }
