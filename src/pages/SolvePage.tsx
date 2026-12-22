@@ -204,7 +204,7 @@ export default function SolvePage() {
           </div>
         </section>
 
-        <div className="flex min-h-0 flex-1 flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <CodeEditor fileName={sourceFileName[language]} value={code} onChange={setCode} disabled={submitting} />
           <RunConsole lines={lines} running={running} />
 
