@@ -99,20 +99,40 @@ api.interceptors.response.use((response) => response, async (error: AxiosError<A
   return Promise.reject(error)
 })
 
+export function getApiErrorCode(error: unknown) {
+  return axios.isAxiosError<ApiError>(error) ? error.response?.data?.code : undefined
+}
+
 export function getApiErrorMessage(error: unknown, fallback = '요청을 처리하지 못했습니다.') {
-  if (axios.isAxiosError<ApiError>(error)) {
-    const code = error.response?.data?.code
-    if (!code) return fallback
-    const messages: Record<string, string> = {
-      INVALID_REQUEST: '요청 값을 확인해주세요.',
-      TOKEN_EXPIRED: '로그인이 만료되었습니다. 다시 로그인해주세요.',
-      TOKEN_INVALID: '로그인 정보를 확인할 수 없습니다. 다시 로그인해주세요.',
-      SIGNUP_NOT_ALLOWED: 'DataGSM 계정의 가입 조건을 확인해주세요.',
-      PROBLEM_NOT_FOUND: '존재하지 않는 문제예요.',
-      SUBMISSION_NOT_FOUND: '제출 기록을 찾을 수 없어요.',
-      OAUTH_CODE_INVALID: '인증 코드가 유효하지 않습니다. 다시 로그인해주세요.',
-    }
-    return messages[code] || `요청 오류 (${code})`
+  const code = getApiErrorCode(error)
+  if (!code) return fallback
+  const messages: Record<string, string> = {
+    INVALID_REQUEST: '요청 값을 확인해주세요.',
+    TOKEN_EXPIRED: '로그인이 만료되었습니다. 다시 로그인해주세요.',
+    TOKEN_INVALID: '로그인 정보를 확인할 수 없습니다. 다시 로그인해주세요.',
+    SIGNUP_NOT_ALLOWED: 'DataGSM 계정의 가입 조건을 확인해주세요.',
+    PROBLEM_NOT_FOUND: '존재하지 않는 문제예요.',
+    SUBMISSION_NOT_FOUND: '제출 기록을 찾을 수 없어요.',
+    OAUTH_CODE_INVALID: '인증 코드가 유효하지 않습니다. 다시 로그인해주세요.',
+    OAUTH_SERVER_ERROR: 'DataGSM 서버에 문제가 있어요. 잠시 후 다시 로그인해 주세요.',
+    ROUND_CLOSED: '마감된 문제예요.',
+    ROUND_NOT_FOUND: '지금 열린 회차가 없어요.',
+    LANGUAGE_MISMATCH: '이 문제는 다른 언어로 제출할 수 없어요.',
+    RATE_LIMIT_EXCEEDED: '요청이 너무 많아요. 1분 뒤에 다시 시도해 주세요.',
+    JUDGE_BUSY: '지금 채점이 몰려 있어요. 잠시 후 다시 시도해 주세요.',
+    JUDGE_EXECUTION_FAILED: '채점 서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.',
+    TEST_CASE_NOT_CONFIGURED: '문제에 오류가 있어 채점할 수 없어요.',
   }
+  if (messages[code]) return messages[code]
+  console.error(`안내 문구가 없는 에러 코드: ${code}`, error)
   return fallback
+}
+
+/** 채점 서버나 연결 문제라서 같은 코드를 다시 제출하면 될 수 있는 실패인지 */
+export function isRetryableSubmitError(error: unknown) {
+  if (!axios.isAxiosError(error)) return false
+  const code = getApiErrorCode(error)
+  if (code === 'JUDGE_BUSY' || code === 'JUDGE_EXECUTION_FAILED') return true
+  if (code === 'TEST_CASE_NOT_CONFIGURED') return false
+  return !error.response || error.response.status >= 500
 }
