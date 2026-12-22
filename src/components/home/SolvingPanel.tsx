@@ -39,19 +39,24 @@ const verdictLabel: Record<Verdict, string> = {
 }
 
 export default function SolvingPanel({ loading, problem, submission, error, code, onCodeChange, onSubmit, submitting }: SolvingPanelProps) {
+  // 코드도 함께 가려서, 불러온 코드가 입력하던 내용을 덮어쓰지 않게 한다.
+  if (loading) {
+    return (
+      <div className="grid w-full grid-cols-1 gap-[16px] sm:grid-cols-2">
+        <Skeleton className="h-[150px] rounded-card" />
+        <Skeleton className="h-[150px] rounded-card" />
+        <Skeleton className="h-[200px] rounded-card sm:col-span-2" />
+      </div>
+    )
+  }
+
   const accepted = submission?.verdict === 'AC'
 
   return (
     <div className="flex w-full flex-col gap-[16px]">
       <div className="flex gap-[16px]">
         <article className="h-[150px] min-w-0 flex-1 overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card">
-          {loading ? (
-            <>
-              <Skeleton className="h-[24px] w-[64px]" />
-              <Skeleton className="mt-[12px] h-[24px] w-3/5" />
-              <Skeleton className="mt-[14px] h-[16px] w-2/5" />
-            </>
-          ) : problem ? (
+          {problem ? (
             <>
               <LevelPill level={problem.level} />
               <h3 className="mt-[8px] truncate text-[22px] font-bold text-ink">
@@ -66,12 +71,7 @@ export default function SolvingPanel({ loading, problem, submission, error, code
 
         <article className="h-[150px] min-w-0 flex-1 overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card" aria-live="polite">
           <p className="text-[15px] font-medium text-muted">제출 결과</p>
-          {loading ? (
-            <>
-              <Skeleton className="mt-[14px] h-[32px] w-[120px]" />
-              <Skeleton className="mt-[16px] h-[16px] w-[64px]" />
-            </>
-          ) : submission ? (
+          {submission ? (
             <>
               <span
                 className={clsx(
