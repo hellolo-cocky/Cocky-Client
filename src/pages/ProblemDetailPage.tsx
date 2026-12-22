@@ -1,3 +1,4 @@
+import { languageLabel } from '../lib/language'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
@@ -220,7 +221,7 @@ export default function ProblemDetailPage() {
               {submissions.map((submission) => (
                 <div key={submission.submissionId} className="flex items-center rounded-control bg-pill px-[18px] py-[14px]">
                   <span className="text-[14px] font-bold text-ink">{verdictLabel(submission.verdict)}</span>
-                  <span className="ml-[14px] text-[13px] text-muted">{submission.language}</span>
+                  <span className="ml-[14px] text-[13px] text-muted">{languageLabel(submission.language)}</span>
                   <span className="ml-auto text-[13px] text-subtle">{new Date(submission.submittedAt).toLocaleString('ko-KR')}</span>
                 </div>
               ))}

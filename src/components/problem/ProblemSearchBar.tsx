@@ -27,7 +27,7 @@ export default function ProblemSearchBar({ keyword, onKeywordChange, onSubmit, l
         </span>
         <input
           className="ml-[10px] h-full flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-subtle"
-          placeholder="문제 제목, 태그, 번호로 검색"
+          placeholder="문제 제목, 번호로 검색"
           aria-label="문제 검색"
           value={keyword}
           onChange={(event) => onKeywordChange(event.target.value)}

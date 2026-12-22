@@ -138,13 +138,6 @@ export default function JudgeResultPage() {
               onClick={() => navigate(`/problems/${submission.problemId}/solve?language=${submission.language}`)}
               className="h-[42px] rounded-control border border-line bg-surface px-[20px] text-[14px] font-bold text-ink"
             >
-              코드 수정
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate(`/problems/${submission.problemId}/solve?language=${submission.language}`)}
-              className="h-[42px] rounded-control border border-line bg-surface px-[20px] text-[14px] font-bold text-ink"
-            >
               다시 제출
             </button>
           </div>

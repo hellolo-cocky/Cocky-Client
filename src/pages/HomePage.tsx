@@ -15,11 +15,11 @@ import RecordPanel, { type RatioSegment } from '../components/home/RecordPanel'
 import SearchFilterCard, { type LevelFilter } from '../components/home/SearchFilterCard'
 import SolvingPanel, { type SolvingProblem, type SubmissionView } from '../components/home/SolvingPanel'
 import { useSundayMode } from '../hooks/useSundayMode'
+import { languageLabel } from '../lib/language'
 import { toLevel } from '../lib/problem'
 import { countStreakDays } from '../lib/streak'
 import { weekdayCounts } from '../lib/weekdays'
 
-const languageLabel: Record<string, string> = { PYTHON: 'Python', C: 'C', JAVA: 'Java' }
 const defaultCode = 'import sys\na, b = map(int, input().split())\nprint(a + b)'
 
 function difficultyFilter(level: LevelFilter) {
@@ -139,7 +139,7 @@ export default function HomePage() {
         id: problem.problemId,
         title: problem.title,
         level: toLevel(problem.difficulty),
-        tags: tagsByProblemId.get(problem.problemId) ?? [languageLabel[problem.language] ?? problem.language],
+        tags: tagsByProblemId.get(problem.problemId) ?? [languageLabel(problem.language)],
       })),
     [round, tagsByProblemId],
   )
@@ -152,7 +152,7 @@ export default function HomePage() {
       id: latestSubmission.problemId,
       title: latestSubmission.problemTitle,
       level: toLevel(latestSubmission.difficulty),
-      description: `${languageLabel[latestSubmission.language] ?? latestSubmission.language}로 마지막에 제출한 문제예요.`,
+      description: `${languageLabel(latestSubmission.language)}로 마지막에 제출한 문제예요.`,
     }
   }, [latestSubmission])
 
@@ -257,7 +257,7 @@ export default function HomePage() {
           title="문제 찾기"
           description={
             <>
-              제목, 태그, 번호로 찾고
+              제목, 번호로 찾고
               <br />
               난이도와 정답률로 걸러보세요.
             </>
@@ -336,7 +336,7 @@ export default function HomePage() {
           title="더 둘러보기"
           description={
             <>
-              학습 로드맵과 랭킹으로
+              출제 일정과 랭킹으로
               <br />
               다음 목표를 정해 보세요.
             </>

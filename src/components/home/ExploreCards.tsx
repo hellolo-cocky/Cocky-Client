@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 
 const cards = [
-  { to: '/schedule', title: '학습 로드맵 보기', description: '부족한 유형만 골라 단계별로', background: 'bg-[#e8f0ff]' },
+  { to: '/schedule', title: '출제 일정 보기', description: '이번 주 공개 일정 확인하기', background: 'bg-[#e8f0ff]' },
   { to: '/ranking', title: '주간 랭킹 확인', description: '친구들과 풀이 기록 비교하기', background: 'bg-[#f0ebff]' },
 ]
 
