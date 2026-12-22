@@ -66,7 +66,9 @@ export default function RetrospectPage() {
       .then((data) => {
         if (active) setFeedback(data)
       })
-      .catch(() => undefined)
+      .catch((cause) => {
+        if (active) setError((prev) => prev || getApiErrorMessage(cause, 'AI 총평을 불러오지 못했어요.'))
+      })
 
     return () => {
       active = false

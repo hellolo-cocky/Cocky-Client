@@ -25,6 +25,7 @@ export default function FeedbackPage() {
   const isSunday = useSundayMode()
   const requestTokenRef = useRef(0)
   const [error, setError] = useState('')
+  const [feedbackError, setFeedbackError] = useState('')
 
   const id = Number(submissionId)
   const valid = Boolean(submissionId) && Number.isInteger(id) && id > 0
@@ -65,8 +66,10 @@ export default function FeedbackPage() {
       }
       setFeedback(data)
       setState('ready')
-    } catch {
-      if (requestTokenRef.current === token) setState('failed')
+    } catch (cause) {
+      if (requestTokenRef.current !== token) return
+      setFeedbackError(getApiErrorMessage(cause, '채점 결과는 저장됐어요. 피드백은 잠시 후 다시 만들 수 있어요.'))
+      setState('failed')
     }
   }, [id, valid])
 
@@ -190,7 +193,7 @@ export default function FeedbackPage() {
               </span>
               <h2 className="mt-[22px] text-[19px] font-bold text-ink">{state === 'pending' ? 'AI 피드백을 만들고 있어요' : 'AI 피드백을 만들지 못했어요'}</h2>
               <p className="mt-[11px] text-[14px] leading-[18px] text-muted">
-                {state === 'pending' ? '조금만 기다렸다가 다시 확인해 주세요.' : '채점 결과는 저장됐어요. 피드백은 잠시 후 다시 만들 수 있어요.'}
+                {state === 'pending' ? '조금만 기다렸다가 다시 확인해 주세요.' : feedbackError}
               </p>
 
               <div className="mt-[26px] flex gap-[12px]">

@@ -53,6 +53,7 @@ export default function HomePage() {
   const [problems, setProblems] = useState<ProblemListItem[]>([])
   const [submissions, setSubmissions] = useState<SubmissionSummary[]>([])
   const [weekly, setWeekly] = useState<PeriodFeedback | null>(null)
+  const [weeklyError, setWeeklyError] = useState('')
   const [rankings, setRankings] = useState<RankingEntry[]>([])
   const [myRanking, setMyRanking] = useState<RankingEntry | null>(null)
 
@@ -71,6 +72,7 @@ export default function HomePage() {
     if (!isActive()) return
     setSubmissions(history.status === 'fulfilled' ? history.value.content : [])
     setWeekly(feedback.status === 'fulfilled' ? feedback.value : null)
+    setWeeklyError(feedback.status === 'rejected' ? getApiErrorMessage(feedback.reason, '총평을 불러오지 못했어요.') : '')
   }, [])
 
   useEffect(() => {
@@ -78,6 +80,7 @@ export default function HomePage() {
       setRound(null)
       setSubmissions([])
       setWeekly(null)
+      setWeeklyError('')
       return
     }
     let active = true
@@ -214,7 +217,7 @@ export default function HomePage() {
         rankings={rankings}
         myRanking={myRanking}
         weekdays={weekdays}
-        lastFeedback={weekly?.aiSummary || null}
+        lastFeedback={weekly?.aiSummary || weeklyError || null}
       />
 
       <div className="mt-[20px]">
