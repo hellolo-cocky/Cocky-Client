@@ -1,4 +1,7 @@
-export type InfoStripItem = { title: string; description: string }
+import Skeleton from '../ui/Skeleton'
+
+/** description이 null이면 아직 불러오는 중이에요. */
+export type InfoStripItem = { title: string; description: string | null }
 
 export default function HomeInfoStrip({ items }: { items: InfoStripItem[] }) {
   return (
@@ -11,7 +14,7 @@ export default function HomeInfoStrip({ items }: { items: InfoStripItem[] }) {
           </span>
           <span>
             <strong className="block text-[16px] font-bold text-ink">{item.title}</strong>
-            <span className="text-[13px] text-muted">{item.description}</span>
+            {item.description === null ? <Skeleton className="mt-[5px] h-[14px] w-[84px]" /> : <span className="text-[13px] text-muted">{item.description}</span>}
           </span>
         </div>
       ))}

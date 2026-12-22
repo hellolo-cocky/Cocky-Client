@@ -15,26 +15,29 @@ const avatarClass: Record<number, string> = {
 }
 
 function PodiumCard({ entry, place }: { entry: RankingEntry | undefined; place: number }) {
+  // 동점이면 자리와 순위가 다를 수 있어서 숫자와 색은 실제 순위를 따른다.
+  const rank = entry?.rank ?? place
+
   return (
-    <article className={clsx('flex flex-col items-center rounded-card bg-surface px-[24px] pt-[20px] shadow-card', place === 1 ? 'h-[196px]' : 'h-[172px]')}>
-      <span className={clsx('flex size-[32px] items-center justify-center rounded-full text-[13px] font-bold', badgeClass[place])}>{place}</span>
-      <span className={clsx('mt-[12px] flex size-[56px] items-center justify-center rounded-full text-[15px] font-bold', avatarClass[place])}>
+    <article className={clsx('flex flex-col items-center rounded-card bg-surface px-[8px] pt-[20px] sm:px-[24px] shadow-card', place === 1 ? 'h-[196px]' : 'h-[172px]')}>
+      <span className={clsx('flex size-[32px] items-center justify-center rounded-full text-[13px] font-bold', badgeClass[rank])}>{rank}</span>
+      <span className={clsx('mt-[12px] flex size-[56px] items-center justify-center rounded-full text-[15px] font-bold', avatarClass[rank])}>
         {entry ? initials(entry.nickname) : '—'}
       </span>
-      <strong className="mt-[8px] max-w-full truncate text-[17px] leading-[19px] font-bold text-ink">{entry?.nickname ?? '아직 없어요'}</strong>
+      <strong className="mt-[8px] max-w-full truncate text-[13px] leading-[19px] font-bold text-ink sm:text-[17px]">{entry?.nickname ?? '아직 없어요'}</strong>
       <span className="mt-[3px] text-[14px] leading-[17px] text-muted">{entry ? formatScore(entry.score) : '—'}</span>
     </article>
   )
 }
 
 export default function Podium({ entries }: { entries: RankingEntry[] }) {
-  const byRank = (rank: number) => entries.find((entry) => entry.rank === rank)
+  const [first, second, third] = entries
 
   return (
     <div className="grid grid-cols-3 items-end gap-[8px] sm:gap-[16px]">
-      <PodiumCard entry={byRank(2)} place={2} />
-      <PodiumCard entry={byRank(1)} place={1} />
-      <PodiumCard entry={byRank(3)} place={3} />
+      <PodiumCard entry={second} place={2} />
+      <PodiumCard entry={first} place={1} />
+      <PodiumCard entry={third} place={3} />
     </div>
   )
 }

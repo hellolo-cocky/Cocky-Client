@@ -18,6 +18,11 @@ export function startOfWeek(base: Date) {
   return date
 }
 
+/** 접속한 기기의 시간대와 상관없이 한국이 일요일인지 */
+export function isSundayInKorea() {
+  return new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', weekday: 'short' }).format(new Date()) === 'Sun'
+}
+
 function sameDay(a: Date, b: Date) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
 }
