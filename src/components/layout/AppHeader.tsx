@@ -35,7 +35,7 @@ export default function AppHeader() {
     <header className="sticky top-0 z-50 h-[56px] w-full border-b border-line bg-white/80 backdrop-blur-xl lg:h-[64px]">
       <div className="relative mx-auto flex h-full max-w-[1280px] items-center gap-[16px] px-[16px] sm:px-[24px] lg:px-[32px]">
         <Link to="/" className="flex shrink-0 items-center gap-[8px]" aria-label="Cocky 홈">
-          <img src="/assets/cocky-logo.png" alt="" className="size-[28px] rounded-[8px] object-cover lg:size-[32px]" />
+          <img src="/images/cocky-logo.webp" alt="" className="size-[28px] rounded-[8px] object-cover lg:size-[32px]" />
           <span className="text-[18px] font-bold text-ink">Cocky</span>
         </Link>
 

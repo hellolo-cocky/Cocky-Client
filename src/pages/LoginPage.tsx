@@ -74,7 +74,7 @@ export default function LoginPage() {
       {/* 왼쪽: 다크 패널 (코드 에디터 느낌) */}
       <section className="hidden lg:flex lg:w-[480px] lg:shrink-0 lg:flex-col lg:justify-between lg:bg-[#0f1117] lg:px-[48px] lg:py-[48px]">
         <div className="flex items-center gap-[10px]">
-          <img src="/assets/cocky-logo.png" alt="" className="size-[28px] rounded-[8px] object-cover" />
+          <img src="/images/cocky-logo.webp" alt="" className="size-[28px] rounded-[8px] object-cover" />
           <span className="text-[16px] font-bold text-white/90">Cocky</span>
         </div>
 
@@ -107,7 +107,7 @@ export default function LoginPage() {
       {/* 오른쪽: 로그인 영역 */}
       <section className="flex flex-1 flex-col items-center justify-center bg-white px-[24px]">
         <div className="flex w-full max-w-[380px] flex-col items-center">
-          <img src="/assets/cocky-logo.png" alt="" className="size-[64px] rounded-[16px] object-cover shadow-sm" />
+          <img src="/images/cocky-logo.webp" alt="" className="size-[64px] rounded-[16px] object-cover shadow-sm" />
           <h1 className="mt-[20px] text-[28px] font-extrabold tracking-tight text-ink">Cocky</h1>
           <p className="mt-[6px] text-[14px] text-muted lg:hidden">GSM 학생을 위한 코딩 연습장</p>
 
