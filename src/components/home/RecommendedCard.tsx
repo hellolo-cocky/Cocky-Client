@@ -18,7 +18,7 @@ export default function RecommendedCard({ problem }: { problem: RecommendedProbl
         <h3 className="mt-[12px] truncate text-[20px] font-bold text-ink">
           {problem.id}번 {problem.title}
         </h3>
-        <p className="mt-[12px] truncate text-[14px] text-muted">{problem.tags.join(' · ') || '태그 없음'}</p>
+        <p className="mt-[12px] truncate text-[14px] text-muted">{problem.tags.join(' · ')}</p>
       </div>
       <div className="absolute inset-x-[28px] bottom-[24px] flex items-center">
         <span className="text-[13px] font-medium text-subtle">정답률</span>
