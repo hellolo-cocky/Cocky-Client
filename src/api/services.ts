@@ -1,4 +1,4 @@
-import { api, tokenStore } from './client'
+import { api, LONG_TIMEOUT, tokenStore } from './client'
 import type {
   AnonymousResult, BestScore, CodeRunResult, CurrentRound, FeedbackPeriod, PeriodFeedback, ProblemDetail, ProblemPage,
   RankingList, RankingScope, PeriodType, RoundProblems, SubmissionDetail, SubmissionPage,
@@ -30,10 +30,10 @@ export const problemsApi = {
 
 export const submissionsApi = {
   submit(request: SubmissionRequest) {
-    return api.post<SubmissionResult>('/submissions', request).then(({ data }) => data)
+    return api.post<SubmissionResult>('/submissions', request, { timeout: LONG_TIMEOUT }).then(({ data }) => data)
   },
   run(request: { language: SubmissionRequest['language']; code: string; stdin?: string }) {
-    return api.post<CodeRunResult>('/run', request).then(({ data }) => data)
+    return api.post<CodeRunResult>('/run', request, { timeout: LONG_TIMEOUT }).then(({ data }) => data)
   },
   history(params: { page?: number; size?: number; problemId?: number; from?: string; to?: string } = {}) {
     const { page = 0, size = 20, problemId, from, to } = params
@@ -71,6 +71,6 @@ export const learningApi = {
   currentTopic: () => api.get<Topic>('/topics/current').then(({ data }) => data),
   nextTopic: () => api.get<Topic>('/topics/next').then(({ data }) => data),
   user: () => api.get<UserMe>('/users/me').then(({ data }) => data),
-  setAnonymous: (anonymousDefault: boolean) => api.patch<AnonymousResult>('/users/me/anonymous', { anonymousDefault }).then(({ data }) => data),
-  periodicFeedback: (period: FeedbackPeriod) => api.get<PeriodFeedback>('/feedback/periodic', { params: { period } }).then(({ data }) => data),
+  setAnonymous: (anonymousDefault: boolean) => api.patch<AnonymousResult>('/users/me/anonymous', { anonymousDefault }, { timeout: LONG_TIMEOUT }).then(({ data }) => data),
+  periodicFeedback: (period: FeedbackPeriod) => api.get<PeriodFeedback>('/feedback/periodic', { params: { period }, timeout: LONG_TIMEOUT }).then(({ data }) => data),
 }

@@ -1,15 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { getApiErrorMessage } from '../api/client'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useAuth } from '../auth/useAuth'
+import { getApiErrorMessage, isRetryableSubmitError } from '../api/client'
 import { learningApi, problemsApi, submissionsApi } from '../api/services'
 import AppHeader from '../components/layout/AppHeader'
+import { closeTime } from '../lib/closeTime'
+import { isNoOpenRound } from '../lib/round'
 import CodeEditor from '../components/solve/CodeEditor'
 import JudgeFailDialog from '../components/solve/JudgeFailDialog'
 import RunConsole, { type RunLine } from '../components/solve/RunConsole'
 import SolveTopBar from '../components/solve/SolveTopBar'
-import { sourceFileName } from '../lib/judge'
+import { normalizeOutput, sourceFileName } from '../lib/judge'
 import { toLevel } from '../lib/problem'
 import { isExampleSection, parseProblemContent } from '../lib/problemContent'
+import { useSundayMode } from '../hooks/useSundayMode'
 import type { Language, ProblemDetail } from '../api/types'
 
 const templates: Record<Language, string> = {
@@ -20,18 +24,31 @@ const templates: Record<Language, string> = {
 
 export default function SolvePage() {
   const { problemId } = useParams()
+  // 문제가 바뀌면 코드·입력 상태를 새로 시작한다.
+  return <SolveScreen key={problemId} />
+}
+
+function SolveScreen() {
+  const { problemId } = useParams()
   const navigate = useNavigate()
   const [problem, setProblem] = useState<ProblemDetail | null>(null)
   const [deadline, setDeadline] = useState<string | null>(null)
+  // 조회에 실패하면 마감인지 알 수 없으므로 막지 않는다.
+  const [roundState, setRoundState] = useState<'checking' | 'checked' | 'unknown'>('checking')
+  const [deadlinePassed, setDeadlinePassed] = useState(false)
   const [language, setLanguage] = useState<Language>('PYTHON')
   const [code, setCode] = useState('')
-  const seededCodeRef = useRef('')
+  const [ready, setReady] = useState(false)
+  const { user } = useAuth()
+  const draftKey = user ? `cocky:draft:${user.id}:${problemId}:${language}` : null
+  const [stdin, setStdin] = useState('')
+  const [stdinEdited, setStdinEdited] = useState(false)
   const [lines, setLines] = useState<RunLine[]>([])
   const [running, setRunning] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useState<{ message: string; retryable: boolean } | null>(null)
   const [loadError, setLoadError] = useState('')
-  const [readonly, setReadonly] = useState(false)
+  const readonly = useSundayMode()
 
   const id = Number(problemId)
 
@@ -64,43 +81,58 @@ export default function SolvePage() {
     Promise.all([learningApi.currentRound(), problemsApi.currentRound()])
       .then(([current, roundProblems]) => {
         if (!active) return
+        setRoundState('checked')
         setDeadline(roundProblems.problems.some((item) => item.problemId === id) ? current.closeAt : null)
-        setReadonly(current.isSunday)
       })
-      .catch(() => undefined)
+      .catch((cause) => {
+        if (active) setRoundState(isNoOpenRound(cause) ? 'checked' : 'unknown')
+      })
     return () => {
       active = false
     }
   }, [id])
 
-  const seedCode = useCallback((next: string) => {
-    setCode((previous) => {
-      if (previous.trim() && previous !== seededCodeRef.current) return previous
-      seededCodeRef.current = next
-      return next
-    })
-  }, [])
-
+  // 풀이 도중 마감 시각이 되면 바로 잠근다.
   useEffect(() => {
-    if (!Number.isInteger(id)) return
+    if (!deadline) return
+    const timer = window.setTimeout(() => setDeadlinePassed(true), Math.max(0, closeTime(deadline) - Date.now()))
+    return () => window.clearTimeout(timer)
+  }, [deadline])
+
+  const closed = roundState === 'checked' && (deadline === null || deadlinePassed)
+
+  // 문제·언어가 정해진 뒤에 임시 저장 → 마지막 제출 코드 → 기본 템플릿 순으로 불러온다.
+  useEffect(() => {
+    if (!problem) return
     let active = true
+    const finish = (next: string) => {
+      if (!active) return
+      setCode(next)
+      setReady(true)
+    }
+    const draft = draftKey ? localStorage.getItem(draftKey) : null
+    if (draft) {
+      finish(draft)
+      return
+    }
     submissionsApi
-      .history({ problemId: id, size: 20 })
+      .history({ problemId: problem.problemId, size: 20 })
       .then((data) => {
         const mine = data.content.find((item) => item.language === language)
-        if (!mine) return null
-        return submissionsApi.detail(mine.submissionId)
+        return mine ? submissionsApi.detail(mine.submissionId) : null
       })
-      .then((detail) => {
-        if (active) seedCode(detail?.code ?? templates[language])
-      })
-      .catch(() => {
-        if (active) seedCode(templates[language])
-      })
+      .then((detail) => finish(detail?.code ?? templates[language]))
+      .catch(() => finish(templates[language]))
     return () => {
       active = false
     }
-  }, [id, language, seedCode])
+  }, [problem, language, draftKey])
+
+  // 입력할 때만 저장해서 불러오기 전에 빈 값으로 덮어쓰는 일이 없게 한다.
+  const editCode = (next: string) => {
+    setCode(next)
+    if (draftKey) localStorage.setItem(draftKey, next)
+  }
 
   const sections = useMemo(() => (problem ? parseProblemContent(problem.content) : []), [problem])
 
@@ -110,25 +142,33 @@ export default function SolvePage() {
     return input && output ? { input: input.body, output: output.body } : null
   }, [sections])
 
+  useEffect(() => {
+    if (!stdinEdited) setStdin(example?.input ?? '')
+  }, [example, stdinEdited])
+
   const runTest = async () => {
-    if (!example) {
-      setLines([{ tone: 'muted', text: '예제가 없어 테스트를 실행할 수 없어요.' }])
-      return
-    }
     setRunning(true)
     setLines([])
     try {
-      const result = await submissionsApi.run({ language, code, stdin: example.input })
-      const stdout = result.stdout?.trim() ?? ''
-      const passed = stdout === example.output.trim()
+      const result = await submissionsApi.run({ language, code, stdin })
+      const stdout = normalizeOutput(result.stdout ?? '')
+      const crashed = result.status === 'CE' || result.status === 'RE' || result.status === 'TLE'
+      const compare = example !== null && stdin.trim() === example.input.trim()
+      // 예제를 읽을 때 첫 줄의 앞 공백이 지워지므로(#98) 비교할 때도 맨 앞 공백은 무시한다.
+      const passed = compare && !crashed && stdout.trimStart() === normalizeOutput(example.output).trimStart()
       const next: RunLine[] = []
-      if (result.compileOutput) next.push({ tone: 'danger', text: `컴파일 메시지 ${result.compileOutput.trim()}` })
-      if (result.stderr) next.push({ tone: 'danger', text: `표준 에러 ${result.stderr.trim()}` })
-      next.push({
-        tone: passed ? 'success' : 'danger',
-        text: `${passed ? '✓' : '✗'} 예제 1 ${passed ? '통과' : '실패'}   입력 ${example.input.replace(/\n/g, ' ')} → 출력 ${stdout || '(없음)'}`,
-      })
-      if (!passed) next.push({ tone: 'muted', text: `기대한 출력 ${example.output.replace(/\n/g, ' ')}` })
+      if (result.compileOutput) next.push({ tone: 'danger', text: `컴파일 메시지\n${result.compileOutput.trim()}` })
+      if (result.stderr) next.push({ tone: 'danger', text: `표준 에러\n${result.stderr.trim()}` })
+      if (result.status === 'CE') next.push({ tone: 'danger', text: '컴파일 에러' })
+      if (result.status === 'RE') next.push({ tone: 'danger', text: '런타임 에러 (메모리 초과일 수도 있어요)' })
+      if (result.status === 'TLE') next.push({ tone: 'danger', text: '시간 초과' })
+      if (compare) next.push({ tone: passed ? 'success' : 'danger', text: passed ? '✓ 예제 1 통과' : '✗ 예제 1 실패' })
+      // 컴파일이 안 되면 실행한 적이 없으니 출력을 보여주지 않는다.
+      if (result.status !== 'CE') {
+        if (compare) next.push({ tone: 'muted', text: `입력\n${example.input}` })
+        next.push({ tone: 'muted', text: `출력\n${stdout || '(없음)'}` })
+        if (compare && !passed) next.push({ tone: 'muted', text: `기대한 출력\n${example.output}` })
+      }
       if (typeof result.timeMs === 'number') next.push({ tone: 'muted', text: `실행 시간 ${result.timeMs} ms` })
       setLines(next)
     } catch (cause) {
@@ -140,21 +180,27 @@ export default function SolvePage() {
 
   const submit = useCallback(async () => {
     if (!problem || readonly) return
+    if (closed) {
+      setFailure(null)
+      return
+    }
     setSubmitting(true)
     setLines([{ tone: 'muted', text: '채점 서버에 코드를 보냈어요' }])
     try {
       const result = await submissionsApi.submit({ problemId: problem.problemId, language, code })
+      if (draftKey) localStorage.removeItem(draftKey)
       setFailure(null)
       setLines((previous) => [...previous, { tone: 'success', text: '채점을 마쳤어요' }])
-      navigate(`/submissions/${result.submissionId}`)
+      navigate(`/submissions/${result.submissionId}`, { state: { passedCount: result.passedCount, totalCount: result.totalCount } })
     } catch (cause) {
-      const message = getApiErrorMessage(cause, '채점 서버가 응답하지 않아요.')
+      const retryable = isRetryableSubmitError(cause)
+      const message = getApiErrorMessage(cause, retryable ? '채점 서버가 응답하지 않아요. 잠시 후 다시 시도해 주세요.' : '제출하지 못했어요.')
       setLines((previous) => [...previous, { tone: 'danger', text: message }])
-      setFailure(`${message}\n잠시 후 다시 제출해 주세요.`)
+      setFailure({ message, retryable })
     } finally {
       setSubmitting(false)
     }
-  }, [code, language, navigate, problem, readonly])
+  }, [closed, code, draftKey, language, navigate, problem, readonly])
 
   if (loadError) {
     return (
@@ -162,6 +208,9 @@ export default function SolvePage() {
         <AppHeader />
         <div className="mx-[20px] mt-[32px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card lg:mx-[60px] lg:mt-[40px]" role="status">
           <span aria-hidden="true">💡</span> {loadError}
+          <Link to="/problems" className="ml-auto shrink-0 rounded-control bg-brand px-[16px] py-[9px] font-bold text-white">
+            문제 목록으로
+          </Link>
         </div>
       </div>
     )
@@ -177,24 +226,25 @@ export default function SolvePage() {
   }
 
   return (
-    <div className="flex h-screen flex-col bg-canvas">
+    <div className="flex min-h-screen flex-col bg-canvas lg:h-screen">
       <AppHeader />
       <SolveTopBar
         problemId={problem.problemId}
         title={problem.title}
         level={toLevel(problem.difficulty)}
         deadline={deadline}
+        closed={closed}
         language={language}
       />
 
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <section className="max-h-[40vh] w-full shrink-0 overflow-y-auto border-b border-line bg-surface px-[20px] py-[20px] lg:max-h-none lg:w-[368px] lg:border-r lg:border-b-0 lg:px-[28px] lg:py-[26px]">
+      <div className="flex flex-col lg:min-h-0 lg:flex-1 lg:flex-row">
+        <section className="w-full shrink-0 border-b border-line bg-surface px-[20px] py-[20px] lg:w-[368px] lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-[28px] lg:py-[26px]">
           <div className="flex flex-col gap-[24px]">
             {sections.map((section) => (
               <div key={section.title}>
                 <h2 className="text-[15px] font-bold text-ink">{section.title}</h2>
                 {isExampleSection(section.title) ? (
-                  <pre className="mt-[10px] rounded-control bg-pill px-[16px] py-[14px] font-mono text-[13px] leading-[1.7] text-ink">{section.body}</pre>
+                  <pre className="mt-[10px] overflow-x-auto rounded-control bg-pill px-[16px] py-[14px] font-mono text-[13px] leading-[1.7] text-ink">{section.body}</pre>
                 ) : (
                   <p className="mt-[10px] text-[14px] leading-[1.7] whitespace-pre-wrap text-muted">{section.body}</p>
                 )}
@@ -204,12 +254,28 @@ export default function SolvePage() {
           </div>
         </section>
 
-        <div className="flex min-h-0 flex-1 flex-col">
-          <CodeEditor fileName={sourceFileName[language]} value={code} onChange={setCode} disabled={submitting} />
-          <RunConsole lines={lines} running={running} />
+        <div className="flex min-w-0 flex-col lg:min-h-0 lg:flex-1">
+          <CodeEditor fileName={sourceFileName[language]} value={code} onChange={editCode} disabled={submitting || !ready} />
+          <div className="flex shrink-0 flex-col lg:flex-row">
+            <label className="flex flex-col gap-[6px] border-t border-white/8 bg-[#0f1624] px-[24px] py-[12px] lg:w-1/2">
+              <span className="font-mono text-[13px] text-[#8b97ad]">직접 입력</span>
+              <textarea
+                value={stdin}
+                onChange={(event) => {
+                  setStdin(event.target.value)
+                  setStdinEdited(true)
+                }}
+                rows={3}
+                spellCheck={false}
+                className="resize-none rounded-control bg-[#111827] lg:flex-1 px-[12px] py-[8px] font-mono text-[13px] text-[#e5ebf5] outline-none"
+              />
+            </label>
+            <RunConsole lines={lines} running={running} />
+          </div>
 
           <div className="flex min-h-[76px] shrink-0 flex-wrap items-center justify-end gap-[12px] border-t border-white/8 bg-[#111827] px-[16px] py-[12px] lg:px-[24px] lg:py-0">
             {readonly && <p className="mr-auto text-[13px] text-[#f2c75c]">일요일에는 제출이 막혀 있어요. 월요일 0시에 다시 열려요.</p>}
+            {closed && !readonly && <p className="mr-auto text-[13px] text-[#f2c75c]">마감된 문제예요. 테스트 실행만 할 수 있어요.</p>}
             <button
               type="button"
               onClick={runTest}
@@ -221,16 +287,24 @@ export default function SolvePage() {
             <button
               type="button"
               onClick={submit}
-              disabled={submitting || readonly || !code.trim()}
+              disabled={submitting || readonly || closed || roundState === 'checking' || !code.trim()}
               className="h-[44px] rounded-control bg-brand px-[26px] text-[14px] font-bold text-white disabled:opacity-50"
             >
-              {submitting ? '제출 중' : readonly ? '제출 잠김' : '제출하기'}
+              {submitting ? '제출 중' : readonly || closed ? '제출 잠김' : '제출하기'}
             </button>
           </div>
         </div>
       </div>
 
-      {failure && <JudgeFailDialog title="채점을 실행할 수 없어요" description={failure} retrying={submitting} onEdit={() => setFailure(null)} onRetry={submit} />}
+      {failure && (
+        <JudgeFailDialog
+          title={failure.retryable ? '채점을 실행할 수 없어요' : '제출할 수 없어요'}
+          description={failure.message}
+          retrying={submitting}
+          onEdit={() => setFailure(null)}
+          onRetry={failure.retryable ? submit : undefined}
+        />
+      )}
     </div>
   )
 }

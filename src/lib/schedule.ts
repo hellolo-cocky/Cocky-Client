@@ -1,3 +1,5 @@
+export const WEEKLY_GOAL = 20
+
 export const weekdayNames = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일']
 
 export type DayKind = 'open' | 'close' | 'rest'
@@ -16,6 +18,11 @@ export function startOfWeek(base: Date) {
   const offset = (date.getDay() + 6) % 7
   date.setDate(date.getDate() - offset)
   return date
+}
+
+/** 접속한 기기의 시간대와 상관없이 한국이 일요일인지 */
+export function isSundayInKorea() {
+  return new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', weekday: 'short' }).format(new Date()) === 'Sun'
 }
 
 function sameDay(a: Date, b: Date) {

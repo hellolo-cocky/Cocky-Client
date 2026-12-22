@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import LevelPill from '../ui/LevelPill'
+import { closeTime } from '../../lib/closeTime'
 import { judgeLanguages } from '../../lib/judge'
 import type { ProblemLevel } from '../../lib/problem'
 import type { Language } from '../../api/types'
@@ -10,11 +11,12 @@ type SolveTopBarProps = {
   title: string
   level: ProblemLevel
   deadline: string | null
+  closed: boolean
   language: Language
 }
 
 function remainText(closeAt: string, now: number) {
-  const left = new Date(closeAt).getTime() - now
+  const left = closeTime(closeAt) - now
   if (Number.isNaN(left) || left <= 0) return '마감되었어요'
   const days = Math.floor(left / 86_400_000)
   const hours = Math.floor((left % 86_400_000) / 3_600_000)
@@ -24,7 +26,7 @@ function remainText(closeAt: string, now: number) {
   return days > 0 ? `마감까지 ${days}일 ${clock}` : `마감까지 ${clock}`
 }
 
-export default function SolveTopBar({ problemId, title, level, deadline, language }: SolveTopBarProps) {
+export default function SolveTopBar({ problemId, title, level, deadline, closed, language }: SolveTopBarProps) {
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
@@ -36,24 +38,28 @@ export default function SolveTopBar({ problemId, title, level, deadline, languag
   const current = judgeLanguages.find((item) => item.value === language) ?? judgeLanguages[0]
 
   return (
-    <div className="relative flex h-[62px] w-full items-center border-b border-line bg-surface px-[28px]">
-      <Link to={`/problems/${problemId}`} className="text-[18px] text-muted" aria-label="문제 상세로 돌아가기">
-        ‹
-      </Link>
-      <LevelPill level={level} className="ml-[18px]" />
-      <h1 className="ml-[14px] text-[17px] font-bold text-ink">
-        {problemId}번 {title}
-      </h1>
+    <div className="flex w-full shrink-0 flex-col gap-[10px] border-b border-line bg-surface px-[16px] py-[10px] sm:h-[62px] sm:flex-row sm:items-center sm:gap-[16px] sm:px-[28px] sm:py-0">
+      <div className="flex min-w-0 items-center sm:flex-1">
+        <Link to={`/problems/${problemId}`} className="shrink-0 text-[18px] text-muted" aria-label="문제 상세로 돌아가기">
+          ‹
+        </Link>
+        <LevelPill level={level} className="ml-[18px] shrink-0" />
+        <h1 className="ml-[14px] min-w-0 flex-1 truncate text-[17px] font-bold text-ink">
+          {problemId}번 {title}
+        </h1>
+      </div>
 
-      {deadline && (
-        <span className="absolute left-1/2 -translate-x-1/2 rounded-full bg-[#fdf3dd] px-[14px] py-[6px] text-[13px] font-bold text-[#a07a1d]">
-          {remainText(deadline, now)}
+      <div className="flex shrink-0 items-center gap-[12px]">
+        {(closed || deadline) && (
+          <span className="shrink-0 rounded-full bg-[#fdf3dd] px-[14px] py-[6px] text-[13px] font-bold whitespace-nowrap text-[#a07a1d] tabular-nums">
+            {closed || !deadline ? '마감된 문제예요' : remainText(deadline, now)}
+          </span>
+        )}
+
+        <span className="ml-auto flex h-[34px] shrink-0 items-center rounded-full border border-line-strong px-[14px] sm:h-[40px] sm:px-[18px]">
+          <span className="text-[14px] font-bold whitespace-nowrap text-ink">{current.label}</span>
         </span>
-      )}
-
-      <span className="ml-auto flex h-[40px] items-center rounded-full border border-line-strong px-[18px]">
-        <span className="text-[14px] font-bold text-ink">{current.label}</span>
-      </span>
+      </div>
     </div>
   )
 }

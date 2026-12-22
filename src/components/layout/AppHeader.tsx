@@ -17,13 +17,12 @@ function isNavActive(matches: string[], pathname: string) {
 }
 
 export default function AppHeader() {
-  const { user, loading, signOut, refresh } = useAuth()
+  const { user, loading, unavailable, refresh, updateUser, signOut } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const [anonSaving, setAnonSaving] = useState(false)
-  const [anonNickname, setAnonNickname] = useState<string | null>(null)
   const [anonError, setAnonError] = useState(false)
 
   const setAnonymousDefault = async (next: boolean) => {
@@ -31,8 +30,7 @@ export default function AppHeader() {
     setAnonError(false)
     try {
       const res = await learningApi.setAnonymous(next)
-      setAnonNickname(next ? res?.anonymousNickname ?? null : null)
-      await refresh()
+      updateUser({ isAnonymousDefault: res.anonymousDefault, anonymousNickname: res.anonymousNickname })
     } catch {
       setAnonError(true)
     } finally {
@@ -51,13 +49,13 @@ export default function AppHeader() {
 
   return (
     <header className="sticky top-0 z-50 h-[56px] w-full border-b border-line bg-white/80 backdrop-blur-xl lg:h-[64px]">
-      <div className="relative mx-auto flex h-full max-w-[1280px] items-center gap-[16px] px-[16px] sm:px-[24px] lg:px-[32px]">
+      <div className="relative mx-auto flex h-full max-w-[1280px] items-center gap-[8px] sm:gap-[16px] px-[16px] sm:px-[24px] lg:px-[32px]">
         <Link to="/" className="flex shrink-0 items-center gap-[8px]" aria-label="Cocky 홈">
-          <img src="/assets/cocky-logo.png" alt="" className="size-[28px] rounded-[8px] object-cover lg:size-[32px]" />
+          <img src="/images/cocky-logo.webp" alt="" className="size-[28px] rounded-[8px] object-cover lg:size-[32px]" />
           <span className="text-[18px] font-bold text-ink">Cocky</span>
         </Link>
 
-        <nav className="ml-[32px] flex items-center gap-[4px] lg:ml-[48px]" aria-label="주요 메뉴">
+        <nav className="flex items-center sm:ml-[32px] sm:gap-[4px] lg:ml-[48px]" aria-label="주요 메뉴">
           {navItems.map((item) => {
             const isActive = isNavActive(item.matches, pathname)
             return (
@@ -65,7 +63,7 @@ export default function AppHeader() {
                 key={item.to}
                 to={item.to}
                 className={clsx(
-                  'rounded-[8px] px-[14px] py-[7px] text-[14px] font-medium transition-colors',
+                  'rounded-[8px] px-[6px] py-[7px] text-[14px] font-medium whitespace-nowrap transition-colors sm:px-[14px]',
                   isActive ? 'bg-brand-soft text-brand' : 'text-muted hover:bg-pill hover:text-ink',
                 )}
                 aria-current={isActive ? 'page' : undefined}
@@ -111,8 +109,8 @@ export default function AppHeader() {
                     />
                   </label>
                   {anonSaving && !user.isAnonymousDefault && <p className="px-[12px] pb-[6px] text-[12px] text-muted">닉네임을 만드는 중이에요…</p>}
-                  {!anonSaving && user.isAnonymousDefault && anonNickname && (
-                    <p className="px-[12px] pb-[6px] text-[12px] text-muted">익명 닉네임: {anonNickname}</p>
+                  {!anonSaving && user.isAnonymousDefault && user.anonymousNickname && (
+                    <p className="px-[12px] pb-[6px] text-[12px] text-muted">익명 닉네임: {user.anonymousNickname}</p>
                   )}
                   {anonError && <p className="px-[12px] pb-[6px] text-[12px] text-danger">변경하지 못했어요</p>}
                   <div className="my-[4px] h-px bg-line" />
@@ -134,10 +132,10 @@ export default function AppHeader() {
           ) : (
             <button
               type="button"
-              onClick={() => navigate('/login')}
-              className="h-[34px] rounded-[8px] bg-brand px-[16px] text-[13px] font-semibold text-white transition-colors hover:bg-brand/90"
+              onClick={() => (unavailable ? void refresh() : navigate('/login'))}
+              className="h-[34px] rounded-[8px] bg-brand px-[10px] text-[13px] font-semibold whitespace-nowrap text-white sm:px-[16px] transition-colors hover:bg-brand/90"
             >
-              로그인
+              {unavailable ? '다시 시도' : '로그인'}
             </button>
           )}
         </div>
