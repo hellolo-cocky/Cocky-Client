@@ -7,7 +7,8 @@ import Podium from '../components/ranking/Podium'
 import PageHeading from '../components/ui/PageHeading'
 import Skeleton from '../components/ui/Skeleton'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
-import { daysUntil, initials, monthlyRevealAt, monthlyRevealLabel, rankChangeLabel, twoDayRangeLabel, weekRangeLabel } from '../lib/ranking'
+import { isSundayInKorea } from '../lib/schedule'
+import { daysUntil, initials, monthlyRevealAt, monthlyRevealLabel, formatScore, rankChangeLabel, todayLabel, weekRangeLabel } from '../lib/ranking'
 import type { PeriodType, RankingEntry, UserMe } from '../api/types'
 
 const tabs: TabItem<PeriodType>[] = [
@@ -77,7 +78,7 @@ export default function RankingPage() {
     }
   }, [period, monthlyLocked])
 
-  const rangeLabel = period === 'WEEKLY' ? weekRangeLabel(now) : period === 'TWO_DAY' ? twoDayRangeLabel(now) : `${now.getMonth() + 1}월`
+  const rangeLabel = period === 'WEEKLY' ? weekRangeLabel(now) : period === 'TWO_DAY' ? (isSundayInKorea() ? '최근 마감 회차' : todayLabel(now)) : `${now.getMonth() + 1}월`
   const mine = user ? entries?.find((entry) => entry.userId === user.id) : undefined
   const topScore = entries?.find((entry) => entry.rank === 1)?.score ?? null
   const rest = entries?.slice(3) ?? []
@@ -157,7 +158,7 @@ export default function RankingPage() {
                           <td className={clsx('px-[4px] py-[14px] font-bold whitespace-nowrap sm:px-[12px]', rankChangeToneClass[rankChangeLabel(entry.rankChange).tone])}>
                             {rankChangeLabel(entry.rankChange).text}
                           </td>
-                          <td className={clsx('rounded-r-control px-[4px] py-[14px] text-right font-bold whitespace-nowrap sm:px-[12px]', isMine ? 'text-brand' : 'text-ink')}>{entry.score}점</td>
+                          <td className={clsx('rounded-r-control px-[4px] py-[14px] text-right font-bold whitespace-nowrap sm:px-[12px]', isMine ? 'text-brand' : 'text-ink')}>{formatScore(entry.score)}</td>
                         </tr>
                       )
                     })}
@@ -171,7 +172,7 @@ export default function RankingPage() {
                     {entries !== null && !error && rest.length === 0 && (
                       <tr>
                         <td colSpan={5} className="px-[12px] py-[30px] text-center text-[14px] text-muted">
-                          아직 순위가 없어요.
+                          {entries.some((entry) => entry.rank <= 3) ? '아직 4위부터의 순위가 없어요.' : '아직 순위가 없어요.'}
                         </td>
                       </tr>
                     )}
@@ -200,11 +201,11 @@ export default function RankingPage() {
                     </div>
                     <div className="flex items-center justify-between">
                       <dt className="text-muted">점수</dt>
-                      <dd className="font-bold text-ink">{mine.score}점</dd>
+                      <dd className="font-bold text-ink">{formatScore(mine.score)}</dd>
                     </div>
                     <div className="flex items-center justify-between">
                       <dt className="text-muted">1위와 차이</dt>
-                      <dd className="font-bold text-ink">{topScore === null ? '—' : `${Math.max(0, topScore - mine.score)}점`}</dd>
+                      <dd className="font-bold text-ink">{topScore === null ? '—' : formatScore(Math.max(0, topScore - mine.score))}</dd>
                     </div>
                   </dl>
                 </>

@@ -62,6 +62,7 @@ export default function HomePage() {
   const [weekly, setWeekly] = useState<PeriodFeedback | null>()
   const [weeklyVersion, setWeeklyVersion] = useState(0)
   const [rankings, setRankings] = useState<RankingEntry[]>()
+  const [rankingFailed, setRankingFailed] = useState(false)
   const [myRanking, setMyRanking] = useState<RankingEntry | null>(null)
 
   const [keyword, setKeyword] = useState('')
@@ -132,11 +133,13 @@ export default function HomePage() {
       .then((result) => {
         if (!active) return
         setRankings(result.rankings)
+        setRankingFailed(false)
         setMyRanking(result.rankings.find((entry) => entry.userId === user.id) ?? null)
       })
       .catch(() => {
         if (!active) return
         setRankings([])
+        setRankingFailed(true)
         setMyRanking(null)
       })
     return () => {
@@ -206,9 +209,9 @@ export default function HomePage() {
   const streakDays = useMemo(() => countStreakDays(submissions.map((item) => item.submittedAt)), [submissions])
   const weekdays = useMemo(() => weekdayCounts(submissions.map((item) => item.submittedAt)), [submissions])
   const submissionsLoading = loadedSubmissions === undefined
-    const recommendLoading = round === undefined || submissionsLoading
+  const recommendLoading = round === undefined || submissionsLoading
   const allSolved = (round?.problems.length ?? 0) > 0 && recommended.length === 0
-  const rankLabel = rankings === undefined ? null : myRanking ? `전체 ${myRanking.rank}위` : '랭킹 집계 중'
+  const rankLabel = rankings === undefined ? null : myRanking ? `전체 ${myRanking.rank}위` : rankingFailed ? '—' : '이번 주 기록 없음'
 
   useEffect(() => {
     if (submissionsLoading) return

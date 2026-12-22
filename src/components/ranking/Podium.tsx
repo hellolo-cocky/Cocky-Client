@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import Skeleton from '../ui/Skeleton'
-import { initials } from '../../lib/ranking'
+import { formatScore, initials } from '../../lib/ranking'
 import type { RankingEntry } from '../../api/types'
 
 const badgeClass: Record<number, string> = {
@@ -33,7 +33,7 @@ function PodiumCard({ entry, place, loading, empty }: { entry: RankingEntry | un
       ) : (
         <>
           <strong className="mt-[8px] max-w-full truncate text-[13px] leading-[19px] font-bold text-ink sm:text-[17px]">{entry?.nickname ?? empty}</strong>
-          <span className="mt-[3px] text-[14px] leading-[17px] text-muted">{entry ? `${entry.score}점` : '—'}</span>
+          <span className="mt-[3px] text-[14px] leading-[17px] text-muted">{entry ? formatScore(entry.score) : '—'}</span>
         </>
       )}
     </article>

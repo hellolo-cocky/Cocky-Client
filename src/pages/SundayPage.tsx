@@ -11,7 +11,7 @@ import Pagination from '../components/ui/Pagination'
 import Skeleton from '../components/ui/Skeleton'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { useSundayMode } from '../hooks/useSundayMode'
-import { initials, rankChangeLabel, weekRangeLabel } from '../lib/ranking'
+import { formatScore, initials, rankChangeLabel, weekRangeLabel } from '../lib/ranking'
 import { toIsoOffset } from '../lib/datetime'
 import { startOfWeek } from '../lib/schedule'
 import type { RankingEntry, SubmissionSummary, UserMe } from '../api/types'
@@ -164,7 +164,7 @@ export default function SundayPage() {
                           {entry.nickname}
                           {isMine && ' (나)'}
                         </strong>
-                        <span className={clsx('shrink-0 font-bold', isMine ? 'text-brand' : 'text-ink')}>{entry.score}점</span>
+                        <span className={clsx('shrink-0 font-bold', isMine ? 'text-brand' : 'text-ink')}>{formatScore(entry.score)}</span>
                       </li>
                     )
                   })}
@@ -190,7 +190,7 @@ export default function SundayPage() {
                     </div>
                     <div className="flex items-center justify-between">
                       <dt className="text-muted">이번 주 점수</dt>
-                      <dd className="font-bold text-ink">{mine.score.toLocaleString('ko-KR')}점</dd>
+                      <dd className="font-bold text-ink">{formatScore(mine.score)}</dd>
                     </div>
                     <div className="flex items-center justify-between">
                       <dt className="text-muted">지난주보다</dt>
