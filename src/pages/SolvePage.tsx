@@ -4,6 +4,8 @@ import { useAuth } from '../auth/useAuth'
 import { getApiErrorMessage } from '../api/client'
 import { learningApi, problemsApi, submissionsApi } from '../api/services'
 import AppHeader from '../components/layout/AppHeader'
+import { closeTime } from '../lib/closeTime'
+import { isNoOpenRound } from '../lib/round'
 import CodeEditor from '../components/solve/CodeEditor'
 import JudgeFailDialog from '../components/solve/JudgeFailDialog'
 import RunConsole, { type RunLine } from '../components/solve/RunConsole'
@@ -30,6 +32,8 @@ function SolveScreen() {
   const navigate = useNavigate()
   const [problem, setProblem] = useState<ProblemDetail | null>(null)
   const [deadline, setDeadline] = useState<string | null>(null)
+  const [roundChecked, setRoundChecked] = useState(false)
+  const [deadlinePassed, setDeadlinePassed] = useState(false)
   const [language, setLanguage] = useState<Language>('PYTHON')
   const [code, setCode] = useState('')
   const [ready, setReady] = useState(false)
@@ -75,14 +79,26 @@ function SolveScreen() {
     Promise.all([learningApi.currentRound(), problemsApi.currentRound()])
       .then(([current, roundProblems]) => {
         if (!active) return
+        setRoundChecked(true)
         setDeadline(roundProblems.problems.some((item) => item.problemId === id) ? current.closeAt : null)
         setReadonly(current.isSunday)
       })
-      .catch(() => undefined)
+      .catch((cause) => {
+        if (active && isNoOpenRound(cause)) setRoundChecked(true)
+      })
     return () => {
       active = false
     }
   }, [id])
+
+  // 풀이 도중 마감 시각이 되면 바로 잠근다.
+  useEffect(() => {
+    if (!deadline) return
+    const timer = window.setTimeout(() => setDeadlinePassed(true), Math.max(0, closeTime(deadline) - Date.now()))
+    return () => window.clearTimeout(timer)
+  }, [deadline])
+
+  const closed = roundChecked && (deadline === null || deadlinePassed)
 
   // 문제·언어가 정해진 뒤에 임시 저장 → 마지막 제출 코드 → 기본 템플릿 순으로 불러온다.
   useEffect(() => {
@@ -161,6 +177,10 @@ function SolveScreen() {
 
   const submit = useCallback(async () => {
     if (!problem || readonly) return
+    if (closed) {
+      setFailure(null)
+      return
+    }
     setSubmitting(true)
     setLines([{ tone: 'muted', text: '채점 서버에 코드를 보냈어요' }])
     try {
@@ -176,7 +196,7 @@ function SolveScreen() {
     } finally {
       setSubmitting(false)
     }
-  }, [code, draftKey, language, navigate, problem, readonly])
+  }, [closed, code, draftKey, language, navigate, problem, readonly])
 
   if (loadError) {
     return (
@@ -209,6 +229,7 @@ function SolveScreen() {
         title={problem.title}
         level={toLevel(problem.difficulty)}
         deadline={deadline}
+        closed={closed}
         language={language}
       />
 
@@ -250,6 +271,7 @@ function SolveScreen() {
 
           <div className="flex min-h-[76px] shrink-0 flex-wrap items-center justify-end gap-[12px] border-t border-white/8 bg-[#111827] px-[16px] py-[12px] lg:px-[24px] lg:py-0">
             {readonly && <p className="mr-auto text-[13px] text-[#f2c75c]">일요일에는 제출이 막혀 있어요. 월요일 0시에 다시 열려요.</p>}
+            {closed && !readonly && <p className="mr-auto text-[13px] text-[#f2c75c]">마감된 문제예요. 테스트 실행만 할 수 있어요.</p>}
             <button
               type="button"
               onClick={runTest}
@@ -261,10 +283,10 @@ function SolveScreen() {
             <button
               type="button"
               onClick={submit}
-              disabled={submitting || readonly || !code.trim()}
+              disabled={submitting || readonly || closed || !code.trim()}
               className="h-[44px] rounded-control bg-brand px-[26px] text-[14px] font-bold text-white disabled:opacity-50"
             >
-              {submitting ? '제출 중' : readonly ? '제출 잠김' : '제출하기'}
+              {submitting ? '제출 중' : readonly || closed ? '제출 잠김' : '제출하기'}
             </button>
           </div>
         </div>

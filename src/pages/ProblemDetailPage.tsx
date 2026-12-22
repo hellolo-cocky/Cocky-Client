@@ -10,6 +10,8 @@ import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { toLevel } from '../lib/problem'
 import { isExampleSection, parseProblemContent } from '../lib/problemContent'
 import { verdictLabel } from '../lib/verdict'
+import { closeTime } from '../lib/closeTime'
+import { isNoOpenRound } from '../lib/round'
 import type { CurrentRound, Language, ProblemDetail, SubmissionSummary } from '../api/types'
 
 type DetailTab = 'problem' | 'submissions'
@@ -42,6 +44,7 @@ export default function ProblemDetailPage() {
   const [problem, setProblem] = useState<ProblemDetail | null>(null)
   const [round, setRound] = useState<CurrentRound | null>(null)
   const [inCurrentRound, setInCurrentRound] = useState(false)
+  const [roundChecked, setRoundChecked] = useState(false)
   const [submissions, setSubmissions] = useState<SubmissionSummary[]>([])
   const [submissionPage, setSubmissionPage] = useState(0)
   const [submissionTotalPages, setSubmissionTotalPages] = useState(0)
@@ -82,13 +85,17 @@ export default function ProblemDetailPage() {
     setTab('problem')
     setSubmissionPage(0)
     setInCurrentRound(false)
+    setRoundChecked(false)
     Promise.all([learningApi.currentRound(), problemsApi.currentRound()])
       .then(([current, roundProblems]) => {
         if (!active) return
         setRound(current)
         setInCurrentRound(roundProblems.problems.some((item) => item.problemId === id))
+        setRoundChecked(true)
       })
-      .catch(() => undefined)
+      .catch((cause) => {
+        if (active && isNoOpenRound(cause)) setRoundChecked(true)
+      })
     return () => {
       active = false
     }
@@ -149,6 +156,8 @@ export default function ProblemDetailPage() {
   }
 
   if (!problem) return <p className="pt-[40px] text-[15px] text-muted">문제를 불러오는 중이에요.</p>
+
+  const open = inCurrentRound && round !== null && Date.now() < closeTime(round.closeAt)
 
   const stats = [
     { label: '시간 제한', value: problem.timeLimitMs === undefined ? '—' : `${problem.timeLimitMs / 1000}초` },
@@ -263,7 +272,11 @@ export default function ProblemDetailPage() {
           >
             풀이 시작
           </button>
-          <p className="mt-[14px] text-center text-[13px] text-subtle">{inCurrentRound ? '풀이를 시작하면 마감까지 다시 들어올 수 있어요.' : '이번 회차 문제가 아니라 연습으로 풀어볼 수 있어요.'}</p>
+          {roundChecked && (
+            <p className={`mt-[14px] text-center text-[13px] ${open ? 'text-subtle' : 'font-semibold text-danger'}`}>
+              {open ? '풀이를 시작하면 마감까지 다시 들어올 수 있어요.' : '마감된 문제예요. 테스트 실행만 할 수 있어요.'}
+            </p>
+          )}
         </aside>
       </div>
     </div>
