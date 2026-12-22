@@ -5,6 +5,7 @@ import { submissionsApi } from '../api/services'
 import CriterionCard from '../components/feedback/CriterionCard'
 import SundayNotice from '../components/sunday/SundayNotice'
 import Pill from '../components/ui/Pill'
+import { useOpenProblemIds } from '../hooks/useOpenProblemIds'
 import { useSundayMode } from '../hooks/useSundayMode'
 import { AI_SCORE_MAX, splitFeedbackComment } from '../lib/feedback'
 import { scoreRule } from '../lib/judge'
@@ -23,6 +24,7 @@ export default function FeedbackPage() {
   const [feedback, setFeedback] = useState<AiFeedback | null>(null)
   const [state, setState] = useState<FeedbackState>('loading')
   const isSunday = useSundayMode()
+  const openProblemIds = useOpenProblemIds()
   const requestTokenRef = useRef(0)
   const [error, setError] = useState('')
 
@@ -93,6 +95,7 @@ export default function FeedbackPage() {
   if (!submission) return <p className="pt-[40px] text-[15px] text-muted">제출 정보를 불러오는 중이에요.</p>
 
   const accepted = submission.verdict === 'AC'
+  const closed = openProblemIds?.has(submission.problemId) === false
   const baseScore = submission.aiScore === null ? submission.score : submission.score - submission.aiScore
   const baseMax = scoreRule[toLevel(submission.difficulty)].base
 
@@ -188,7 +191,11 @@ export default function FeedbackPage() {
               </span>
               <h2 className="mt-[22px] text-[19px] font-bold text-ink">{state === 'failed' ? 'AI 피드백을 만들지 못했어요' : 'AI 피드백을 불러오지 못했어요'}</h2>
               <p className="mt-[11px] text-[14px] leading-[18px] text-muted">
-                {state === 'failed' ? '채점 결과는 저장됐어요. 다시 제출하면 AI 피드백을 받을 수 있어요.' : '잠시 후 다시 시도해 주세요.'}
+                {state === 'loadError'
+                  ? '잠시 후 다시 시도해 주세요.'
+                  : closed
+                    ? '채점 결과는 저장됐어요. 마감된 문제라 다시 제출할 수 없어요.'
+                    : '채점 결과는 저장됐어요. 다시 제출하면 AI 피드백을 받을 수 있어요.'}
               </p>
 
               <div className="mt-[26px] flex gap-[12px]">
@@ -199,13 +206,15 @@ export default function FeedbackPage() {
                 >
                   결과만 보기
                 </button>
-                <button
-                  type="button"
-                  onClick={() => (state === 'failed' ? navigate(`/problems/${submission.problemId}/solve`) : void loadFeedback())}
-                  className="h-[46px] rounded-control bg-brand px-[22px] text-[15px] font-bold text-white"
-                >
-                  {state === 'failed' ? '다시 제출' : '다시 시도'}
-                </button>
+                {!(closed && state === 'failed') && (
+                  <button
+                    type="button"
+                    onClick={() => (state === 'failed' ? navigate(`/problems/${submission.problemId}/solve`) : void loadFeedback())}
+                    className="h-[46px] rounded-control bg-brand px-[22px] text-[15px] font-bold text-white"
+                  >
+                    {state === 'failed' ? '다시 제출' : '다시 시도'}
+                  </button>
+                )}
               </div>
 
               {state === 'failed' && <p className="mt-[20px] text-[12px] text-subtle">여러 번 실패하면 관리자에게 알려 주세요.</p>}

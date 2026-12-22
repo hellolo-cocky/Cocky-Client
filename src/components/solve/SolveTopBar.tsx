@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import LevelPill from '../ui/LevelPill'
+import { closeTime } from '../../lib/closeTime'
 import { judgeLanguages } from '../../lib/judge'
 import type { ProblemLevel } from '../../lib/problem'
 import type { Language } from '../../api/types'
@@ -10,11 +11,12 @@ type SolveTopBarProps = {
   title: string
   level: ProblemLevel
   deadline: string | null
+  closed: boolean
   language: Language
 }
 
 function remainText(closeAt: string, now: number) {
-  const left = new Date(closeAt).getTime() - now
+  const left = closeTime(closeAt) - now
   if (Number.isNaN(left) || left <= 0) return '마감되었어요'
   const days = Math.floor(left / 86_400_000)
   const hours = Math.floor((left % 86_400_000) / 3_600_000)
@@ -24,7 +26,7 @@ function remainText(closeAt: string, now: number) {
   return days > 0 ? `마감까지 ${days}일 ${clock}` : `마감까지 ${clock}`
 }
 
-export default function SolveTopBar({ problemId, title, level, deadline, language }: SolveTopBarProps) {
+export default function SolveTopBar({ problemId, title, level, deadline, closed, language }: SolveTopBarProps) {
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
@@ -48,9 +50,9 @@ export default function SolveTopBar({ problemId, title, level, deadline, languag
       </div>
 
       <div className="flex shrink-0 items-center gap-[12px]">
-        {deadline && (
+        {(closed || deadline) && (
           <span className="shrink-0 rounded-full bg-[#fdf3dd] px-[14px] py-[6px] text-[13px] font-bold whitespace-nowrap text-[#a07a1d] tabular-nums">
-            {remainText(deadline, now)}
+            {closed || !deadline ? '마감된 문제예요' : remainText(deadline, now)}
           </span>
         )}
 
