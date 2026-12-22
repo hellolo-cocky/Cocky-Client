@@ -5,6 +5,7 @@ import { getApiErrorMessage } from '../api/client'
 import { learningApi, rankingsApi } from '../api/services'
 import Podium from '../components/ranking/Podium'
 import PageHeading from '../components/ui/PageHeading'
+import Skeleton from '../components/ui/Skeleton'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { daysUntil, initials, monthlyRevealAt, monthlyRevealLabel, rankChangeLabel, twoDayRangeLabel, weekRangeLabel } from '../lib/ranking'
 import type { PeriodType, RankingEntry, UserMe } from '../api/types'
@@ -31,8 +32,8 @@ export default function RankingPage() {
   const periodParam = searchParams.get('period')
   const period: PeriodType = isPeriod(periodParam) ? periodParam : 'WEEKLY'
 
-  const [entries, setEntries] = useState<RankingEntry[]>([])
-  const [user, setUser] = useState<UserMe | null>(null)
+  const [entries, setEntries] = useState<RankingEntry[] | null>(null)
+  const [user, setUser] = useState<UserMe | null | undefined>(undefined)
   const [error, setError] = useState('')
 
   const now = useMemo(() => new Date(), [])
@@ -46,7 +47,9 @@ export default function RankingPage() {
       .then((data) => {
         if (active) setUser(data)
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (active) setUser(null)
+      })
     return () => {
       active = false
     }
@@ -55,6 +58,8 @@ export default function RankingPage() {
   useEffect(() => {
     if (monthlyLocked) return
     let active = true
+    setEntries(null)
+    setError('')
     rankingsApi
       .list(period)
       .then((data) => {
@@ -64,7 +69,7 @@ export default function RankingPage() {
       })
       .catch((cause) => {
         if (!active) return
-        setEntries([])
+        setEntries(null)
         setError(getApiErrorMessage(cause, '랭킹을 불러오지 못했어요.'))
       })
     return () => {
@@ -73,9 +78,9 @@ export default function RankingPage() {
   }, [period, monthlyLocked])
 
   const rangeLabel = period === 'WEEKLY' ? weekRangeLabel(now) : period === 'TWO_DAY' ? twoDayRangeLabel(now) : `${now.getMonth() + 1}월`
-  const mine = user ? entries.find((entry) => entry.userId === user.id) : undefined
-  const topScore = entries.find((entry) => entry.rank === 1)?.score ?? null
-  const rest = entries.filter((entry) => entry.rank > 3)
+  const mine = user ? entries?.find((entry) => entry.userId === user.id) : undefined
+  const topScore = entries?.find((entry) => entry.rank === 1)?.score ?? null
+  const rest = entries?.filter((entry) => entry.rank > 3) ?? []
 
   return (
     <div className="pt-[8px]">
@@ -118,7 +123,7 @@ export default function RankingPage() {
 
           <div className="mt-[22px] flex flex-col gap-[16px] xl:flex-row xl:items-start">
             <div className="min-w-0 flex-1">
-              <Podium entries={entries} />
+              <Podium entries={entries} failed={Boolean(error)} />
 
               <section className="mt-[18px] rounded-card bg-surface px-[8px] py-[18px] sm:px-[18px] shadow-card">
                 <table className="w-full table-fixed border-collapse">
@@ -133,7 +138,7 @@ export default function RankingPage() {
                   </thead>
                   <tbody>
                     {rest.map((entry) => {
-                      const isMine = user !== null && entry.userId === user.id
+                      const isMine = entry.userId === user?.id
                       return (
                         <tr key={entry.userId} className={clsx('text-[14px]', isMine && 'bg-brand-soft')}>
                           <td className={clsx('rounded-l-control px-[4px] py-[14px] sm:px-[12px] font-bold', isMine ? 'text-brand' : 'text-ink')}>{entry.rank}</td>
@@ -156,7 +161,14 @@ export default function RankingPage() {
                         </tr>
                       )
                     })}
-                    {rest.length === 0 && (
+                    {entries === null && !error && (
+                      <tr>
+                        <td colSpan={5} className="px-[12px] py-[14px]">
+                          <Skeleton className="h-[32px]" />
+                        </td>
+                      </tr>
+                    )}
+                    {entries !== null && !error && rest.length === 0 && (
                       <tr>
                         <td colSpan={5} className="px-[12px] py-[30px] text-center text-[14px] text-muted">
                           아직 순위가 없어요.
@@ -197,7 +209,11 @@ export default function RankingPage() {
                   </dl>
                 </>
               ) : (
-                <p className="mt-[18px] text-[14px] text-muted">{user ? '이번 기간에는 아직 순위가 없어요.' : '로그인하면 내 순위를 볼 수 있어요.'}</p>
+                user === undefined || (entries === null && !error) ? (
+                <Skeleton className="mt-[18px] h-[44px] w-[120px]" />
+              ) : (
+                <p className="mt-[18px] text-[14px] text-muted">{error ? '내 순위를 불러오지 못했어요.' : user ? '이번 기간에는 아직 순위가 없어요.' : '로그인하면 내 순위를 볼 수 있어요.'}</p>
+              )
               )}
             </aside>
           </div>

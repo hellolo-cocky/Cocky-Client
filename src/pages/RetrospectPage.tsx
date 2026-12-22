@@ -5,6 +5,7 @@ import { learningApi, submissionsApi } from '../api/services'
 import WrongNoteRow, { type WrongNote } from '../components/retrospect/WrongNoteRow'
 import PageHeading from '../components/ui/PageHeading'
 import Pagination from '../components/ui/Pagination'
+import Skeleton from '../components/ui/Skeleton'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { toLevel } from '../lib/problem'
 import { toIsoOffset } from '../lib/datetime'
@@ -35,13 +36,14 @@ export default function RetrospectPage() {
   const tabParam = searchParams.get('tab')
   const tab: TabValue = isTab(tabParam) ? tabParam : 'all'
 
-  const [submissions, setSubmissions] = useState<SubmissionSummary[]>([])
+  const [submissions, setSubmissions] = useState<SubmissionSummary[] | null>(null)
   const [feedback, setFeedback] = useState<PeriodFeedback | null>(null)
-  const [wrongNotes, setWrongNotes] = useState<WrongNote[]>([])
+  const [wrongNotes, setWrongNotes] = useState<WrongNote[] | null>(null)
   const [wrongTotalPages, setWrongTotalPages] = useState(0)
   const [wrongTotal, setWrongTotal] = useState(0)
   const [wrongPage, setWrongPage] = useState(0)
   const [wrongError, setWrongError] = useState('')
+  const [feedbackFailed, setFeedbackFailed] = useState(false)
   const [error, setError] = useState('')
 
   const now = useMemo(() => new Date(), [])
@@ -66,7 +68,9 @@ export default function RetrospectPage() {
       .then((data) => {
         if (active) setFeedback(data)
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (active) setFeedbackFailed(true)
+      })
 
     return () => {
       active = false
@@ -75,7 +79,7 @@ export default function RetrospectPage() {
 
   const weeklySolved = useMemo(() => {
     const solved = new Set<number>()
-    for (const item of submissions) {
+    for (const item of submissions ?? []) {
       if (item.verdict === 'AC') solved.add(item.problemId)
     }
     return solved.size
@@ -96,6 +100,7 @@ export default function RetrospectPage() {
   useEffect(() => {
     if (tab !== 'all' && tab !== 'wrong') return
     let active = true
+    setWrongNotes(null)
     const size = tab === 'all' ? WRONG_NOTE_PREVIEW : WRONG_NOTE_PAGE_SIZE
     submissionsApi
       .wrongNotes({ page: tab === 'all' ? 0 : wrongPage, size })
@@ -156,7 +161,7 @@ export default function RetrospectPage() {
           <section className="rounded-card bg-surface px-[28px] py-[28px] shadow-card">
             <h2 className="text-[15px] font-bold text-muted">이번 주 목표</h2>
             <div className="mt-[14px] flex items-end">
-              <strong className="text-[40px] leading-[1.1] font-extrabold text-ink">{weeklySolved}</strong>
+              {submissions === null && !error ? <Skeleton className="h-[44px] w-[48px]" /> : error ? <strong className="text-[40px] leading-[1.1] font-extrabold text-subtle">—</strong> : <strong className="text-[40px] leading-[1.1] font-extrabold text-ink">{weeklySolved}</strong>}
               <span className="ml-[8px] pb-[6px] text-[17px] font-bold text-muted">/ {WEEKLY_GOAL}문제</span>
               <span className="ml-auto pb-[6px] text-[17px] font-bold text-brand">{goalRatio}%</span>
             </div>
@@ -174,7 +179,8 @@ export default function RetrospectPage() {
                   <span className="ml-[16px] w-[60px] shrink-0 text-right font-bold text-muted">{row.count}문제</span>
                 </div>
               ))}
-              {difficultyRows.length === 0 && weeklySolved === 0 && <p className="text-[14px] text-muted">이번 주 기록이 아직 없어요.</p>}
+              {feedback === null && !feedbackFailed && <Skeleton className="h-[14px] w-full" />}
+              {feedback !== null && difficultyRows.length === 0 && weeklySolved === 0 && <p className="text-[14px] text-muted">이번 주 기록이 아직 없어요.</p>}
             </div>
 
             {feedback?.aiSummary && (
@@ -212,10 +218,11 @@ export default function RetrospectPage() {
           )}
 
           <div className="mt-[16px] flex flex-col gap-[12px]">
-            {wrongNotes.map((note) => (
+            {wrongNotes === null && !wrongError && <Skeleton className="h-[92px] rounded-card" />}
+            {wrongNotes?.map((note) => (
               <WrongNoteRow key={note.submissionId} note={note} />
             ))}
-            {wrongNotes.length === 0 && !wrongError && (
+            {wrongNotes?.length === 0 && !wrongError && (
               <div className="flex min-h-[200px] items-center justify-center rounded-card bg-surface text-[15px] text-muted shadow-card">틀린 문제가 아직 없어요.</div>
             )}
           </div>
@@ -245,6 +252,14 @@ export default function RetrospectPage() {
                   </div>
                 )}
               </>
+            ) : feedback === null && !feedbackFailed ? (
+              <div className="mt-[18px] flex flex-col gap-[10px]">
+                <Skeleton className="h-[14px] w-full" />
+                <Skeleton className="h-[14px] w-full" />
+                <Skeleton className="h-[14px] w-[60%]" />
+              </div>
+            ) : feedbackFailed ? (
+              <p className="mt-[18px] text-[14px] text-muted">회고를 불러오지 못했어요. 잠시 뒤에 다시 확인해 주세요.</p>
             ) : (
               <p className="mt-[18px] text-[14px] text-muted">이번 주 회고가 아직 없어요. 문제를 풀면 AI가 학습 요약을 작성해 줘요.</p>
             )}
