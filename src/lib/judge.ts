@@ -28,6 +28,16 @@ export function isLanguage(value: string | null): value is Language {
   return judgeLanguages.some((item) => item.value === value)
 }
 
+/** 실제 채점처럼 줄마다 끝 공백과 마지막 빈 줄을 무시한다. */
+export function normalizeOutput(text: string) {
+  return text
+    .replace(/\r\n/g, '\n')
+    .split('\n')
+    .map((line) => line.trimEnd())
+    .join('\n')
+    .replace(/\n+$/, '')
+}
+
 export function difficultyOrder(difficulty: Difficulty) {
   return difficulty === 'EASY' ? 0 : difficulty === 'NORMAL' ? 1 : 2
 }
