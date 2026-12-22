@@ -8,7 +8,7 @@ const toneClass: Record<RunLine['tone'], string> = {
 
 export default function RunConsole({ lines, running }: { lines: RunLine[]; running: boolean }) {
   return (
-    <section className="h-[200px] shrink-0 overflow-y-auto border-t border-white/8 lg:w-1/2 lg:border-l bg-[#0f1624] px-[24px] py-[18px]" aria-live="polite">
+    <section className="h-[200px] shrink-0 overflow-y-auto border-t border-white/8 lg:w-1/2 lg:border-l bg-[#0f1624] [color-scheme:dark] px-[24px] py-[18px]" aria-live="polite">
       <h2 className="font-mono text-[13px] text-[#8b97ad]">실행 결과</h2>
       <div className="mt-[14px] flex flex-col gap-[8px]">
         {running && <p className="font-mono text-[13px] text-[#8b97ad]">실행 중이에요…</p>}
