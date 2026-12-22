@@ -75,7 +75,7 @@ export default function RankingPage() {
   const rangeLabel = period === 'WEEKLY' ? weekRangeLabel(now) : period === 'TWO_DAY' ? twoDayRangeLabel(now) : `${now.getMonth() + 1}월`
   const mine = user ? entries.find((entry) => entry.userId === user.id) : undefined
   const topScore = entries.find((entry) => entry.rank === 1)?.score ?? null
-  const rest = entries.filter((entry) => entry.rank > 3)
+  const rest = entries.slice(3)
 
   return (
     <div className="pt-[8px]">
