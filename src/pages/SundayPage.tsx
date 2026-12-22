@@ -172,7 +172,7 @@ export default function SundayPage() {
               </section>
             </div>
 
-            <aside className="w-[404px] shrink-0 rounded-card bg-surface px-[28px] py-[26px] shadow-card">
+            <aside className="w-full rounded-card xl:w-[404px] xl:shrink-0 bg-surface px-[28px] py-[26px] shadow-card">
               <h2 className="text-[15px] font-bold text-ink">내 순위</h2>
               {mine ? (
                 <>

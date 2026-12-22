@@ -40,7 +40,7 @@ function RatioBar({ title, segments }: { title: string; segments: RatioSegment[]
 
 function Tile({ label, value, unit, children }: { label: string; value: number; unit: string; children?: ReactNode }) {
   return (
-    <div className="h-[132px] min-w-0 flex-1 rounded-card bg-surface px-[28px] pt-[28px] shadow-card">
+    <div className="h-[132px] min-w-0 whitespace-nowrap sm:flex-1 rounded-card bg-surface px-[28px] pt-[28px] shadow-card">
       <p className="text-[14px] font-medium text-muted">{label}</p>
       <div className="mt-[8px] flex items-end gap-[8px]">
         <strong className="text-[40px] leading-[1] font-bold tracking-[-0.8px] text-ink">{value}</strong>
@@ -63,7 +63,7 @@ export default function RecordPanel({ name, affiliation, rankLabel, weeklySolved
         <span className="ml-auto rounded-full bg-brand-soft px-[14px] py-[7px] text-[13px] font-bold text-brand">{rankLabel}</span>
       </div>
 
-      <div className="flex gap-[16px]">
+      <div className="flex flex-col gap-[16px] sm:flex-row">
         <Tile label="이번 주 푼 문제" value={weeklySolved} unit="문제" />
         <Tile label="진행률" value={progressPercent} unit="%">
           <span className="mb-[6px] ml-[32px] block h-[8px] w-[120px] overflow-hidden rounded-[4px] bg-line">
