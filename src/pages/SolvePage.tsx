@@ -275,7 +275,7 @@ function SolveScreen() {
                 }}
                 rows={3}
                 spellCheck={false}
-                className="resize-none rounded-control bg-[#111827] lg:flex-1 px-[12px] py-[8px] font-mono text-[13px] text-[#e5ebf5] outline-none"
+                className="resize-none rounded-control bg-[#111827] [color-scheme:dark] lg:flex-1 px-[12px] py-[8px] font-mono text-[13px] text-[#e5ebf5] outline-none"
               />
             </label>
             <RunConsole lines={lines} running={running} />
