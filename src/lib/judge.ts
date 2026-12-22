@@ -1,10 +1,10 @@
 import type { Difficulty, Language } from '../api/types'
 import type { ProblemLevel } from './problem'
 
-export const judgeLanguages: { value: Language; label: string; judgeId: number }[] = [
-  { value: 'PYTHON', label: 'Python 3', judgeId: 71 },
-  { value: 'C', label: 'C (GCC 9.2)', judgeId: 50 },
-  { value: 'JAVA', label: 'Java (OpenJDK 13)', judgeId: 62 },
+export const judgeLanguages: { value: Language; label: string }[] = [
+  { value: 'PYTHON', label: 'Python 3.11' },
+  { value: 'C', label: 'C (GCC 14)' },
+  { value: 'JAVA', label: 'Java 21' },
 ]
 
 export const sourceFileName: Record<Language, string> = {
@@ -26,6 +26,16 @@ export function maxScore(level: ProblemLevel) {
 
 export function isLanguage(value: string | null): value is Language {
   return judgeLanguages.some((item) => item.value === value)
+}
+
+/** 실제 채점처럼 줄마다 끝 공백과 마지막 빈 줄을 무시한다. */
+export function normalizeOutput(text: string) {
+  return text
+    .replace(/\r\n/g, '\n')
+    .split('\n')
+    .map((line) => line.trimEnd())
+    .join('\n')
+    .replace(/\n+$/, '')
 }
 
 export function difficultyOrder(difficulty: Difficulty) {

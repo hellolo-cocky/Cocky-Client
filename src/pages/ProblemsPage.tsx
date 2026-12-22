@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { problemsApi, submissionsApi } from '../api/services'
 import EmptyResult from '../components/problem/EmptyResult'
@@ -10,9 +10,13 @@ import LevelLabel from '../components/ui/LevelLabel'
 import PageHeading from '../components/ui/PageHeading'
 import Pagination from '../components/ui/Pagination'
 import Pill from '../components/ui/Pill'
+import Skeleton from '../components/ui/Skeleton'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
+import { languageLabel } from '../lib/language'
+import { useOpenProblemIds } from '../hooks/useOpenProblemIds'
 import { toLevel } from '../lib/problem'
-import { sortLabels, type LevelFilter, type SortOption } from '../lib/problemFilters'
+import { levelFilters, sortLabels, sortOptions, type LevelFilter, type SortOption } from '../lib/problemFilters'
+import { rememberProblemList } from '../lib/problemListAddress'
 import { verdictLabel } from '../lib/verdict'
 import type { ProblemListItem, SubmissionSummary } from '../api/types'
 
@@ -26,7 +30,7 @@ const tabs: TabItem<TabValue>[] = [
 
 const headings: Record<TabValue, { title: string; description: string }> = {
   recommended: { title: '풀이 할 문제를 선택하세요', description: '추천 문제부터 풀거나 전체 목록에서 골라 보세요.' },
-  list: { title: '풀이 할 문제를 선택하세요', description: '제목·태그·번호로 찾고 난이도와 정답률로 걸러 보세요.' },
+  list: { title: '풀이 할 문제를 선택하세요', description: '제목·번호로 찾고 난이도와 정답률로 걸러 보세요.' },
   recent: { title: '풀이 할 문제를 선택하세요', description: '최근에 제출한 문제를 다시 확인해 보세요.' },
 }
 
@@ -42,41 +46,89 @@ const sortParam: Record<SortOption, string> = {
   latest: 'createdAt,desc',
 }
 
+const DEFAULT_SORT: SortOption = 'latest'
+
+type ListQuery = { page: number; keyword: string; level: LevelFilter; sort: SortOption }
+
+/** 주소의 page는 화면에 보이는 번호와 같게 1부터 센다. */
+function readListQuery(params: URLSearchParams): ListQuery {
+  const page = Number(params.get('page'))
+  return {
+    page: Number.isInteger(page) && page > 0 ? page - 1 : 0,
+    keyword: params.get('keyword') ?? '',
+    level: levelFilters.find((item) => item === params.get('level')) ?? '전체',
+    sort: sortOptions.find((item) => item.value === params.get('sort'))?.value ?? DEFAULT_SORT,
+  }
+}
+
 function toRow(item: ProblemListItem): ProblemListRowItem {
-  return { id: item.problemId, title: item.title, level: toLevel(item.difficulty), tags: item.tags ?? [], language: item.language }
+  return { id: item.problemId, title: item.title, level: toLevel(item.difficulty), tags: item.tags ?? [], language: item.language, accuracy: item.acceptanceRate ?? undefined }
+}
+
+function ListSkeleton() {
+  return (
+    <>
+      <Skeleton className="h-[92px] rounded-card" />
+      <Skeleton className="h-[92px] rounded-card" />
+      <Skeleton className="h-[92px] rounded-card" />
+    </>
+  )
 }
 
 export default function ProblemsPage() {
   const navigate = useNavigate()
+  const { search } = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
   const tab = (tabs.find((item) => item.value === searchParams.get('tab'))?.value ?? 'list') as TabValue
 
-  const [recommended, setRecommended] = useState<ProblemListRowItem[]>([])
+  const [recommended, setRecommended] = useState<ProblemListRowItem[] | null>(null)
   const [problems, setProblems] = useState<ProblemListRowItem[]>([])
   const [totalPages, setTotalPages] = useState(0)
   const [totalCount, setTotalCount] = useState<number | null>(null)
-  const [page, setPage] = useState(0)
-  const [submissions, setSubmissions] = useState<SubmissionSummary[]>([])
-  const [keywordInput, setKeywordInput] = useState('')
-  const [keyword, setKeyword] = useState('')
-  const [level, setLevel] = useState<LevelFilter>('전체')
-  const [sort, setSort] = useState<SortOption>('accuracyAsc')
+  const { page, keyword, level, sort } = readListQuery(searchParams)
+  const openProblemIds = useOpenProblemIds()
+  const [submissions, setSubmissions] = useState<SubmissionSummary[] | null>(null)
+  const [keywordInput, setKeywordInput] = useState(keyword)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
 
   const changeTab = (value: TabValue) => {
     setError('')
-    setSearchParams(value === 'list' ? {} : { tab: value }, { replace: true })
+    const next = new URLSearchParams(searchParams)
+    if (value === 'list') next.delete('tab')
+    else next.set('tab', value)
+    setSearchParams(next, { replace: true })
   }
+
+  // 검색 조건이 바뀌면 첫 페이지부터 다시 본다.
+  const changeList = (changes: Partial<ListQuery>) => {
+    const query = { page: 0, keyword, level, sort, ...changes }
+    const next = new URLSearchParams()
+    if (query.page > 0) next.set('page', String(query.page + 1))
+    if (query.keyword) next.set('keyword', query.keyword)
+    if (query.level !== '전체') next.set('level', query.level)
+    if (query.sort !== DEFAULT_SORT) next.set('sort', query.sort)
+    setSearchParams(next, { replace: true })
+  }
+
+  useEffect(() => {
+    rememberProblemList(search)
+  }, [search])
+
+  // 상단 메뉴처럼 주소만 바뀌어도 검색창이 실제 검색어와 맞게 한다.
+  useEffect(() => {
+    setKeywordInput(keyword)
+  }, [keyword])
 
   useEffect(() => {
     if (tab !== 'recommended') return
     let active = true
+    setRecommended(null)
     problemsApi
       .currentRound()
       .then((round) => {
         if (!active) return
-        setRecommended(round.problems.map((item) => ({ id: item.problemId, title: item.title, level: toLevel(item.difficulty), tags: [], language: item.language })))
+        setRecommended(round.problems.map((item) => ({ id: item.problemId, title: item.title, level: toLevel(item.difficulty), tags: [], language: item.language, accuracy: item.acceptanceRate ?? undefined })))
         setError('')
       })
       .catch((cause) => {
@@ -124,6 +176,7 @@ export default function ProblemsPage() {
   useEffect(() => {
     if (tab !== 'recent') return
     let active = true
+    setSubmissions(null)
     submissionsApi
       .history({ size: 10 })
       .then((data) => {
@@ -141,9 +194,7 @@ export default function ProblemsPage() {
 
   const resetFilters = () => {
     setKeywordInput('')
-    setKeyword('')
-    setLevel('전체')
-    setPage(0)
+    changeList({ keyword: '', level: '전체' })
   }
 
   const emptyTitle = useMemo(() => {
@@ -180,10 +231,11 @@ export default function ProblemsPage() {
 
       {tab === 'recommended' && (
         <div className="mt-[22px] flex flex-col gap-[12px]">
-          {recommended.map((problem) => (
-            <ProblemListRow key={problem.id} problem={problem} />
+          {recommended === null && !error && <ListSkeleton />}
+          {recommended?.map((problem) => (
+            <ProblemListRow key={problem.id} problem={problem} open />
           ))}
-          {recommended.length === 0 && !error && <EmptyResult title="추천할 문제가 아직 없어요" description="이번 회차가 열리면 추천 문제가 올라와요." />}
+          {recommended?.length === 0 && !error && <EmptyResult title="추천할 문제가 아직 없어요" description="이번 회차가 열리면 추천 문제가 올라와요." />}
         </div>
       )}
 
@@ -193,25 +245,13 @@ export default function ProblemsPage() {
             keyword={keywordInput}
             onKeywordChange={(value) => {
               setKeywordInput(value)
-              if (!value) {
-                setKeyword('')
-                setPage(0)
-              }
+              if (!value) changeList({ keyword: '' })
             }}
-            onSubmit={() => {
-              setKeyword(keywordInput.trim())
-              setPage(0)
-            }}
+            onSubmit={() => changeList({ keyword: keywordInput.trim() })}
             level={level}
-            onLevelChange={(value) => {
-              setLevel(value)
-              setPage(0)
-            }}
+            onLevelChange={(value) => changeList({ level: value })}
             sort={sort}
-            onSortChange={(value) => {
-              setSort(value)
-              setPage(0)
-            }}
+            onSortChange={(value) => changeList({ sort: value })}
           />
 
           {keyword && !loading && totalCount !== null && problems.length > 0 && (
@@ -222,7 +262,7 @@ export default function ProblemsPage() {
 
           <div className="mt-[14px] flex flex-col gap-[12px]">
             {problems.map((problem) => (
-              <ProblemListRow key={problem.id} problem={problem} />
+              <ProblemListRow key={problem.id} problem={problem} open={openProblemIds?.has(problem.id)} />
             ))}
           </div>
 
@@ -234,7 +274,7 @@ export default function ProblemsPage() {
 
           {problems.length > 0 && (
             <div className="mt-[28px] flex justify-center">
-              <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+              <Pagination page={page} totalPages={totalPages} onChange={(value) => changeList({ page: value })} />
             </div>
           )}
 
@@ -244,34 +284,43 @@ export default function ProblemsPage() {
 
       {tab === 'recent' && (
         <div className="mt-[22px] flex flex-col gap-[12px]">
-          {submissions.map((submission) => (
-            <article key={submission.submissionId} className="flex h-[92px] w-full items-center rounded-card bg-surface px-[28px] shadow-card">
+          {submissions === null && !error && <ListSkeleton />}
+          {submissions?.map((submission) => (
+            <article key={submission.submissionId} className="flex min-h-[92px] w-full items-center gap-[12px] rounded-card bg-surface px-[18px] py-[12px] shadow-card sm:gap-0 sm:px-[28px]">
               <div className="min-w-0 flex-1">
                 <h3 className="truncate text-[17px] font-bold text-ink">
                   {submission.problemId}번 {submission.problemTitle}
                 </h3>
-                <div className="mt-[8px] flex items-center gap-[6px]">
-                  <Pill tone="brand">{submission.language}</Pill>
+                <div className="mt-[8px] flex flex-wrap items-center gap-[6px]">
+                  <Pill tone="brand">{languageLabel(submission.language)}</Pill>
                   <span className="text-[12px] text-subtle">{new Date(submission.submittedAt).toLocaleString('ko-KR')}</span>
                 </div>
               </div>
 
-              <LevelLabel level={toLevel(submission.difficulty)} className="w-[72px] shrink-0 text-center sm:w-[120px]" />
+              <LevelLabel level={toLevel(submission.difficulty)} className="shrink-0 text-center sm:w-[120px]" />
 
               <div className="hidden w-[120px] shrink-0 lg:block">
                 <span className="block text-[12px] font-medium text-subtle">결과</span>
                 <strong className="text-[17px] font-bold text-ink">{verdictLabel(submission.verdict)}</strong>
               </div>
 
-              <Link
-                to={`/problems/${submission.problemId}`}
-                className="h-[38px] w-[72px] shrink-0 rounded-control bg-brand text-center text-[14px] leading-[38px] font-bold text-white"
-              >
-                다시
-              </Link>
+              <div className="flex shrink-0 flex-col gap-[6px] sm:flex-row sm:gap-[8px]">
+                <Link
+                  to={`/submissions/${submission.submissionId}`}
+                  className="h-[34px] w-[84px] rounded-control border border-line text-center text-[14px] leading-[32px] font-bold text-ink sm:h-[38px] sm:leading-[36px]"
+                >
+                  결과 보기
+                </Link>
+                <Link
+                  to={`/problems/${submission.problemId}`}
+                  className="h-[34px] w-[84px] rounded-control bg-brand text-center text-[14px] leading-[34px] font-bold text-white sm:h-[38px] sm:w-[72px] sm:leading-[38px]"
+                >
+                  다시
+                </Link>
+              </div>
             </article>
           ))}
-          {submissions.length === 0 && !error && <EmptyResult title="아직 제출한 문제가 없어요" description="추천 문제부터 하나씩 풀어 보세요." />}
+          {submissions?.length === 0 && !error && <EmptyResult title="아직 제출한 문제가 없어요" description="추천 문제부터 하나씩 풀어 보세요." />}
         </div>
       )}
     </div>

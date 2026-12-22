@@ -12,6 +12,8 @@ export type ProblemSummary = {
   title: string
   language: Language
   difficulty: Difficulty
+  acceptanceRate?: number | null
+  submissionCount?: number
 }
 
 export type ProblemListItem = ProblemSummary & { tags: string[] }
@@ -21,8 +23,6 @@ export type ProblemDetail = ProblemSummary & {
   tags?: string[]
   timeLimitMs?: number
   memoryLimitMb?: number
-  acceptanceRate?: number | null
-  submissionCount?: number
   acceptedUserCount?: number
   attemptedUserCount?: number
 }
@@ -125,6 +125,7 @@ export type UserMe = {
   number: number
   role: string
   isAnonymousDefault: boolean
+  anonymousNickname?: string | null
 }
 export type PeriodFeedback = {
   period: FeedbackPeriod
@@ -135,3 +136,8 @@ export type PeriodFeedback = {
   studyRecommend: string | null
 }
 
+
+export interface AnonymousResult {
+  anonymousDefault: boolean
+  anonymousNickname?: string | null
+}

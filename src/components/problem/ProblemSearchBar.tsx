@@ -27,7 +27,7 @@ export default function ProblemSearchBar({ keyword, onKeywordChange, onSubmit, l
         </span>
         <input
           className="ml-[10px] h-full flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-subtle"
-          placeholder="문제 제목, 태그, 번호로 검색"
+          placeholder="문제 제목, 번호로 검색"
           aria-label="문제 검색"
           value={keyword}
           onChange={(event) => onKeywordChange(event.target.value)}
@@ -39,14 +39,14 @@ export default function ProblemSearchBar({ keyword, onKeywordChange, onSubmit, l
         )}
       </div>
 
-      <div className="flex gap-[9px]">
+      <div className="flex flex-wrap gap-[6px] sm:gap-[9px]">
         {levelFilters.map((item) => (
           <button
             key={item}
             type="button"
             aria-pressed={item === level}
             onClick={() => onLevelChange(item)}
-            className={clsx('rounded-full px-[16px] py-[7px] text-[13px] leading-[16px] font-bold', item === level ? 'bg-ink text-white' : clsx('bg-pill', levelFilterClass[item]))}
+            className={clsx('rounded-full px-[14px] py-[7px] text-[13px] leading-[16px] font-bold whitespace-nowrap sm:px-[16px]', item === level ? 'bg-ink text-white' : clsx('bg-pill', levelFilterClass[item]))}
           >
             {item}
           </button>

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { submissionsApi } from '../api/services'
 import Pill from '../components/ui/Pill'
+import { useOpenProblemIds } from '../hooks/useOpenProblemIds'
 import { languageLabel } from '../lib/language'
+import Skeleton from '../components/ui/Skeleton'
 import { maxScore, scoreRule } from '../lib/judge'
 import { toLevel, type ProblemLevel } from '../lib/problem'
 import { verdictLabel } from '../lib/verdict'
@@ -17,14 +19,20 @@ const levelBarClass: Record<ProblemLevel, string> = {
   Gold: 'bg-gold',
 }
 
+/** 통과 개수는 제출 응답에만 있어서, 풀이 화면이 넘겨준 경우에만 알 수 있다. */
+type JudgeResultState = { passedCount?: number; totalCount?: number } | null
+
 export default function JudgeResultPage() {
   const { submissionId } = useParams()
   const navigate = useNavigate()
+  const judged = useLocation().state as JudgeResultState
   const [submission, setSubmission] = useState<SubmissionDetail | null>(null)
-  const [bestScores, setBestScores] = useState<BestScore[]>([])
+  const [bestScores, setBestScores] = useState<BestScore[] | null>(null)
+  const [bestFailed, setBestFailed] = useState(false)
   const [error, setError] = useState('')
   const [refreshing, setRefreshing] = useState(false)
   const detailTokenRef = useRef(0)
+  const openProblemIds = useOpenProblemIds()
 
   const id = Number(submissionId)
 
@@ -53,9 +61,11 @@ export default function JudgeResultPage() {
 
   const loadBestScores = useCallback(async () => {
     try {
+      setBestFailed(false)
       setBestScores(await submissionsApi.bestScores())
     } catch {
       setBestScores([])
+      setBestFailed(true)
     }
   }, [])
 
@@ -65,7 +75,7 @@ export default function JudgeResultPage() {
 
   const bestByLevel = useMemo(() => {
     const best = new Map<ProblemLevel, BestScore>()
-    for (const item of bestScores) best.set(toLevel(item.difficulty), item)
+    for (const item of bestScores ?? []) best.set(toLevel(item.difficulty), item)
     return best
   }, [bestScores])
 
@@ -82,6 +92,7 @@ export default function JudgeResultPage() {
   const level = toLevel(submission.difficulty)
   const accepted = submission.verdict === 'AC'
   const pending = submission.verdict === 'PENDING'
+  const closed = openProblemIds?.has(submission.problemId) === false
   const total = bestByLevel.get(level)?.maxScore ?? maxScore(level)
 
   const refresh = async () => {
@@ -98,7 +109,7 @@ export default function JudgeResultPage() {
       <h1 className="mt-[15px] text-[32px] leading-[39px] font-bold text-ink">채점 결과</h1>
 
       <section
-        className={`mt-[26px] flex items-start rounded-card px-[40px] pt-[40px] pb-[19px] ${pending ? 'bg-[linear-gradient(104deg,#eef1f7_0%,#f8f9fc_100%)]' : accepted ? 'bg-[linear-gradient(104deg,#e9f8ef_0%,#f4fbf7_100%)]' : 'bg-[linear-gradient(104deg,#fdeeee_0%,#fdf6f6_100%)]'}`}
+        className={`mt-[26px] flex flex-col items-start gap-[20px] rounded-card px-[20px] py-[24px] md:flex-row md:px-[40px] md:pt-[40px] md:pb-[19px] ${pending ? 'bg-[linear-gradient(104deg,#eef1f7_0%,#f8f9fc_100%)]' : accepted ? 'bg-[linear-gradient(104deg,#e9f8ef_0%,#f4fbf7_100%)]' : 'bg-[linear-gradient(104deg,#fdeeee_0%,#fdf6f6_100%)]'}`}
       >
         <span
           className={`flex size-[64px] shrink-0 items-center justify-center rounded-full text-[26px] font-bold text-white ${pending ? 'bg-line-strong' : accepted ? 'bg-success' : 'bg-danger'}`}
@@ -107,16 +118,21 @@ export default function JudgeResultPage() {
           {pending ? '◷' : accepted ? '✓' : '!'}
         </span>
 
-        <div className="ml-[20px]">
+        <div className="min-w-0">
           <h2 className={`text-[30px] leading-[36px] font-extrabold ${pending ? 'text-ink' : accepted ? 'text-success' : 'text-danger'}`}>
             {accepted ? 'Accepted' : verdictLabel(submission.verdict)}
           </h2>
           <p className="mt-[8px] text-[14px] leading-[18px] text-muted">
-            {pending ? '채점이 끝나면 점수가 올라와요' : accepted ? '모든 테스트를 통과했어요' : '다시 제출해 볼 수 있어요'} · {languageLabel(submission.language)} ·{' '}
+            {pending ? '채점이 끝나면 점수가 올라와요' : accepted ? '모든 테스트를 통과했어요' : closed ? '마감된 문제라 다시 제출할 수 없어요' : '다시 제출해 볼 수 있어요'} · {languageLabel(submission.language)} ·{' '}
             {new Date(submission.submittedAt).toLocaleString('ko-KR')}
           </p>
+          {judged?.totalCount && !pending ? (
+            <p className="mt-[8px] text-[14px] font-bold text-ink">
+              테스트 {judged.totalCount}개 중 {judged.passedCount ?? 0}개 통과
+            </p>
+          ) : null}
 
-          <div className="mt-[22px] flex gap-[10px]">
+          <div className="mt-[22px] flex flex-wrap gap-[10px] whitespace-nowrap">
             {pending && (
               <button
                 type="button"
@@ -138,19 +154,12 @@ export default function JudgeResultPage() {
               onClick={() => navigate(`/problems/${submission.problemId}/solve?language=${submission.language}`)}
               className="h-[42px] rounded-control border border-line bg-surface px-[20px] text-[14px] font-bold text-ink"
             >
-              코드 수정
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate(`/problems/${submission.problemId}/solve?language=${submission.language}`)}
-              className="h-[42px] rounded-control border border-line bg-surface px-[20px] text-[14px] font-bold text-ink"
-            >
-              다시 제출
+              {closed ? '연습하기' : '다시 제출'}
             </button>
           </div>
         </div>
 
-        <div className="ml-auto text-right">
+        <div className="shrink-0 whitespace-nowrap md:ml-auto md:text-right">
           <span className="block text-[13px] font-medium text-muted">이번 점수</span>
           <strong className="text-[46px] leading-[58px] font-extrabold text-ink">
             {submission.score.toFixed(2)}
@@ -165,9 +174,14 @@ export default function JudgeResultPage() {
         </span>
         <span>
           <strong className="block text-[14px] font-bold text-brand">같은 문제는 마지막 제출 점수만 랭킹에 반영돼요</strong>
-          <span className="mt-[4px] block text-[13px] text-muted">다시 제출하면 이 점수 대신 새 점수가 반영되니 신중하게 제출해 주세요.</span>
+          {!closed && <span className="mt-[4px] block text-[13px] text-muted">다시 제출하면 이 점수 대신 새 점수가 반영되니 신중하게 제출해 주세요.</span>}
         </span>
       </div>
+
+      <h2 className="mt-[34px] text-[20px] font-bold text-ink">제출한 코드</h2>
+      <pre className="mt-[18px] max-h-[480px] overflow-auto rounded-card bg-[#111827] px-[28px] py-[24px] font-mono text-[13px] leading-[1.9] text-[#e5ebf5]" tabIndex={0} aria-label="제출한 코드">
+        {submission.code}
+      </pre>
 
       <h2 className="mt-[34px] text-[20px] font-bold text-ink">난이도별 최고 점수</h2>
       <div className="mt-[18px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-3">
@@ -182,13 +196,13 @@ export default function JudgeResultPage() {
                 기본 {scoreRule[item].base} + AI {scoreRule[item].ai}
               </p>
               <strong className="mt-[8px] block text-[34px] leading-[41px] font-extrabold text-ink">
-                {best === null ? <span className="inline-block h-[4px] w-[26px] rounded-full bg-line-strong align-middle" /> : best.toFixed(2)}
+                {bestScores === null ? <Skeleton className="inline-block h-[30px] w-[80px] align-middle" /> : best === null ? <span className="inline-block h-[4px] w-[26px] rounded-full bg-line-strong align-middle" /> : best.toFixed(2)}
                 <span className="ml-[10px] text-[14px] font-bold text-subtle">/ 최대 {limit}점</span>
               </strong>
               <div className="mt-[21px] h-[8px] w-full overflow-hidden rounded-full bg-pill">
                 <div className={`h-full rounded-full ${levelBarClass[item]}`} style={{ width: `${Math.min(100, ((best ?? 0) / limit) * 100)}%` }} />
               </div>
-              {best === null && <p className="mt-[8px] text-right text-[12px] text-subtle">아직 풀지 않았어요</p>}
+              {bestScores !== null && best === null && <p className="mt-[8px] text-right text-[12px] text-subtle">{bestFailed ? '최고 점수를 불러오지 못했어요' : '아직 풀지 않았어요'}</p>}
             </article>
           )
         })}

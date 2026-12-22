@@ -16,9 +16,13 @@ export function weekRangeLabel(now: Date) {
   return `${monday.getMonth() + 1}/${monday.getDate()} (월) ~ ${sunday.getMonth() + 1}/${sunday.getDate()} (일)`
 }
 
-export function twoDayRangeLabel(now: Date) {
-  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
-  return `${start.getMonth() + 1}/${start.getDate()} ~ ${now.getMonth() + 1}/${now.getDate()}`
+export function todayLabel(now: Date) {
+  return `${now.getMonth() + 1}/${now.getDate()} (${'일월화수목금토'[now.getDay()]})`
+}
+
+/** 랭킹·홈·일요일 화면에서 점수를 항상 `98.50점` 형식으로 보여줘요. */
+export function formatScore(score: number) {
+  return `${score.toFixed(2)}점`
 }
 
 /** 월간 랭킹은 그 달 네 번째 일요일 0시에 공개돼요. */

@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import { useEffect, useState } from 'react'
+import { formatScore } from '../../lib/ranking'
 import BannerShell from './BannerShell'
 import type { RankingEntry } from '../../api/types'
 
@@ -101,7 +102,7 @@ function RankingPreview({ rankings, myRanking }: { rankings: RankingEntry[]; myR
             <li key={entry.userId} className="flex items-center">
               <span className={clsx('flex size-[32px] items-center justify-center rounded-full text-[13px] font-bold text-white', rankBadgeColor[index])}>{entry.rank}</span>
               <span className="ml-[14px] truncate text-[15px] font-semibold text-ink">{entry.nickname}</span>
-              <span className="ml-auto text-[14px] font-bold text-ink">{entry.score}점</span>
+              <span className="ml-auto text-[14px] font-bold text-ink">{formatScore(entry.score)}</span>
             </li>
           ))
         ) : (
@@ -113,7 +114,7 @@ function RankingPreview({ rankings, myRanking }: { rankings: RankingEntry[]; myR
         <div className="absolute inset-x-[12px] bottom-[22px] flex h-[48px] items-center rounded-control bg-[#f2edff] px-[12px]">
           <span className="flex size-[32px] items-center justify-center rounded-full bg-[#542e9e] text-[13px] font-bold text-white">{myRanking.rank}</span>
           <span className="ml-[14px] truncate text-[15px] font-bold text-ink">{myRanking.nickname} (나)</span>
-          <span className="ml-auto text-[14px] font-bold text-[#542e9e]">{myRanking.score}점</span>
+          <span className="ml-auto text-[14px] font-bold text-[#542e9e]">{formatScore(myRanking.score)}</span>
         </div>
       )}
     </div>
@@ -183,8 +184,8 @@ export default function HomeHero({ rankings, myRanking, weekdays, lastFeedback }
     <BannerShell
       key="intro"
       gradient="linear-gradient(158deg, #0d142b 0%, #173385 71.429%)"
-      smallGlow="/assets/hero-glow-1.svg"
-      largeGlow="/assets/hero-glow-2.svg"
+      smallGlow="/images/hero-glow-1.svg"
+      largeGlow="/images/hero-glow-2.svg"
       tag="Cocky 코딩 연습장"
       title="매일 한 문제로"
       accentTitle="코딩 실력을 키워보세요"
@@ -203,8 +204,8 @@ export default function HomeHero({ rankings, myRanking, weekdays, lastFeedback }
     <BannerShell
       key="ranking"
       gradient="linear-gradient(158deg, #1a0f33 0%, #542e9e 71.429%)"
-      smallGlow="/assets/hero-glow-3.svg"
-      largeGlow="/assets/hero-glow-4.svg"
+      smallGlow="/images/hero-glow-3.svg"
+      largeGlow="/images/hero-glow-4.svg"
       tag="이번 주 랭킹"
       title="이번 주 TOP 10에"
       accentTitle="이름을 올려보세요"
@@ -224,8 +225,8 @@ export default function HomeHero({ rankings, myRanking, weekdays, lastFeedback }
     <BannerShell
       key="sunday"
       gradient="linear-gradient(158deg, #082429 0%, #0d6b6b 71.429%)"
-      smallGlow="/assets/hero-glow-3.svg"
-      largeGlow="/assets/hero-glow-5.svg"
+      smallGlow="/images/hero-glow-3.svg"
+      largeGlow="/images/hero-glow-5.svg"
       tag="일요일 열람 모드"
       title="일요일엔 쉬어가요"
       accentTitle="지난 풀이를 돌아보는 날"
