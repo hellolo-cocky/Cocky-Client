@@ -41,8 +41,8 @@ export default function SolvingPanel({ problem, submission, error, code, onCodeC
 
   return (
     <div className="flex w-full flex-col gap-[16px]">
-      <div className="flex gap-[16px]">
-        <article className="h-[150px] min-w-0 flex-1 overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card">
+      <div className="flex flex-col gap-[16px] sm:flex-row">
+        <article className="h-[150px] min-w-0 sm:flex-1 overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card">
           {problem ? (
             <>
               <LevelPill level={problem.level} />
@@ -56,7 +56,7 @@ export default function SolvingPanel({ problem, submission, error, code, onCodeC
           )}
         </article>
 
-        <article className="h-[150px] min-w-0 flex-1 overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card" aria-live="polite">
+        <article className="h-[150px] min-w-0 sm:flex-1 overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card" aria-live="polite">
           <p className="text-[15px] font-medium text-muted">제출 결과</p>
           {submission ? (
             <>

@@ -18,7 +18,7 @@ export default function ProblemRow({ problem }: { problem: ProblemRowItem }) {
         <h3 className="truncate text-[15px] font-bold text-ink sm:text-[17px]">
           {problem.id}번 {problem.title}
         </h3>
-        <div className="mt-[7px] flex gap-[6px]">
+        <div className="mt-[7px] flex flex-wrap gap-[6px]">
           {problem.tags.slice(0, 3).map((tag) => (
             <Pill key={tag}>{tag}</Pill>
           ))}

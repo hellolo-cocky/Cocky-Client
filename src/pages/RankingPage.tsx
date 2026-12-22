@@ -81,20 +81,20 @@ export default function RankingPage() {
     <div className="pt-[8px]">
       <PageHeading title="랭킹" description="같은 문제는 마지막 제출 점수만 합산해요." />
 
-      <div className="mt-[14px] flex items-center">
+      <div className="mt-[14px] flex flex-col items-start gap-[10px] sm:flex-row sm:items-center">
         <Tabs items={tabs} value={period} onChange={(value) => setSearchParams(value === 'WEEKLY' ? {} : { period: value }, { replace: true })} />
-        <span className="ml-auto text-[14px] font-semibold text-muted">{rangeLabel}</span>
+        <span className="text-[14px] font-semibold whitespace-nowrap text-muted sm:ml-auto">{rangeLabel}</span>
       </div>
 
       {monthlyLocked ? (
-        <section className="mt-[22px] flex min-h-[330px] flex-col items-center justify-center rounded-card bg-surface px-[40px] py-[64px] text-center shadow-card">
+        <section className="mt-[22px] flex min-h-[330px] flex-col items-center justify-center rounded-card bg-surface px-[20px] py-[64px] sm:px-[40px] text-center shadow-card">
           <span className="flex size-[56px] items-center justify-center rounded-full bg-[#f1ecfd] text-[22px]" aria-hidden="true">
             🔒
           </span>
           <h2 className="mt-[22px] text-[20px] font-bold text-ink">월간 랭킹은 4번째 주 일요일에 공개돼요</h2>
           <p className="mt-[12px] text-[14px] text-muted">한 달 동안의 점수를 모아 마지막 주 일요일 0시에 한 번에 보여줘요.</p>
 
-          <p className="mt-[26px] inline-flex items-center gap-[12px] rounded-control bg-[#6d33c4] px-[22px] py-[16px] text-white">
+          <p className="mt-[26px] inline-flex items-center gap-[12px] whitespace-nowrap rounded-control bg-[#6d33c4] px-[22px] py-[16px] text-white">
             <span className="text-[14px] font-semibold">공개까지</span>
             <strong className="text-[22px] font-extrabold">D-{daysUntil(revealAt, now)}</strong>
             <span className="text-[14px] font-semibold">{monthlyRevealLabel(revealAt)}</span>
@@ -120,15 +120,15 @@ export default function RankingPage() {
             <div className="min-w-0 flex-1">
               <Podium entries={entries} />
 
-              <section className="mt-[18px] overflow-x-auto rounded-card bg-surface px-[18px] py-[18px] shadow-card">
-                <table className="w-full min-w-[520px] table-fixed border-collapse">
+              <section className="mt-[18px] rounded-card bg-surface px-[8px] py-[18px] sm:px-[18px] shadow-card">
+                <table className="w-full table-fixed border-collapse">
                   <thead>
-                    <tr className="text-left text-[13px] text-subtle">
-                      <th className="w-[70px] px-[12px] pb-[14px] font-medium">순위</th>
-                      <th className="px-[12px] pb-[14px] font-medium">이름</th>
-                      <th className="w-[110px] px-[12px] pb-[14px] font-medium">해결 문제</th>
-                      <th className="w-[90px] px-[12px] pb-[14px] font-medium">변동</th>
-                      <th className="w-[100px] px-[12px] pb-[14px] text-right font-medium">점수</th>
+                    <tr className="text-left text-[12px] whitespace-nowrap text-subtle sm:text-[13px]">
+                      <th className="w-[36px] px-[4px] sm:w-[70px] sm:px-[12px] pb-[14px] font-medium">순위</th>
+                      <th className="px-[4px] sm:px-[12px] pb-[14px] font-medium">이름</th>
+                      <th className="w-[62px] px-[4px] sm:w-[110px] sm:px-[12px] pb-[14px] font-medium">해결 문제</th>
+                      <th className="w-[46px] px-[4px] sm:w-[90px] sm:px-[12px] pb-[14px] font-medium">변동</th>
+                      <th className="w-[68px] px-[4px] sm:w-[100px] sm:px-[12px] pb-[14px] text-right font-medium">점수</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -136,23 +136,23 @@ export default function RankingPage() {
                       const isMine = user !== null && entry.userId === user.id
                       return (
                         <tr key={entry.userId} className={clsx('text-[14px]', isMine && 'bg-brand-soft')}>
-                          <td className={clsx('rounded-l-control px-[12px] py-[14px] font-bold', isMine ? 'text-brand' : 'text-ink')}>{entry.rank}</td>
-                          <td className="px-[12px] py-[14px]">
+                          <td className={clsx('rounded-l-control px-[4px] py-[14px] sm:px-[12px] font-bold', isMine ? 'text-brand' : 'text-ink')}>{entry.rank}</td>
+                          <td className="px-[4px] py-[14px] sm:px-[12px]">
                             <span className="flex items-center gap-[12px]">
-                              <span className={clsx('flex size-[32px] items-center justify-center rounded-full text-[12px] font-bold text-white', isMine ? 'bg-brand' : 'bg-line-strong')}>
+                              <span className={clsx('hidden size-[32px] shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white sm:flex', isMine ? 'bg-brand' : 'bg-line-strong')}>
                                 {initials(entry.nickname)}
                               </span>
-                              <strong className={clsx('font-bold', isMine ? 'text-brand' : 'text-ink')}>
+                              <strong className={clsx('min-w-0 font-bold wrap-anywhere', isMine ? 'text-brand' : 'text-ink')}>
                                 {entry.nickname}
                                 {isMine && ' (나)'}
                               </strong>
                             </span>
                           </td>
-                          <td className="px-[12px] py-[14px] text-muted">{entry.solvedCount === undefined ? '—' : `${entry.solvedCount}문제`}</td>
-                          <td className={clsx('px-[12px] py-[14px] font-bold', rankChangeToneClass[rankChangeLabel(entry.rankChange).tone])}>
+                          <td className="px-[4px] py-[14px] whitespace-nowrap text-muted sm:px-[12px]">{entry.solvedCount === undefined ? '—' : `${entry.solvedCount}문제`}</td>
+                          <td className={clsx('px-[4px] py-[14px] font-bold whitespace-nowrap sm:px-[12px]', rankChangeToneClass[rankChangeLabel(entry.rankChange).tone])}>
                             {rankChangeLabel(entry.rankChange).text}
                           </td>
-                          <td className={clsx('rounded-r-control px-[12px] py-[14px] text-right font-bold', isMine ? 'text-brand' : 'text-ink')}>{entry.score}점</td>
+                          <td className={clsx('rounded-r-control px-[4px] py-[14px] text-right font-bold whitespace-nowrap sm:px-[12px]', isMine ? 'text-brand' : 'text-ink')}>{entry.score}점</td>
                         </tr>
                       )
                     })}

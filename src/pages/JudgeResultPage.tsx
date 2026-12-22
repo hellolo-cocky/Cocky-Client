@@ -98,7 +98,7 @@ export default function JudgeResultPage() {
       <h1 className="mt-[15px] text-[32px] leading-[39px] font-bold text-ink">채점 결과</h1>
 
       <section
-        className={`mt-[26px] flex items-start rounded-card px-[40px] pt-[40px] pb-[19px] ${pending ? 'bg-[linear-gradient(104deg,#eef1f7_0%,#f8f9fc_100%)]' : accepted ? 'bg-[linear-gradient(104deg,#e9f8ef_0%,#f4fbf7_100%)]' : 'bg-[linear-gradient(104deg,#fdeeee_0%,#fdf6f6_100%)]'}`}
+        className={`mt-[26px] flex flex-col items-start gap-[20px] rounded-card px-[20px] py-[24px] md:flex-row md:px-[40px] md:pt-[40px] md:pb-[19px] ${pending ? 'bg-[linear-gradient(104deg,#eef1f7_0%,#f8f9fc_100%)]' : accepted ? 'bg-[linear-gradient(104deg,#e9f8ef_0%,#f4fbf7_100%)]' : 'bg-[linear-gradient(104deg,#fdeeee_0%,#fdf6f6_100%)]'}`}
       >
         <span
           className={`flex size-[64px] shrink-0 items-center justify-center rounded-full text-[26px] font-bold text-white ${pending ? 'bg-line-strong' : accepted ? 'bg-success' : 'bg-danger'}`}
@@ -107,7 +107,7 @@ export default function JudgeResultPage() {
           {pending ? '◷' : accepted ? '✓' : '!'}
         </span>
 
-        <div className="ml-[20px]">
+        <div className="min-w-0">
           <h2 className={`text-[30px] leading-[36px] font-extrabold ${pending ? 'text-ink' : accepted ? 'text-success' : 'text-danger'}`}>
             {accepted ? 'Accepted' : verdictLabel(submission.verdict)}
           </h2>
@@ -116,7 +116,7 @@ export default function JudgeResultPage() {
             {new Date(submission.submittedAt).toLocaleString('ko-KR')}
           </p>
 
-          <div className="mt-[22px] flex gap-[10px]">
+          <div className="mt-[22px] flex flex-wrap gap-[10px] whitespace-nowrap">
             {pending && (
               <button
                 type="button"
@@ -150,7 +150,7 @@ export default function JudgeResultPage() {
           </div>
         </div>
 
-        <div className="ml-auto text-right">
+        <div className="shrink-0 whitespace-nowrap md:ml-auto md:text-right">
           <span className="block text-[13px] font-medium text-muted">이번 점수</span>
           <strong className="text-[46px] leading-[58px] font-extrabold text-ink">
             {submission.score.toFixed(2)}

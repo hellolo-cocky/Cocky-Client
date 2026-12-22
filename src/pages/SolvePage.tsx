@@ -216,7 +216,7 @@ function SolveScreen() {
               <div key={section.title}>
                 <h2 className="text-[15px] font-bold text-ink">{section.title}</h2>
                 {isExampleSection(section.title) ? (
-                  <pre className="mt-[10px] rounded-control bg-pill px-[16px] py-[14px] font-mono text-[13px] leading-[1.7] text-ink">{section.body}</pre>
+                  <pre className="mt-[10px] overflow-x-auto rounded-control bg-pill px-[16px] py-[14px] font-mono text-[13px] leading-[1.7] text-ink">{section.body}</pre>
                 ) : (
                   <p className="mt-[10px] text-[14px] leading-[1.7] whitespace-pre-wrap text-muted">{section.body}</p>
                 )}
