@@ -5,8 +5,9 @@ const API_BASE_URL = (import.meta.env.DEV ? '/api/v1' : (import.meta.env.VITE_AP
 const ACCESS_TOKEN_KEY = 'cocky.accessToken'
 const REFRESH_TOKEN_KEY = 'cocky.refreshToken'
 
-export const api = axios.create({ baseURL: API_BASE_URL, headers: { 'Content-Type': 'application/json' } })
-const refreshClient = axios.create({ baseURL: API_BASE_URL, headers: { 'Content-Type': 'application/json' } })
+export const api = axios.create({ baseURL: API_BASE_URL, timeout: 20_000, headers: { 'Content-Type': 'application/json' } })
+export const LONG_TIMEOUT = 120_000
+const refreshClient = axios.create({ baseURL: API_BASE_URL, timeout: 20_000, headers: { 'Content-Type': 'application/json' } })
 
 const isPersistentSession = () => localStorage.getItem(ACCESS_TOKEN_KEY) !== null
 
@@ -69,6 +70,7 @@ api.interceptors.response.use((response) => response, async (error: AxiosError<A
 
 export function getApiErrorMessage(error: unknown, fallback = '요청을 처리하지 못했습니다.') {
   if (axios.isAxiosError<ApiError>(error)) {
+    if (error.code === 'ECONNABORTED') return '서버 응답이 늦어요. 잠시 후 다시 시도해 주세요'
     const code = error.response?.data?.code
     if (!code) return fallback
     const messages: Record<string, string> = {
