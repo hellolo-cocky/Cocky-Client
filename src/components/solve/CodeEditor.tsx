@@ -11,7 +11,7 @@ export default function CodeEditor({ fileName, value, onChange, disabled }: Code
   const lineCount = useMemo(() => Math.max(value.split('\n').length, 24), [value])
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-[#111827]">
+    <div className="flex min-h-[240px] flex-1 flex-col bg-[#111827] lg:min-h-0">
       <div className="flex h-[44px] shrink-0 items-center border-b border-white/8">
         <span className="flex h-full items-center bg-[#1b2434] px-[22px] font-mono text-[13px] text-[#9aa6bd]">{fileName}</span>
       </div>
