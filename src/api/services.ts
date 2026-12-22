@@ -1,6 +1,6 @@
 import { api, LONG_TIMEOUT, tokenStore } from './client'
 import type {
-  BestScore, CodeRunResult, CurrentRound, FeedbackPeriod, PeriodFeedback, ProblemDetail, ProblemPage,
+  AnonymousResult, BestScore, CodeRunResult, CurrentRound, FeedbackPeriod, PeriodFeedback, ProblemDetail, ProblemPage,
   RankingList, RankingScope, PeriodType, RoundProblems, SubmissionDetail, SubmissionPage,
   SubmissionRequest, SubmissionResult, Topic, UserMe, WrongNotePage,
 } from './types'
@@ -71,6 +71,6 @@ export const learningApi = {
   currentTopic: () => api.get<Topic>('/topics/current').then(({ data }) => data),
   nextTopic: () => api.get<Topic>('/topics/next').then(({ data }) => data),
   user: () => api.get<UserMe>('/users/me').then(({ data }) => data),
-  setAnonymous: (anonymousDefault: boolean) => api.patch('/users/me/anonymous', { anonymousDefault }, { timeout: LONG_TIMEOUT }).then(({ data }) => data),
+  setAnonymous: (anonymousDefault: boolean) => api.patch<AnonymousResult>('/users/me/anonymous', { anonymousDefault }, { timeout: LONG_TIMEOUT }).then(({ data }) => data),
   periodicFeedback: (period: FeedbackPeriod) => api.get<PeriodFeedback>('/feedback/periodic', { params: { period }, timeout: LONG_TIMEOUT }).then(({ data }) => data),
 }

@@ -31,6 +31,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const updateUser = useCallback((patch: Partial<UserMe>) => setUser((u) => (u ? { ...u, ...patch } : u)), [])
+
   const signOut = useCallback(async () => {
     await authApi.signOut().catch(() => undefined)
     setSignedOut(true)
@@ -47,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('cocky:session-expired', onExpired)
   }, [])
 
-  const value = useMemo(() => ({ user, isAuthenticated: Boolean(user), loading, signedOut, unavailable, refresh, signOut }), [user, loading, signedOut, unavailable, refresh, signOut])
+  const value = useMemo(() => ({ user, isAuthenticated: Boolean(user), loading, signedOut, unavailable, refresh, updateUser, signOut }), [user, loading, signedOut, unavailable, refresh, updateUser, signOut])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

@@ -10,6 +10,8 @@ export type AuthValue = {
   /** 로그인 정보는 있지만 서버에 연결하지 못해 사용자를 확인하지 못한 상태 */
   unavailable: boolean
   refresh: () => Promise<void>
+  /** 서버 응답으로 사용자 정보 일부를 바로 바꾼다 (로딩 화면 없이) */
+  updateUser: (patch: Partial<UserMe>) => void
   signOut: () => Promise<void>
 }
 
