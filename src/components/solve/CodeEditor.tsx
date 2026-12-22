@@ -24,7 +24,7 @@ export default function CodeEditor({ fileName, value, onChange, disabled }: Code
         </div>
 
         <textarea
-          className="flex-1 resize-none overflow-x-auto overflow-y-hidden bg-transparent pr-[24px] font-mono text-[13px] leading-[1.75] text-[#e5ebf5] outline-none"
+          className="flex-1 self-start resize-none overflow-x-auto overflow-y-hidden bg-transparent pr-[24px] font-mono text-[13px] leading-[1.75] text-[#e5ebf5] outline-none"
           spellCheck={false}
           wrap="off"
           rows={lineCount}
