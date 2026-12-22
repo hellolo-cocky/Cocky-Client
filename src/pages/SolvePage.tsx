@@ -229,7 +229,7 @@ function SolveScreen() {
           </div>
         </section>
 
-        <div className="flex flex-col lg:min-h-0 lg:flex-1">
+        <div className="flex min-w-0 flex-col lg:min-h-0 lg:flex-1">
           <CodeEditor fileName={sourceFileName[language]} value={code} onChange={editCode} disabled={submitting || !ready} />
           <div className="flex shrink-0 flex-col lg:flex-row">
             <label className="flex flex-col gap-[6px] border-t border-white/8 bg-[#0f1624] px-[24px] py-[12px] lg:w-1/2">

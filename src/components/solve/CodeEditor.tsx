@@ -16,15 +16,15 @@ export default function CodeEditor({ fileName, value, onChange, disabled }: Code
         <span className="flex h-full items-center bg-[#1b2434] px-[22px] font-mono text-[13px] text-[#9aa6bd]">{fileName}</span>
       </div>
 
-      <div className="flex min-h-0 flex-1 overflow-y-auto py-[18px]">
-        <div aria-hidden="true" className="w-[52px] shrink-0 pr-[14px] text-right font-mono text-[13px] leading-[1.75] text-[#4b5563]">
+      <div className="flex min-h-0 flex-1 overflow-auto py-[18px]">
+        <div aria-hidden="true" className="sticky left-0 z-1 w-[52px] shrink-0 bg-[#111827] pr-[14px] text-right font-mono text-[13px] leading-[1.75] text-[#4b5563]">
           {Array.from({ length: lineCount }, (_, index) => (
             <div key={index}>{index + 1}</div>
           ))}
         </div>
 
         <textarea
-          className="flex-1 resize-none overflow-x-auto overflow-y-hidden bg-transparent pr-[24px] font-mono text-[13px] leading-[1.75] text-[#e5ebf5] outline-none"
+          className="field-sizing-content self-start min-h-full flex-[1_0_auto] resize-none overflow-hidden bg-transparent pr-[24px] font-mono text-[13px] leading-[1.75] text-[#e5ebf5] outline-none"
           spellCheck={false}
           wrap="off"
           rows={lineCount}
