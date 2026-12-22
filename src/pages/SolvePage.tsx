@@ -255,7 +255,15 @@ function SolveScreen() {
         </section>
 
         <div className="flex min-w-0 flex-col lg:min-h-0 lg:flex-1">
-          <CodeEditor fileName={sourceFileName[language]} value={code} onChange={editCode} disabled={submitting || !ready} />
+          <CodeEditor
+            // 코드를 불러오면 새로 시작해서 Ctrl+Z로 빈 화면까지 되돌아가지 않게 한다.
+            key={ready ? 'ready' : 'loading'}
+            fileName={sourceFileName[language]}
+            language={language}
+            value={code}
+            onChange={editCode}
+            disabled={submitting || !ready}
+          />
           <div className="flex shrink-0 flex-col lg:flex-row">
             <label className="flex flex-col gap-[6px] border-t border-white/8 bg-[#0f1624] px-[24px] py-[12px] lg:w-1/2">
               <span className="font-mono text-[13px] text-[#8b97ad]">직접 입력</span>
