@@ -195,7 +195,7 @@ export default function HomeHero({ rankings, myRanking, weekdays, lastFeedback }
       accentClass="text-[#7da3ff]"
       description={
         <>
-          백준처럼 딱딱하지 않게, 오늘 추천 문제부터 풀이와 피드백까지
+          오늘 추천 문제부터 풀이와 피드백까지
           <br />한 번에 이어서 풀어보세요.
         </>
       }
