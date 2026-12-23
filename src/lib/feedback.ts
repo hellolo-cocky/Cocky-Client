@@ -1,5 +1,7 @@
 export const AI_SCORE_MAX = 30
 export const AI_CRITERION_MAX = 10
+/** 이 점수부터는 잘 푼 것으로 보고 더 어려운 문제를 권한다. */
+export const AI_SCORE_GOOD = 24
 
 // 서버가 `항목명: 이유` 줄로 보내는 이름. "풀이 독창성"은 바뀔 수 있음 (Cocky-Server#85)
 export const CRITERIA = {
