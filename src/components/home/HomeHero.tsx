@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { formatScore } from '../../lib/ranking'
 import BannerShell from './BannerShell'
 import type { RankingEntry } from '../../api/types'
@@ -125,7 +126,7 @@ function SundayPreview({ weekdays, lastFeedback }: { weekdays: HeroWeekday[]; la
   return (
     <>
       <div className="absolute top-[64px] right-[120px] h-[150px] w-[460px] overflow-hidden rounded-[18px] bg-white px-[24px] pt-[22px] shadow-[0px_24px_48px_0px_rgba(0,0,0,0.3)]">
-        <strong className="text-[16px] leading-[19px] font-bold text-ink">이번 주 풀이</strong>
+        <strong className="text-[16px] leading-[19px] font-bold text-ink">이번 주 제출</strong>
         <div className="mt-[17px] flex gap-[8px]">
           {weekdays.map((day, index) => (
             <div key={day.label} className={clsx('h-[72px] w-[52px] rounded-control pt-[10px] text-center', index === 6 ? 'bg-[#0d6b6b] text-white' : 'bg-pill')}>
@@ -139,7 +140,9 @@ function SundayPreview({ weekdays, lastFeedback }: { weekdays: HeroWeekday[]; la
       <div className="absolute top-[232px] right-[120px] h-[104px] w-[400px] overflow-hidden rounded-[18px] bg-white px-[24px] pt-[20px] shadow-[0px_16px_32px_0px_rgba(0,0,0,0.25)]">
         <p className="text-[13px] leading-[16px] font-medium text-muted">지난 피드백</p>
         <p className="mt-[8px] truncate text-[15px] leading-[18px] font-bold text-ink">{lastFeedback ?? '아직 받은 피드백이 없어요'}</p>
-        <span className="mt-[10px] inline-flex rounded-full bg-[#e0f7f2] px-[10px] py-[3px] text-[11px] leading-[13px] font-bold text-[#0d6b6b]">풀이 다시 보기</span>
+        <Link to="/retrospect?tab=retrospect" className="mt-[10px] inline-flex rounded-full bg-[#e0f7f2] px-[10px] py-[3px] text-[11px] leading-[13px] font-bold text-[#0d6b6b]">
+          풀이 다시 보기
+        </Link>
       </div>
     </>
   )

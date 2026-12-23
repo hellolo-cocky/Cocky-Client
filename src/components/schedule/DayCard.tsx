@@ -1,4 +1,5 @@
 import clsx from 'clsx'
+import Skeleton from '../ui/Skeleton'
 import { formatMonthDay, type DayStatus, type ScheduleDay } from '../../lib/schedule'
 
 const statusLabel: Record<DayStatus, string> = {
@@ -15,10 +16,19 @@ const statusClass: Record<DayStatus, string> = {
   readonly: 'bg-success-soft text-success',
 }
 
-const kindLabel = { open: '0시 공개 · 당일 마감', close: '24시 마감', rest: '문제 없음' } as const
 const kindIcon = { open: '↑', close: '■', rest: '◎' } as const
 
-export default function DayCard({ day, failed }: { day: ScheduleDay; failed?: boolean }) {
+type DayCardProps = {
+  day: ScheduleDay
+  failed?: boolean
+  /** 그날 맞힌 문제 수. 불러오는 중이면 undefined, 불러오지 못했으면 null */
+  solvedCount: number | null | undefined
+}
+
+export default function DayCard({ day, failed, solvedCount }: DayCardProps) {
+  // 예정인 날과 문제가 안 나온 날은 푼 문제가 있을 수 없어서 비워 둔다.
+  const showSolved = day.status !== 'upcoming' && !(failed && day.isToday)
+
   return (
     <article
       className={clsx(
@@ -40,7 +50,9 @@ export default function DayCard({ day, failed }: { day: ScheduleDay; failed?: bo
         {kindIcon[day.kind]}
       </span>
 
-      <p className="mt-[14px] text-[15px] leading-[18px] font-bold break-keep text-ink">{kindLabel[day.kind]}</p>
+      <div className="mt-[14px] h-[18px] text-[15px] leading-[18px] font-bold text-ink">
+        {day.kind === 'rest' ? '문제 없음' : showSolved && (solvedCount === undefined ? <Skeleton className="h-full w-[72px]" /> : solvedCount === null ? '—' : `${solvedCount}문제 해결`)}
+      </div>
 
       <span className={clsx('mt-[14px] inline-flex rounded-full px-[10px] py-[4px] text-[12px] leading-[15px] font-bold', failed && day.isToday ? 'bg-danger-soft text-danger' : statusClass[day.status])}>
         {failed && day.isToday ? '생성 실패' : statusLabel[day.status]}

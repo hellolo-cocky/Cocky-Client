@@ -1,3 +1,5 @@
+import type { SubmissionSummary } from '../api/types'
+
 export const WEEKLY_GOAL = 20
 
 export const weekdayNames = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일']
@@ -27,6 +29,12 @@ export function isSundayInKorea() {
 
 function sameDay(a: Date, b: Date) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+}
+
+/** 그날 맞힌 문제 수. 같은 문제를 여러 번 맞혀도 한 번만 센다. */
+export function countSolvedOn(date: Date, submissions: SubmissionSummary[]) {
+  const solved = submissions.filter((item) => item.verdict === 'AC' && sameDay(new Date(item.submittedAt), date))
+  return new Set(solved.map((item) => item.problemId)).size
 }
 
 function kindOf(index: number): DayKind {
