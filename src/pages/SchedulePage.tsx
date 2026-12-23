@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
-import { learningApi, problemsApi } from '../api/services'
+import { learningApi, problemsApi, submissionsApi } from '../api/services'
 import DayCard from '../components/schedule/DayCard'
 import Skeleton from '../components/ui/Skeleton'
 import LevelPill from '../components/ui/LevelPill'
 import PageHeading from '../components/ui/PageHeading'
+import { toIsoOffset } from '../lib/datetime'
 import { isNoOpenRound } from '../lib/round'
 import { toLevel, type ProblemLevel } from '../lib/problem'
-import { buildWeek, formatRoundMoment, isSundayInKorea } from '../lib/schedule'
-import type { CurrentRound, ProblemSummary, Topic } from '../api/types'
+import { buildWeek, countSolvedOn, formatRoundMoment, isSundayInKorea, startOfWeek } from '../lib/schedule'
+import type { CurrentRound, ProblemSummary, SubmissionSummary, Topic } from '../api/types'
 
 const levels: ProblemLevel[] = ['Bronze', 'Normal', 'Gold']
 
@@ -18,6 +19,8 @@ export default function SchedulePage() {
 
   const [round, setRound] = useState<CurrentRound | null | undefined>(undefined)
   const [problems, setProblems] = useState<ProblemSummary[] | undefined>(undefined)
+  // 불러오지 못했으면 null
+  const [submissions, setSubmissions] = useState<SubmissionSummary[] | null | undefined>(undefined)
   const [topic, setTopic] = useState<Topic | null>(null)
   const [loadError, setLoadError] = useState('')
   const restDay = isSundayInKorea()
@@ -60,6 +63,21 @@ export default function SchedulePage() {
       active = false
     }
   }, [])
+
+  useEffect(() => {
+    let active = true
+    submissionsApi
+      .history({ from: toIsoOffset(startOfWeek(now)), size: 100 })
+      .then((data) => {
+        if (active) setSubmissions(data.content)
+      })
+      .catch(() => {
+        if (active) setSubmissions(null)
+      })
+    return () => {
+      active = false
+    }
+  }, [now])
 
   const counts = useMemo(() => {
     const result: Record<ProblemLevel, number> = { Bronze: 0, Normal: 0, Gold: 0 }
@@ -107,7 +125,7 @@ export default function SchedulePage() {
 
           <div className="mt-[20px] grid grid-cols-2 gap-[12px] sm:grid-cols-4 xl:grid-cols-7">
             {week.map((day) => (
-              <DayCard key={day.name} day={day} failed={generationFailed} />
+              <DayCard key={day.name} day={day} failed={generationFailed} solvedCount={submissions && countSolvedOn(day.date, submissions)} />
             ))}
           </div>
 

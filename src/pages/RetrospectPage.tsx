@@ -186,14 +186,14 @@ export default function RetrospectPage() {
               {feedback !== null && difficultyRows.length === 0 && weeklySolved === 0 && <p className="text-[14px] text-muted">이번 주 기록이 아직 없어요.</p>}
             </div>
 
-            {feedback?.aiSummary && (
+            {tab === 'all' && feedback?.aiSummary && (
               <div className="mt-[26px] border-t border-line pt-[22px]">
                 <h3 className="text-[15px] font-bold text-ink">AI 학습 요약</h3>
                 <p className="mt-[12px] text-[14px] leading-[1.7] whitespace-pre-line text-muted">{feedback.aiSummary}</p>
               </div>
             )}
 
-            {feedback?.studyRecommend && (
+            {tab === 'all' && feedback?.studyRecommend && (
               <div className="mt-[22px]">
                 <h3 className="text-[15px] font-bold text-ink">추천 학습</h3>
                 <p className="mt-[12px] text-[14px] leading-[1.7] whitespace-pre-line text-muted">{feedback.studyRecommend}</p>
