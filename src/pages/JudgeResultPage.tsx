@@ -168,7 +168,7 @@ export default function JudgeResultPage() {
             <span className="ml-[8px] text-[16px] font-bold text-subtle">/ {total}점</span>
           </strong>
           {!pending && myBest !== null && (
-            <p className="mt-[2px] text-[13px] text-muted">
+            <p className={`mt-[2px] text-[13px] ${isNewBest ? 'font-bold text-brand' : 'text-muted'}`}>
               {isNewBest ? `내 ${level} 최고 기록이에요!` : `내 ${level} 최고 기록 ${myBest.toFixed(2)}점`}
             </p>
           )}
@@ -198,7 +198,7 @@ export default function JudgeResultPage() {
           const best = entry?.bestScore ?? null
           const limit = entry?.maxScore ?? maxScore(item)
           return (
-            <article key={item} className={`min-h-[200px] rounded-card px-[28px] py-[28px] shadow-card ${item === level ? 'border-2 border-brand bg-surface' : 'bg-surface'}`}>
+            <article key={item} className={`min-h-[200px] rounded-card px-[28px] py-[28px] shadow-card ${item === level ? 'ring-2 ring-brand bg-surface' : 'bg-surface'}`}>
               <Pill tone={item === level ? 'brand' : 'neutral'}>{item}</Pill>
               <p className="mt-[14px] text-[13px] text-muted">
                 기본 {scoreRule[item].base} + AI {scoreRule[item].ai}
