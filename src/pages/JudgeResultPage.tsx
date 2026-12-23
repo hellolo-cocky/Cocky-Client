@@ -94,6 +94,8 @@ export default function JudgeResultPage() {
   const pending = submission.verdict === 'PENDING'
   const closed = openProblemIds?.has(submission.problemId) === false
   const total = bestByLevel.get(level)?.maxScore ?? maxScore(level)
+  const myBest = bestByLevel.get(level)?.bestScore ?? null
+  const isNewBest = myBest !== null && submission.score > 0 && Math.abs(myBest - submission.score) < 0.005
 
   const refresh = async () => {
     setRefreshing(true)
@@ -165,6 +167,11 @@ export default function JudgeResultPage() {
             {submission.score.toFixed(2)}
             <span className="ml-[8px] text-[16px] font-bold text-subtle">/ {total}점</span>
           </strong>
+          {!pending && myBest !== null && (
+            <p className="mt-[2px] text-[13px] text-muted">
+              {isNewBest ? `내 ${level} 최고 기록이에요!` : `내 ${level} 최고 기록 ${myBest.toFixed(2)}점`}
+            </p>
+          )}
         </div>
       </section>
 
@@ -183,15 +190,16 @@ export default function JudgeResultPage() {
         {submission.code}
       </pre>
 
-      <h2 className="mt-[34px] text-[20px] font-bold text-ink">난이도별 최고 점수</h2>
+      <h2 className="mt-[34px] text-[20px] font-bold text-ink">내 난이도별 최고 기록</h2>
+      <p className="mt-[6px] text-[13px] text-muted">지금까지 제출한 모든 문제 기준이에요</p>
       <div className="mt-[18px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-3">
         {levels.map((item) => {
           const entry = bestByLevel.get(item)
           const best = entry?.bestScore ?? null
           const limit = entry?.maxScore ?? maxScore(item)
           return (
-            <article key={item} className="min-h-[200px] rounded-card bg-surface px-[28px] py-[28px] shadow-card">
-              <Pill className={item === level ? 'bg-brand-soft text-brand' : undefined}>{item}</Pill>
+            <article key={item} className={`min-h-[200px] rounded-card px-[28px] py-[28px] shadow-card ${item === level ? 'border-2 border-brand bg-surface' : 'bg-surface'}`}>
+              <Pill tone={item === level ? 'brand' : 'neutral'}>{item}</Pill>
               <p className="mt-[14px] text-[13px] text-muted">
                 기본 {scoreRule[item].base} + AI {scoreRule[item].ai}
               </p>
