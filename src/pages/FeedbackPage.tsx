@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
-import { submissionsApi } from '../api/services'
+import { problemsApi, submissionsApi } from '../api/services'
 import CriterionCard from '../components/feedback/CriterionCard'
+import NextProblemCard from '../components/feedback/NextProblemCard'
 import SundayNotice from '../components/sunday/SundayNotice'
 import Pill from '../components/ui/Pill'
 import { useOpenProblemIds } from '../hooks/useOpenProblemIds'
@@ -11,8 +12,9 @@ import { AI_SCORE_MAX, CRITERIA, splitFeedbackComment, type CriterionKey } from 
 import { scoreRule } from '../lib/judge'
 import { toLevel } from '../lib/problem'
 import { languageLabel } from '../lib/language'
+import { pickNextProblem } from '../lib/recommend'
 import { verdictLabel } from '../lib/verdict'
-import type { SubmissionDetail } from '../api/types'
+import type { ProblemSummary, SubmissionDetail } from '../api/types'
 
 type AiFeedback = { timeComplexityScore: number; readabilityScore: number; originalityScore: number; comment: string }
 type FeedbackState = 'loading' | 'ready' | 'failed' | 'loadError'
@@ -28,6 +30,7 @@ export default function FeedbackPage() {
   const requestTokenRef = useRef(0)
   const [error, setError] = useState('')
   const [loadErrorMessage, setLoadErrorMessage] = useState('')
+  const [candidates, setCandidates] = useState<{ problems: ProblemSummary[]; solvedIds: Set<number> } | null>(null)
 
   const id = Number(submissionId)
   const valid = Boolean(submissionId) && Number.isInteger(id) && id > 0
@@ -80,6 +83,23 @@ export default function FeedbackPage() {
     void loadFeedback()
   }, [loadFeedback])
 
+  // 추천은 없어도 되는 정보라, 불러오지 못하거나 열린 문제가 없으면 카드만 숨긴다.
+  useEffect(() => {
+    if (!valid) return
+    let active = true
+    setCandidates(null)
+    Promise.all([problemsApi.currentRound(), submissionsApi.history({ size: 100 })])
+      .then(([round, history]) => {
+        if (!active) return
+        const solvedIds = new Set(history.content.filter((item) => item.verdict === 'AC').map((item) => item.problemId))
+        setCandidates({ problems: round.problems, solvedIds })
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [id, valid])
+
   const parsed = useMemo(() => splitFeedbackComment(feedback?.comment), [feedback])
 
   const scoreOf: Record<CriterionKey, number | null> = {
@@ -107,6 +127,14 @@ export default function FeedbackPage() {
   const closed = openProblemIds?.has(submission.problemId) === false
   const baseScore = submission.aiScore === null ? submission.score : submission.score - submission.aiScore
   const baseMax = scoreRule[toLevel(submission.difficulty)].base
+  const next =
+    feedback && candidates
+      ? pickNextProblem({
+          submission,
+          scores: { timeComplexity: feedback.timeComplexityScore, readability: feedback.readabilityScore, originality: feedback.originalityScore },
+          ...candidates,
+        })
+      : null
 
   return (
     <div>
@@ -138,6 +166,8 @@ export default function FeedbackPage() {
               <h3 className="text-[15px] font-bold text-ink">한 줄 요약</h3>
               <p className="mt-[12px] text-[14px] leading-[1.7] whitespace-pre-line text-muted">{parsed.summary || '요약이 아직 없어요.'}</p>
             </div>
+
+            {next && <NextProblemCard next={next} />}
 
             <button
               type="button"
