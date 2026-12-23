@@ -1,5 +1,5 @@
 import type { ProblemSummary, SubmissionSummary } from '../api/types'
-import { AI_SCORE_GOOD, CRITERIA, type CriterionKey } from './feedback'
+import { AI_SCORE_GOOD, CRITERIA, CRITERIA_LABEL, type CriterionKey } from './feedback'
 import { difficultyOrder } from './judge'
 import { languageLabel } from './language'
 
@@ -70,7 +70,7 @@ export function pickNextProblem({ submission, scores, problems, solvedIds }: Nex
     } else {
       const problem = find(sameLanguage, [0, -1, -2, 1, 2])
       const lowest = (Object.keys(CRITERIA) as CriterionKey[]).reduce((low, key) => (scores[key] < scores[low] ? key : low))
-      if (problem) return { problem, reason: `${CRITERIA[lowest]} 점수가 가장 낮았어요. 이번에는 이 부분을 신경 써서 풀어 볼까요?` }
+      if (problem) return { problem, reason: `${CRITERIA_LABEL[lowest]} 점수가 가장 낮았어요. 이번에는 이 부분을 신경 써서 풀어 볼까요?` }
     }
   }
 
