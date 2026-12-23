@@ -8,7 +8,7 @@ import SundayNotice from '../components/sunday/SundayNotice'
 import Pill from '../components/ui/Pill'
 import { useOpenProblemIds } from '../hooks/useOpenProblemIds'
 import { useSundayMode } from '../hooks/useSundayMode'
-import { AI_SCORE_MAX, CRITERIA, splitFeedbackComment, type CriterionKey } from '../lib/feedback'
+import { AI_SCORE_MAX, CRITERIA, CRITERIA_LABEL, splitFeedbackComment, type CriterionKey } from '../lib/feedback'
 import { scoreRule } from '../lib/judge'
 import { toLevel } from '../lib/problem'
 import { languageLabel } from '../lib/language'
@@ -205,7 +205,7 @@ export default function FeedbackPage() {
           {state === 'ready' && feedback && (
             <>
               {(Object.keys(CRITERIA) as CriterionKey[]).map((k) => (
-                <CriterionCard key={k} title={CRITERIA[k]} score={scoreOf[k]} description={parsed.reasons[k]} />
+                <CriterionCard key={k} title={CRITERIA_LABEL[k]} score={scoreOf[k]} description={parsed.reasons[k]} />
               ))}
 
               {parsed.suggestedCode && (

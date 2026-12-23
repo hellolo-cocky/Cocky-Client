@@ -11,6 +11,13 @@ export const CRITERIA = {
 } as const
 
 export type CriterionKey = keyof typeof CRITERIA
+
+// 화면에 보이는 이름. 파싱 기준인 CRITERIA와 분리해서 관리
+export const CRITERIA_LABEL: Record<CriterionKey, string> = {
+  timeComplexity: CRITERIA.timeComplexity,
+  readability: CRITERIA.readability,
+  originality: '풀이 접근',
+}
 export type FeedbackComment = {
   summary: string
   suggestedCode: string | null
