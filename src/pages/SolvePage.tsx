@@ -172,7 +172,7 @@ function SolveScreen() {
       if (typeof result.timeMs === 'number') next.push({ tone: 'muted', text: `실행 시간 ${result.timeMs} ms` })
       setLines(next)
     } catch (cause) {
-      setLines([{ tone: 'danger', text: getApiErrorMessage(cause, '코드를 실행하지 못했어요.') }])
+      setLines([{ tone: 'danger', text: getApiErrorMessage(cause, '서버에 연결하지 못했어요. 잠시 후 다시 실행해 주세요.') }])
     } finally {
       setRunning(false)
     }

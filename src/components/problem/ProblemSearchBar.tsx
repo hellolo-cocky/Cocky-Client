@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import type { FormEvent } from 'react'
 import Dropdown from '../ui/Dropdown'
-import { levelFilterClass, levelFilters, sortOptions, type LevelFilter, type SortOption } from '../../lib/problemFilters'
+import { levelFilterClass, languageFilterOptions, levelFilters, sortOptions, type LanguageFilter, type LevelFilter, type SortOption } from '../../lib/problemFilters'
 
 type ProblemSearchBarProps = {
   keyword: string
@@ -9,11 +9,13 @@ type ProblemSearchBarProps = {
   onSubmit: () => void
   level: LevelFilter
   onLevelChange: (level: LevelFilter) => void
+  language: LanguageFilter
+  onLanguageChange: (language: LanguageFilter) => void
   sort: SortOption
   onSortChange: (sort: SortOption) => void
 }
 
-export default function ProblemSearchBar({ keyword, onKeywordChange, onSubmit, level, onLevelChange, sort, onSortChange }: ProblemSearchBarProps) {
+export default function ProblemSearchBar({ keyword, onKeywordChange, onSubmit, level, onLevelChange, language, onLanguageChange, sort, onSortChange }: ProblemSearchBarProps) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     onSubmit()
@@ -53,8 +55,10 @@ export default function ProblemSearchBar({ keyword, onKeywordChange, onSubmit, l
         ))}
       </div>
 
+      <Dropdown className="xl:ml-auto" label="언어" value={language} options={languageFilterOptions} onChange={onLanguageChange} />
+
       <Dropdown
-        className="ml-auto"
+        className="ml-auto xl:ml-0"
         label="정렬 기준"
         value={sort}
         options={sortOptions}
