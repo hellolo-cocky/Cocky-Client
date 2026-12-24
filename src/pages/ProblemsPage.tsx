@@ -13,9 +13,10 @@ import Pill from '../components/ui/Pill'
 import Skeleton from '../components/ui/Skeleton'
 import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { languageLabel } from '../lib/language'
+import { useAuth } from '../auth/useAuth'
 import { useOpenProblemIds } from '../hooks/useOpenProblemIds'
 import { toLevel } from '../lib/problem'
-import { levelFilters, sortLabels, sortOptions, type LevelFilter, type SortOption } from '../lib/problemFilters'
+import { languageFilters, levelFilters, sortLabels, sortOptions, type LanguageFilter, type LevelFilter, type SortOption } from '../lib/problemFilters'
 import { rememberProblemList } from '../lib/problemListAddress'
 import { verdictLabel } from '../lib/verdict'
 import type { ProblemListItem, SubmissionSummary } from '../api/types'
@@ -28,12 +29,6 @@ const tabs: TabItem<TabValue>[] = [
   { value: 'recent', label: '최근 풀이' },
 ]
 
-const headings: Record<TabValue, { title: string; description: string }> = {
-  recommended: { title: '풀이 할 문제를 선택하세요', description: '추천 문제부터 풀거나 전체 목록에서 골라 보세요.' },
-  list: { title: '풀이 할 문제를 선택하세요', description: '제목·번호로 찾고 난이도와 정답률로 걸러 보세요.' },
-  recent: { title: '풀이 할 문제를 선택하세요', description: '최근에 제출한 문제를 다시 확인해 보세요.' },
-}
-
 const difficultyParam: Record<Exclude<LevelFilter, '전체'>, string> = {
   Bronze: 'EASY',
   Normal: 'NORMAL',
@@ -44,11 +39,12 @@ const sortParam: Record<SortOption, string> = {
   accuracyAsc: 'accuracy,asc',
   accuracyDesc: 'accuracy,desc',
   latest: 'createdAt,desc',
+  difficulty: 'difficulty',
 }
 
 const DEFAULT_SORT: SortOption = 'latest'
 
-type ListQuery = { page: number; keyword: string; level: LevelFilter; sort: SortOption }
+type ListQuery = { page: number; keyword: string; level: LevelFilter; language: LanguageFilter; sort: SortOption }
 
 /** 주소의 page는 화면에 보이는 번호와 같게 1부터 센다. */
 function readListQuery(params: URLSearchParams): ListQuery {
@@ -57,6 +53,7 @@ function readListQuery(params: URLSearchParams): ListQuery {
     page: Number.isInteger(page) && page > 0 ? page - 1 : 0,
     keyword: params.get('keyword') ?? '',
     level: levelFilters.find((item) => item === params.get('level')) ?? '전체',
+    language: languageFilters.find((item) => item === params.get('language')) ?? '전체',
     sort: sortOptions.find((item) => item.value === params.get('sort'))?.value ?? DEFAULT_SORT,
   }
 }
@@ -85,8 +82,10 @@ export default function ProblemsPage() {
   const [problems, setProblems] = useState<ProblemListRowItem[]>([])
   const [totalPages, setTotalPages] = useState(0)
   const [totalCount, setTotalCount] = useState<number | null>(null)
-  const { page, keyword, level, sort } = readListQuery(searchParams)
+  const { page, keyword, level, language, sort } = readListQuery(searchParams)
   const openProblemIds = useOpenProblemIds()
+  const { isAuthenticated } = useAuth()
+  const [solvedIds, setSolvedIds] = useState<Set<number>>(new Set())
   const [submissions, setSubmissions] = useState<SubmissionSummary[] | null>(null)
   const [keywordInput, setKeywordInput] = useState(keyword)
   const [error, setError] = useState('')
@@ -102,11 +101,12 @@ export default function ProblemsPage() {
 
   // 검색 조건이 바뀌면 첫 페이지부터 다시 본다.
   const changeList = (changes: Partial<ListQuery>) => {
-    const query = { page: 0, keyword, level, sort, ...changes }
+    const query = { page: 0, keyword, level, language, sort, ...changes }
     const next = new URLSearchParams()
     if (query.page > 0) next.set('page', String(query.page + 1))
     if (query.keyword) next.set('keyword', query.keyword)
     if (query.level !== '전체') next.set('level', query.level)
+    if (query.language !== '전체') next.set('language', query.language)
     if (query.sort !== DEFAULT_SORT) next.set('sort', query.sort)
     setSearchParams(next, { replace: true })
   }
@@ -148,6 +148,7 @@ export default function ProblemsPage() {
         page,
         size: 5,
         keyword: keyword || undefined,
+        language: language === '전체' ? undefined : language,
         difficulty: level === '전체' ? undefined : difficultyParam[level],
         sort: sortParam[sort],
       })
@@ -171,7 +172,7 @@ export default function ProblemsPage() {
     return () => {
       active = false
     }
-  }, [tab, page, keyword, level, sort])
+  }, [tab, page, keyword, level, language, sort])
 
   useEffect(() => {
     if (tab !== 'recent') return
@@ -192,9 +193,35 @@ export default function ProblemsPage() {
     }
   }, [tab])
 
+  // 문제별 가장 최근 제출이 정답이면 해결로 본다. 실패해도 목록은 그대로 보여 준다.
+  useEffect(() => {
+    if (tab !== 'list' || !isAuthenticated) {
+      setSolvedIds(new Set())
+      return
+    }
+    let active = true
+    submissionsApi
+      .history({ size: 100 })
+      .then((data) => {
+        if (!active) return
+        const latest = new Map<number, SubmissionSummary>()
+        for (const item of data.content) {
+          const prev = latest.get(item.problemId)
+          if (!prev || new Date(item.submittedAt) > new Date(prev.submittedAt)) latest.set(item.problemId, item)
+        }
+        setSolvedIds(new Set([...latest.values()].filter((item) => item.verdict === 'AC').map((item) => item.problemId)))
+      })
+      .catch(() => {
+        if (active) setSolvedIds(new Set())
+      })
+    return () => {
+      active = false
+    }
+  }, [tab, isAuthenticated])
+
   const resetFilters = () => {
     setKeywordInput('')
-    changeList({ keyword: '', level: '전체' })
+    changeList({ keyword: '', level: '전체', language: '전체' })
   }
 
   const emptyTitle = useMemo(() => {
@@ -205,8 +232,7 @@ export default function ProblemsPage() {
   return (
     <div className="pt-[8px]">
       <PageHeading
-        title={headings[tab].title}
-        description={headings[tab].description}
+        title="문제"
         actions={
           tab === 'recommended' ? (
             <>
@@ -250,6 +276,8 @@ export default function ProblemsPage() {
             onSubmit={() => changeList({ keyword: keywordInput.trim() })}
             level={level}
             onLevelChange={(value) => changeList({ level: value })}
+            language={language}
+            onLanguageChange={(value) => changeList({ language: value })}
             sort={sort}
             onSortChange={(value) => changeList({ sort: value })}
           />
@@ -262,13 +290,13 @@ export default function ProblemsPage() {
 
           <div className="mt-[14px] flex flex-col gap-[12px]">
             {problems.map((problem) => (
-              <ProblemListRow key={problem.id} problem={problem} open={openProblemIds?.has(problem.id)} />
+              <ProblemListRow key={problem.id} problem={problem} open={openProblemIds?.has(problem.id)} solved={solvedIds.has(problem.id)} />
             ))}
           </div>
 
           {!loading && problems.length === 0 && !error && (
             <div className="mt-[14px]">
-              <EmptyResult title={emptyTitle} description="검색어를 바꾸거나 난이도 필터를 풀어 보세요." actionLabel="필터 초기화" onAction={resetFilters} />
+              <EmptyResult title={emptyTitle} description="검색어를 바꾸거나 필터를 풀어 보세요." actionLabel="필터 초기화" onAction={resetFilters} />
             </div>
           )}
 

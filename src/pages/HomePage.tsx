@@ -310,13 +310,6 @@ export default function HomePage() {
 
         <HomeSection
           title="문제 찾기"
-          description={
-            <>
-              제목, 번호로 찾고
-              <br />
-              난이도로 걸러보세요.
-            </>
-          }
           link={{ label: '문제 목록으로', to: '/problems' }}
         >
           <SearchFilterCard
