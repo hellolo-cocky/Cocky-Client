@@ -14,6 +14,7 @@ import { useSundayMode } from '../hooks/useSundayMode'
 import { formatScore, initials, rankChangeLabel, weekRangeLabel } from '../lib/ranking'
 import { toIsoOffset } from '../lib/datetime'
 import { startOfWeek } from '../lib/schedule'
+import { useLang } from '../hooks/useLang'
 import { t, type Message } from '../lib/i18n'
 import type { RankingEntry, SubmissionSummary, UserMe } from '../api/types'
 
@@ -38,6 +39,7 @@ function isView(value: string | null): value is ViewValue {
 }
 
 export default function SundayPage() {
+  const lang = useLang()
   const [searchParams, setSearchParams] = useSearchParams()
   const viewParam = searchParams.get('view')
   const view: ViewValue = isView(viewParam) ? viewParam : 'ranking'
@@ -105,7 +107,7 @@ export default function SundayPage() {
     return () => {
       active = false
     }
-  }, [weekEnd, weekStart])
+  }, [weekEnd, weekStart, lang])
 
   const totalPages = Math.max(1, Math.ceil(submissions.length / PAGE_SIZE))
   const safePage = Math.min(page, totalPages - 1)

@@ -9,6 +9,7 @@ import Skeleton from '../components/ui/Skeleton'
 import { maxScore, scoreRule } from '../lib/judge'
 import { toLevel, type ProblemLevel } from '../lib/problem'
 import { verdictLabel } from '../lib/verdict'
+import { useLang } from '../hooks/useLang'
 import { t, type Message } from '../lib/i18n'
 import { formatDateTime } from '../lib/datetime'
 import type { BestScore, SubmissionDetail } from '../api/types'
@@ -25,6 +26,7 @@ const levelBarClass: Record<ProblemLevel, string> = {
 type JudgeResultState = { passedCount?: number; totalCount?: number } | null
 
 export default function JudgeResultPage() {
+  const lang = useLang()
   const { submissionId } = useParams()
   const navigate = useNavigate()
   const judged = useLocation().state as JudgeResultState
@@ -59,7 +61,7 @@ export default function JudgeResultPage() {
   useEffect(() => {
     setSubmission(null)
     void loadDetail()
-  }, [loadDetail])
+  }, [loadDetail, lang])
 
   const loadBestScores = useCallback(async () => {
     try {

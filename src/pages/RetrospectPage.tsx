@@ -11,6 +11,7 @@ import { useOpenProblemIds } from '../hooks/useOpenProblemIds'
 import { toLevel } from '../lib/problem'
 import { toIsoOffset } from '../lib/datetime'
 import { WEEKLY_GOAL, startOfWeek } from '../lib/schedule'
+import { useLang } from '../hooks/useLang'
 import { t, type Message } from '../lib/i18n'
 import type { PeriodFeedback, SubmissionSummary } from '../api/types'
 
@@ -33,6 +34,7 @@ function isTab(value: string | null): value is TabValue {
 }
 
 export default function RetrospectPage() {
+  const lang = useLang()
   const [searchParams, setSearchParams] = useSearchParams()
   const tabParam = searchParams.get('tab')
   const tab: TabValue = isTab(tabParam) ? tabParam : 'all'
@@ -77,7 +79,7 @@ export default function RetrospectPage() {
     return () => {
       active = false
     }
-  }, [weekEnd, weekStart])
+  }, [weekEnd, weekStart, lang])
 
   const weeklySolved = useMemo(() => {
     const solved = new Set<number>()
@@ -132,7 +134,7 @@ export default function RetrospectPage() {
     return () => {
       active = false
     }
-  }, [tab, wrongPage])
+  }, [tab, wrongPage, lang])
 
   const goalKnown = submissions !== null
   const goalRatio = Math.min(100, Math.round((weeklySolved / WEEKLY_GOAL) * 100))

@@ -13,6 +13,7 @@ import SolveTopBar from '../components/solve/SolveTopBar'
 import { normalizeOutput, sourceFileName } from '../lib/judge'
 import { toLevel } from '../lib/problem'
 import { isExampleSection, parseProblemContent, sectionLabel } from '../lib/problemContent'
+import { useLang } from '../hooks/useLang'
 import { useSundayMode } from '../hooks/useSundayMode'
 import { t, type Message } from '../lib/i18n'
 import type { Language, ProblemDetail } from '../api/types'
@@ -50,6 +51,7 @@ function SolveScreen() {
   const [failure, setFailure] = useState<{ message: Message; retryable: boolean } | null>(null)
   const [loadError, setLoadError] = useState<Message | ''>('')
   const readonly = useSundayMode()
+  const lang = useLang()
 
   const id = Number(problemId)
 
@@ -74,7 +76,7 @@ function SolveScreen() {
     return () => {
       active = false
     }
-  }, [id, problemId])
+  }, [id, problemId, lang])
 
   useEffect(() => {
     if (!Number.isInteger(id)) return
@@ -102,9 +104,11 @@ function SolveScreen() {
 
   const closed = roundState === 'checked' && (deadline === null || deadlinePassed)
 
+  const loadedProblemId = problem?.problemId
+
   // 문제·언어가 정해진 뒤에 임시 저장 → 마지막 제출 코드 → 기본 템플릿 순으로 불러온다.
   useEffect(() => {
-    if (!problem) return
+    if (!loadedProblemId) return
     let active = true
     const finish = (next: string) => {
       if (!active) return
@@ -117,7 +121,7 @@ function SolveScreen() {
       return
     }
     submissionsApi
-      .history({ problemId: problem.problemId, size: 20 })
+      .history({ problemId: loadedProblemId, size: 20 })
       .then((data) => {
         const mine = data.content.find((item) => item.language === language)
         return mine ? submissionsApi.detail(mine.submissionId) : null
@@ -127,7 +131,7 @@ function SolveScreen() {
     return () => {
       active = false
     }
-  }, [problem, language, draftKey])
+  }, [loadedProblemId, language, draftKey])
 
   // 입력할 때만 저장해서 불러오기 전에 빈 값으로 덮어쓰는 일이 없게 한다.
   const editCode = (next: string) => {
@@ -205,7 +209,8 @@ function SolveScreen() {
     }
   }, [closed, code, draftKey, language, navigate, problem, readonly])
 
-  if (loadError) {
+  // 풀던 중에 다시 불러오기만 실패했으면 보던 문제와 코드를 그대로 둔다.
+  if (loadError && problem?.problemId !== id) {
     return (
       <div className="min-h-screen bg-canvas">
         <AppHeader />
