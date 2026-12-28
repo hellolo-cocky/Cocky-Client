@@ -16,6 +16,7 @@ import { verdictLabel } from '../lib/verdict'
 import { closeTime } from '../lib/closeTime'
 import { isNoOpenRound } from '../lib/round'
 import { formatRoundMoment } from '../lib/schedule'
+import { useLang } from '../hooks/useLang'
 import { locale, t, type Message } from '../lib/i18n'
 import { formatDateTime } from '../lib/datetime'
 import type { CurrentRound, Language, ProblemDetail, SubmissionSummary } from '../api/types'
@@ -50,6 +51,8 @@ export default function ProblemDetailPage() {
   const [tab, setTab] = useState<DetailTab>('problem')
   const [error, setError] = useState<Message | ''>('')
 
+  const lang = useLang()
+
   const id = Number(problemId)
 
   useEffect(() => {
@@ -74,7 +77,7 @@ export default function ProblemDetailPage() {
     return () => {
       active = false
     }
-  }, [id, problemId])
+  }, [id, problemId, lang])
 
   useEffect(() => {
     if (!Number.isInteger(id)) return

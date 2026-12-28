@@ -50,7 +50,7 @@ export const submissionsApi = {
     return api.get<WrongNotePage>('/submissions/me/wrong-notes', { params: { solved, page, size } }).then(({ data }) => data)
   },
   feedback(submissionId: number) {
-    return api.get<{ timeComplexityScore: number; readabilityScore: number; originalityScore: number; comment: string }>(`/submissions/${submissionId}/feedback`)
+    return api.get<{ timeComplexityScore: number; readabilityScore: number; originalityScore: number; comment: string }>(`/submissions/${submissionId}/feedback`, { timeout: LONG_TIMEOUT })
       .then(({ data, status }) => status === 202 ? null : ({
         timeComplexityScore: data.timeComplexityScore,
         readabilityScore: data.readabilityScore,

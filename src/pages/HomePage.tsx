@@ -23,6 +23,7 @@ import { isNoOpenRound } from '../lib/round'
 import { WEEKLY_GOAL, startOfWeek } from '../lib/schedule'
 import { countStreakDays } from '../lib/streak'
 import { weekdayCounts } from '../lib/weekdays'
+import { useLang } from '../hooks/useLang'
 import { t, type Message } from '../lib/i18n'
 
 const noSubmissions: SubmissionSummary[] = []
@@ -52,6 +53,7 @@ const languageSegments = [
 ]
 
 export default function HomePage() {
+  const lang = useLang()
   const { user, isAuthenticated } = useAuth()
   const isSunday = useSundayMode(isAuthenticated)
 
@@ -84,8 +86,9 @@ export default function HomePage() {
     const content = await submissionsApi
       .history({ size: 100 })
       .then((history) => history.content)
-      .catch(() => [])
-    if (isActive()) setSubmissions(content)
+      .catch(() => null)
+    // 다시 불러오지 못하면 있던 기록을 남긴다. 비우면 편집기의 코드도 기본 코드로 바뀐다.
+    if (isActive()) setSubmissions((previous) => content ?? previous ?? [])
   }, [])
 
   useEffect(() => {
@@ -107,7 +110,7 @@ export default function HomePage() {
     return () => {
       active = false
     }
-  }, [isAuthenticated, loadSubmissions])
+  }, [isAuthenticated, loadSubmissions, lang])
 
   // AI 총평은 응답이 오래 걸려서 제출 기록과 따로 불러온다.
   useEffect(() => {
@@ -120,7 +123,7 @@ export default function HomePage() {
     return () => {
       active = false
     }
-  }, [isAuthenticated, weeklyVersion])
+  }, [isAuthenticated, weeklyVersion, lang])
 
   useEffect(() => {
     if (!isAuthenticated || !user) {
@@ -161,7 +164,7 @@ export default function HomePage() {
     return () => {
       active = false
     }
-  }, [appliedKeyword, isAuthenticated, level, popularFirst])
+  }, [appliedKeyword, isAuthenticated, level, popularFirst, lang])
 
   const solvedIds = useMemo(() => new Set(submissions.filter((item) => item.verdict === 'AC').map((item) => item.problemId)), [submissions])
 
@@ -214,18 +217,21 @@ export default function HomePage() {
   const allSolved = (round?.problems.length ?? 0) > 0 && recommended.length === 0
   const rankLabel = rankings === undefined ? null : myRanking ? t('전체 {rank}위', { rank: myRanking.rank }) : rankingFailed ? '—' : t('이번 주 기록 없음')
 
+  // 언어를 바꿔 목록을 다시 불러와도 같은 제출이면 편집기의 코드를 덮어쓰지 않는다.
+  const latestSubmissionId = latestSubmission?.submissionId
+
   useEffect(() => {
     if (submissionsLoading) return
-    if (!latestSubmission) {
+    if (!latestSubmissionId) {
       setCode(defaultCode)
       setCodeReady(true)
       return
     }
     // 방금 여기서 제출한 코드는 이미 편집기에 있다. 다시 불러오면 그 사이 입력한 내용을 덮어쓴다.
-    if (latestSubmission.submissionId === submittedIdRef.current) return
+    if (latestSubmissionId === submittedIdRef.current) return
     let active = true
     submissionsApi
-      .detail(latestSubmission.submissionId)
+      .detail(latestSubmissionId)
       .then((detail) => detail.code || defaultCode)
       .catch(() => defaultCode)
       .then((loadedCode) => {
@@ -236,7 +242,7 @@ export default function HomePage() {
     return () => {
       active = false
     }
-  }, [latestSubmission, submissionsLoading])
+  }, [latestSubmissionId, submissionsLoading])
 
   const handleSubmit = useCallback(async () => {
     if (!solvingProblem || !latestSubmission) return

@@ -19,6 +19,7 @@ import { toLevel } from '../lib/problem'
 import { languageFilters, levelFilters, sortLabels, sortOptions, type LanguageFilter, type LevelFilter, type SortOption } from '../lib/problemFilters'
 import { rememberProblemList } from '../lib/problemListAddress'
 import { verdictLabel } from '../lib/verdict'
+import { useLang } from '../hooks/useLang'
 import { t, type Message } from '../lib/i18n'
 import { formatDateTime } from '../lib/datetime'
 import type { ProblemListItem, SubmissionSummary } from '../api/types'
@@ -75,6 +76,7 @@ function ListSkeleton() {
 }
 
 export default function ProblemsPage() {
+  const lang = useLang()
   const navigate = useNavigate()
   const { search } = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -139,7 +141,7 @@ export default function ProblemsPage() {
     return () => {
       active = false
     }
-  }, [tab])
+  }, [tab, lang])
 
   useEffect(() => {
     if (tab !== 'list') return
@@ -174,7 +176,7 @@ export default function ProblemsPage() {
     return () => {
       active = false
     }
-  }, [tab, page, keyword, level, language, sort])
+  }, [tab, page, keyword, level, language, sort, lang])
 
   useEffect(() => {
     if (tab !== 'recent') return
@@ -193,7 +195,7 @@ export default function ProblemsPage() {
     return () => {
       active = false
     }
-  }, [tab])
+  }, [tab, lang])
 
   // 문제별 가장 최근 제출이 정답이면 해결로 본다. 실패해도 목록은 그대로 보여 준다.
   useEffect(() => {

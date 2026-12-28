@@ -14,6 +14,7 @@ import { toLevel } from '../lib/problem'
 import { languageLabel } from '../lib/language'
 import { pickNextProblem } from '../lib/recommend'
 import { verdictLabel } from '../lib/verdict'
+import { useLang } from '../hooks/useLang'
 import { t, type Message } from '../lib/i18n'
 import { formatDateTime } from '../lib/datetime'
 import type { ProblemSummary, SubmissionDetail } from '../api/types'
@@ -22,6 +23,7 @@ type AiFeedback = { timeComplexityScore: number; readabilityScore: number; origi
 type FeedbackState = 'loading' | 'ready' | 'failed' | 'loadError'
 
 export default function FeedbackPage() {
+  const lang = useLang()
   const { submissionId } = useParams()
   const navigate = useNavigate()
   const [submission, setSubmission] = useState<SubmissionDetail | null>(null)
@@ -57,7 +59,7 @@ export default function FeedbackPage() {
     return () => {
       active = false
     }
-  }, [id, valid])
+  }, [id, valid, lang])
 
   const loadFeedback = useCallback(async () => {
     if (!valid) return
@@ -83,7 +85,7 @@ export default function FeedbackPage() {
 
   useEffect(() => {
     void loadFeedback()
-  }, [loadFeedback])
+  }, [loadFeedback, lang])
 
   // 추천은 없어도 되는 정보라, 불러오지 못하거나 열린 문제가 없으면 카드만 숨긴다.
   useEffect(() => {
@@ -100,7 +102,7 @@ export default function FeedbackPage() {
     return () => {
       active = false
     }
-  }, [id, valid])
+  }, [id, valid, lang])
 
   const parsed = useMemo(() => splitFeedbackComment(feedback?.comment), [feedback])
 

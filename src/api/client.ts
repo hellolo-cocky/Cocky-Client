@@ -1,5 +1,5 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
-import type { Message } from '../lib/i18n'
+import { getLang, type Message } from '../lib/i18n'
 import type { ApiError } from './types'
 
 const API_BASE_URL = (import.meta.env.DEV ? '/api/v1' : (import.meta.env.VITE_API_BASE_URL || 'https://cocky-api.https.gsmsv.site/api/v1')).replace(/\/$/, '')
@@ -73,6 +73,8 @@ function reissueOnce(rejectedAccessToken: string | null) {
 api.interceptors.request.use((config) => {
   const accessToken = tokenStore.getAccess()
   if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`
+  // 문제 본문과 AI 피드백은 서버가 이 언어로 보내 준다.
+  config.headers['Accept-Language'] = getLang()
   return config
 })
 
