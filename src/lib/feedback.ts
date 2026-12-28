@@ -1,3 +1,5 @@
+import type { Message } from './i18n'
+
 export const AI_SCORE_MAX = 30
 export const AI_CRITERION_MAX = 10
 /** 이 점수부터는 잘 푼 것으로 보고 더 어려운 문제를 권한다. */
@@ -13,7 +15,7 @@ export const CRITERIA = {
 export type CriterionKey = keyof typeof CRITERIA
 
 // 화면에 보이는 이름. 파싱 기준인 CRITERIA와 분리해서 관리
-export const CRITERIA_LABEL: Record<CriterionKey, string> = {
+export const CRITERIA_LABEL: Record<CriterionKey, Message> = {
   timeComplexity: CRITERIA.timeComplexity,
   readability: CRITERIA.readability,
   originality: '풀이 접근',

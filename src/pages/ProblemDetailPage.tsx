@@ -11,10 +11,13 @@ import Tabs, { type TabItem } from '../components/ui/Tabs'
 import { languageLabel } from '../lib/language'
 import { problemListAddress } from '../lib/problemListAddress'
 import { toLevel } from '../lib/problem'
-import { isExampleSection, parseProblemContent } from '../lib/problemContent'
+import { isExampleSection, parseProblemContent, sectionLabel } from '../lib/problemContent'
 import { verdictLabel } from '../lib/verdict'
 import { closeTime } from '../lib/closeTime'
 import { isNoOpenRound } from '../lib/round'
+import { formatRoundMoment } from '../lib/schedule'
+import { locale, t, type Message } from '../lib/i18n'
+import { formatDateTime } from '../lib/datetime'
 import type { CurrentRound, Language, ProblemDetail, SubmissionSummary } from '../api/types'
 
 type DetailTab = 'problem' | 'submissions'
@@ -32,15 +35,6 @@ const languages: { value: Language; label: string }[] = [
   { value: 'JAVA', label: 'Java' },
 ]
 
-function formatRoundTime(value?: string) {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  const weekday = ['일', '월', '화', '수', '목', '금', '토'][date.getDay()]
-  const minutes = date.getMinutes()
-  return `${date.getMonth() + 1}월 ${date.getDate()}일 (${weekday}) ${date.getHours()}시${minutes > 0 ? ` ${minutes}분` : ''}`
-}
-
 export default function ProblemDetailPage() {
   const { problemId } = useParams()
   const navigate = useNavigate()
@@ -51,10 +45,10 @@ export default function ProblemDetailPage() {
   const [submissions, setSubmissions] = useState<SubmissionSummary[] | null>(null)
   const [submissionPage, setSubmissionPage] = useState(0)
   const [submissionTotalPages, setSubmissionTotalPages] = useState(0)
-  const [submissionError, setSubmissionError] = useState('')
+  const [submissionError, setSubmissionError] = useState<Message | ''>('')
   const [language, setLanguage] = useState<Language>('PYTHON')
   const [tab, setTab] = useState<DetailTab>('problem')
-  const [error, setError] = useState('')
+  const [error, setError] = useState<Message | ''>('')
 
   const id = Number(problemId)
 
@@ -151,40 +145,40 @@ export default function ProblemDetailPage() {
   if (error) {
     return (
       <div className="mt-[40px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
-        <span aria-hidden="true">💡</span> {error}
+        <span aria-hidden="true">💡</span> {t(error)}
         <Link to="/problems" className="ml-auto shrink-0 rounded-control bg-brand px-[16px] py-[9px] font-bold text-white">
-          문제 목록으로
+          {t('문제 목록으로')}
         </Link>
       </div>
     )
   }
 
-  if (!problem) return <p className="pt-[40px] text-[15px] text-muted">문제를 불러오는 중이에요.</p>
+  if (!problem) return <p className="pt-[40px] text-[15px] text-muted">{t('문제를 불러오는 중이에요.')}</p>
 
   const open = inCurrentRound && round !== null && Date.now() < closeTime(round.closeAt)
 
   const stats = [
-    { label: '시간 제한', value: problem.timeLimitMs === undefined ? '—' : `${problem.timeLimitMs / 1000}초` },
-    { label: '메모리 제한', value: problem.memoryLimitMb === undefined ? '—' : `${problem.memoryLimitMb} MB` },
+    { label: t('시간 제한'), value: problem.timeLimitMs === undefined ? '—' : t('{seconds}초', { seconds: problem.timeLimitMs / 1000 }) },
+    { label: t('메모리 제한'), value: problem.memoryLimitMb === undefined ? '—' : `${problem.memoryLimitMb} MB` },
     {
-      label: '정답률',
+      label: t('정답률'),
       value: problem.acceptanceRate === undefined || problem.acceptanceRate === null ? '—' : `${problem.acceptanceRate.toFixed(1)}%`,
-      hint: problem.attemptedUserCount === undefined ? undefined : `${problem.acceptedUserCount ?? 0}/${problem.attemptedUserCount}명`,
+      hint: problem.attemptedUserCount === undefined ? undefined : t('{accepted}/{attempted}명', { accepted: problem.acceptedUserCount ?? 0, attempted: problem.attemptedUserCount }),
     },
-    { label: '제출', value: problem.submissionCount === undefined ? '—' : problem.submissionCount.toLocaleString('ko-KR') },
+    { label: t('제출'), value: problem.submissionCount === undefined ? '—' : problem.submissionCount.toLocaleString(locale()) },
   ]
 
   return (
     <div>
       <Link to={problemListAddress()} className="text-[14px] font-semibold text-muted">
-        ‹ 문제 목록
+        {t('‹ 문제 목록')}
       </Link>
 
       <div className="mt-[14px] flex flex-col gap-[20px] xl:flex-row xl:items-start xl:gap-[56px]">
         <div className="min-w-0">
           <LevelPill level={toLevel(problem.difficulty)} />
           <h1 className="mt-[15px] text-[32px] leading-[39px] font-bold text-ink">
-            {problem.problemId}번 {problem.title}
+            {t('{id}번 {title}', { id: problem.problemId, title: problem.title })}
           </h1>
           <div className="mt-[14px] flex flex-wrap gap-[6px]">
             {(problem.tags ?? []).map((tag) => (
@@ -213,24 +207,24 @@ export default function ProblemDetailPage() {
               {body.map((node, index) =>
                 node.kind === 'text' ? (
                   <div key={`${node.items[0].title}-${index}`}>
-                    <h2 className="text-[17px] font-bold text-ink">{node.items[0].title}</h2>
+                    <h2 className="text-[17px] font-bold text-ink">{sectionLabel(node.items[0].title)}</h2>
                     <p className="mt-[12px] text-[15px] leading-[1.8] whitespace-pre-wrap text-ink">{node.items[0].body}</p>
                   </div>
                 ) : (
                   <div key={`${node.items[0].title}-${index}`} className="grid grid-cols-1 gap-[20px] sm:grid-cols-2">
                     {node.items.map((item) => (
-                      <ExampleBlock key={item.title} title={item.title} body={item.body} />
+                      <ExampleBlock key={item.title} title={sectionLabel(item.title)} body={item.body} />
                     ))}
                   </div>
                 ),
               )}
-              {body.length === 0 && <p className="text-[15px] text-muted">문제 내용이 아직 없어요.</p>}
+              {body.length === 0 && <p className="text-[15px] text-muted">{t('문제 내용이 아직 없어요.')}</p>}
             </div>
           ) : (
             <div className="flex flex-col gap-[12px]">
               {submissionError && (
                 <div className="flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
-                  <span aria-hidden="true">💡</span> {submissionError}
+                  <span aria-hidden="true">💡</span> {t(submissionError)}
                 </div>
               )}
               {submissions === null && !submissionError && <Skeleton className="h-[48px]" />}
@@ -242,13 +236,13 @@ export default function ProblemDetailPage() {
                 >
                   <span className="text-[14px] font-bold text-ink">{verdictLabel(submission.verdict)}</span>
                   <span className="ml-[14px] text-[13px] text-muted">{languageLabel(submission.language)}</span>
-                  <span className="ml-auto text-[13px] text-subtle">{new Date(submission.submittedAt).toLocaleString('ko-KR')}</span>
+                  <span className="ml-auto text-[13px] text-subtle">{formatDateTime(submission.submittedAt)}</span>
                   <span className="ml-[12px] text-[14px] text-muted" aria-hidden="true">
                     ›
                   </span>
                 </Link>
               ))}
-              {submissions?.length === 0 && !submissionError && <p className="text-[15px] text-muted">아직 이 문제에 제출한 기록이 없어요.</p>}
+              {submissions?.length === 0 && !submissionError && <p className="text-[15px] text-muted">{t('아직 이 문제에 제출한 기록이 없어요.')}</p>}
               {submissionTotalPages > 1 && (
                 <div className="mt-[10px] flex justify-center">
                   <Pagination page={submissionPage} totalPages={submissionTotalPages} onChange={setSubmissionPage} />
@@ -259,7 +253,7 @@ export default function ProblemDetailPage() {
         </section>
 
         <aside className="w-full rounded-card xl:w-[424px] xl:shrink-0 bg-surface px-[28px] py-[28px] shadow-card">
-          <h2 className="text-[16px] font-bold text-ink">언어</h2>
+          <h2 className="text-[16px] font-bold text-ink">{t('언어')}</h2>
           <div className="mt-[16px]">
             <span className="rounded-full border border-brand bg-brand-soft px-[20px] py-[9px] text-[14px] font-bold text-brand">
               {languages.find((item) => item.value === language)?.label ?? language}
@@ -268,12 +262,12 @@ export default function ProblemDetailPage() {
 
           <div className="mt-[24px] border-t border-line pt-[20px]">
             <div className="flex items-center justify-between text-[14px]">
-              <span className="text-muted">공개</span>
-              <strong className="font-bold text-ink">{inCurrentRound ? formatRoundTime(round?.openAt) : '—'}</strong>
+              <span className="text-muted">{t('공개')}</span>
+              <strong className="font-bold text-ink">{inCurrentRound && round ? formatRoundMoment(round.openAt) : '—'}</strong>
             </div>
             <div className="mt-[12px] flex items-center justify-between text-[14px]">
-              <span className="text-muted">마감</span>
-              <strong className="font-bold text-ink">{inCurrentRound ? formatRoundTime(round?.closeAt) : '—'}</strong>
+              <span className="text-muted">{t('마감')}</span>
+              <strong className="font-bold text-ink">{inCurrentRound && round ? formatRoundMoment(round.closeAt) : '—'}</strong>
             </div>
           </div>
 
@@ -282,11 +276,11 @@ export default function ProblemDetailPage() {
             onClick={() => navigate(`/problems/${problem.problemId}/solve`)}
             className="mt-[24px] h-[56px] w-full rounded-control bg-brand text-[16px] font-bold text-white"
           >
-            풀이 시작
+            {t('풀이 시작')}
           </button>
           {roundChecked && (
             <p className={`mt-[14px] text-center text-[13px] ${open ? 'text-subtle' : 'font-semibold text-danger'}`}>
-              {open ? '풀이를 시작하면 마감까지 다시 들어올 수 있어요.' : '마감된 문제예요. 테스트 실행만 할 수 있어요.'}
+              {open ? t('풀이를 시작하면 마감까지 다시 들어올 수 있어요.') : t('마감된 문제예요. 테스트 실행만 할 수 있어요.')}
             </p>
           )}
         </aside>

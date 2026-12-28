@@ -14,6 +14,7 @@ import { useSundayMode } from '../hooks/useSundayMode'
 import { formatScore, initials, rankChangeLabel, weekRangeLabel } from '../lib/ranking'
 import { toIsoOffset } from '../lib/datetime'
 import { startOfWeek } from '../lib/schedule'
+import { t, type Message } from '../lib/i18n'
 import type { RankingEntry, SubmissionSummary, UserMe } from '../api/types'
 
 type ViewValue = 'feedback' | 'ranking'
@@ -46,8 +47,8 @@ export default function SundayPage() {
   const [user, setUser] = useState<UserMe | null | undefined>(undefined)
   const [submissions, setSubmissions] = useState<SubmissionSummary[]>([])
   const [page, setPage] = useState(0)
-  const [error, setError] = useState('')
-  const [historyError, setHistoryError] = useState('')
+  const [error, setError] = useState<Message | ''>('')
+  const [historyError, setHistoryError] = useState<Message | ''>('')
 
   const now = useMemo(() => new Date(), [])
   const weekStart = useMemo(() => startOfWeek(now), [now])
@@ -123,7 +124,7 @@ export default function SundayPage() {
 
   return (
     <div className="pt-[8px]">
-      <PageHeading title={view === 'ranking' ? '이번 주 랭킹' : '지난 풀이 피드백'} description={weekRangeLabel(now)} />
+      <PageHeading title={view === 'ranking' ? t('이번 주 랭킹') : t('지난 풀이 피드백')} description={weekRangeLabel(now)} />
 
       {isSunday && <SundayNotice className="mt-[14px]" />}
 
@@ -141,7 +142,7 @@ export default function SundayPage() {
         <>
           {error && (
             <div className="mt-[20px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
-              <span aria-hidden="true">💡</span> {error}
+              <span aria-hidden="true">💡</span> {t(error)}
             </div>
           )}
 
@@ -150,7 +151,7 @@ export default function SundayPage() {
               <Podium entries={entries} failed={Boolean(error)} />
 
               <section className="mt-[18px] rounded-card bg-surface px-[18px] py-[18px] shadow-card">
-                <h2 className="px-[12px] pb-[14px] text-[13px] text-subtle">{rest[0]?.rank ?? 4}위부터</h2>
+                <h2 className="px-[12px] pb-[14px] text-[13px] text-subtle">{t('{rank}위부터', { rank: rest[0]?.rank ?? 4 })}</h2>
                 <ul className="flex flex-col">
                   {rest.map((entry) => {
                     const isMine = entry.userId === user?.id
@@ -162,38 +163,38 @@ export default function SundayPage() {
                         </span>
                         <strong className={clsx('ml-[12px] min-w-0 flex-1 truncate font-bold', isMine ? 'text-brand' : 'text-ink')}>
                           {entry.nickname}
-                          {isMine && ' (나)'}
+                          {isMine && t(' (나)')}
                         </strong>
                         <span className={clsx('shrink-0 font-bold', isMine ? 'text-brand' : 'text-ink')}>{formatScore(entry.score)}</span>
                       </li>
                     )
                   })}
                   {entries === null && !error && <Skeleton className="mx-[12px] my-[14px] h-[32px]" />}
-                  {entries !== null && !error && rest.length === 0 && <li className="px-[12px] py-[30px] text-center text-[14px] text-muted">아직 4위부터의 순위가 없어요.</li>}
+                  {entries !== null && !error && rest.length === 0 && <li className="px-[12px] py-[30px] text-center text-[14px] text-muted">{t('아직 4위부터의 순위가 없어요.')}</li>}
                 </ul>
               </section>
             </div>
 
             <aside className="w-full rounded-card xl:w-[404px] xl:shrink-0 bg-surface px-[28px] py-[26px] shadow-card">
-              <h2 className="text-[15px] font-bold text-ink">내 순위</h2>
+              <h2 className="text-[15px] font-bold text-ink">{t('내 순위')}</h2>
               {mine ? (
                 <>
                   <strong className="mt-[16px] block text-[44px] leading-[1.1] font-extrabold text-ink">
                     {mine.rank}
-                    <span className="ml-[6px] text-[20px] font-bold text-muted">위</span>
+                    <span className="ml-[6px] text-[20px] font-bold text-muted">{t('위')}</span>
                   </strong>
 
                   <dl className="mt-[26px] flex flex-col gap-[14px] border-t border-line pt-[22px] text-[14px]">
                     <div className="flex items-center justify-between">
-                      <dt className="text-muted">이번 주 푼 문제</dt>
-                      <dd className="font-bold text-ink">{weeklySolved}문제</dd>
+                      <dt className="text-muted">{t('이번 주 푼 문제')}</dt>
+                      <dd className="font-bold text-ink">{t('{count}문제', { count: weeklySolved })}</dd>
                     </div>
                     <div className="flex items-center justify-between">
-                      <dt className="text-muted">이번 주 점수</dt>
+                      <dt className="text-muted">{t('이번 주 점수')}</dt>
                       <dd className="font-bold text-ink">{formatScore(mine.score)}</dd>
                     </div>
                     <div className="flex items-center justify-between">
-                      <dt className="text-muted">지난주보다</dt>
+                      <dt className="text-muted">{t('지난주보다')}</dt>
                       <dd className={clsx('font-bold', rankChangeToneClass[rankChangeLabel(mine.rankChange).tone])}>{rankChangeLabel(mine.rankChange).text}</dd>
                     </div>
                   </dl>
@@ -202,7 +203,7 @@ export default function SundayPage() {
                 user === undefined || (entries === null && !error) ? (
                 <Skeleton className="mt-[18px] h-[44px] w-[120px]" />
               ) : (
-                <p className="mt-[18px] text-[14px] text-muted">{error ? '내 순위를 불러오지 못했어요.' : user ? '이번 주에는 아직 순위가 없어요.' : '로그인하면 내 순위를 볼 수 있어요.'}</p>
+                <p className="mt-[18px] text-[14px] text-muted">{error ? t('내 순위를 불러오지 못했어요.') : user ? t('이번 주에는 아직 순위가 없어요.') : t('로그인하면 내 순위를 볼 수 있어요.')}</p>
               )
               )}
             </aside>
@@ -212,7 +213,7 @@ export default function SundayPage() {
         <>
           {historyError && (
             <div className="mt-[20px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
-              <span aria-hidden="true">💡</span> {historyError}
+              <span aria-hidden="true">💡</span> {t(historyError)}
             </div>
           )}
 
@@ -221,7 +222,7 @@ export default function SundayPage() {
               <SundayFeedbackRow key={submission.submissionId} submission={submission} />
             ))}
             {submissions.length === 0 && !historyError && (
-              <div className="flex min-h-[260px] items-center justify-center rounded-card bg-surface text-[15px] text-muted shadow-card">이번 주에 제출한 문제가 없어요.</div>
+              <div className="flex min-h-[260px] items-center justify-center rounded-card bg-surface text-[15px] text-muted shadow-card">{t('이번 주에 제출한 문제가 없어요.')}</div>
             )}
           </div>
 

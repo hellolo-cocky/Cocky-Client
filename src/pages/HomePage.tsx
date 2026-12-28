@@ -23,6 +23,7 @@ import { isNoOpenRound } from '../lib/round'
 import { WEEKLY_GOAL, startOfWeek } from '../lib/schedule'
 import { countStreakDays } from '../lib/streak'
 import { weekdayCounts } from '../lib/weekdays'
+import { t, type Message } from '../lib/i18n'
 
 const noSubmissions: SubmissionSummary[] = []
 const defaultCode = 'import sys\na, b = map(int, input().split())\nprint(a + b)'
@@ -75,7 +76,7 @@ export default function HomePage() {
   const submittedIdRef = useRef<number | null>(null)
   const [submission, setSubmission] = useState<SubmissionView | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  const [submitError, setSubmitError] = useState('')
+  const [submitError, setSubmitError] = useState<Message | ''>('')
 
   const submissions = loadedSubmissions ?? noSubmissions
 
@@ -184,7 +185,7 @@ export default function HomePage() {
       id: latestSubmission.problemId,
       title: latestSubmission.problemTitle,
       level: toLevel(latestSubmission.difficulty),
-      description: `마지막 제출 언어: ${languageLabel(latestSubmission.language)}`,
+      language: languageLabel(latestSubmission.language),
     }
   }, [latestSubmission])
 
@@ -211,7 +212,7 @@ export default function HomePage() {
   const submissionsLoading = loadedSubmissions === undefined
   const recommendLoading = round === undefined || submissionsLoading
   const allSolved = (round?.problems.length ?? 0) > 0 && recommended.length === 0
-  const rankLabel = rankings === undefined ? null : myRanking ? `전체 ${myRanking.rank}위` : rankingFailed ? '—' : '이번 주 기록 없음'
+  const rankLabel = rankings === undefined ? null : myRanking ? t('전체 {rank}위', { rank: myRanking.rank }) : rankingFailed ? '—' : t('이번 주 기록 없음')
 
   useEffect(() => {
     if (submissionsLoading) return
@@ -263,31 +264,31 @@ export default function HomePage() {
         rankings={rankings ?? []}
         myRanking={myRanking}
         weekdays={weekdays}
-        lastFeedback={weekly === undefined ? '불러오는 중이에요' : weekly?.aiSummary || null}
+        lastFeedback={weekly === undefined ? t('불러오는 중이에요') : weekly?.aiSummary || null}
       />
 
       <div className="mt-[20px]">
         <HomeInfoStrip
           items={[
-            { title: '오늘 추천', description: recommendLoading ? null : allSolved ? '모두 풀었어요' : `${recommended.length}문제 준비됨` },
-            { title: '이번 주 풀이', description: submissionsLoading ? null : `${weeklySolved}문제 완료` },
-            { title: '진행률', description: submissionsLoading ? null : `이번 주 ${progressPercent}%` },
-            { title: '내 랭킹', description: rankLabel },
+            { title: t('오늘 추천'), description: recommendLoading ? null : allSolved ? t('모두 풀었어요') : t('{count}문제 준비됨', { count: recommended.length }) },
+            { title: t('이번 주 풀이'), description: submissionsLoading ? null : t('{count}문제 완료', { count: weeklySolved }) },
+            { title: t('진행률'), description: submissionsLoading ? null : t('이번 주 {percent}%', { percent: progressPercent }) },
+            { title: t('내 랭킹'), description: rankLabel },
           ]}
         />
       </div>
 
       <div className="mt-[120px] flex flex-col gap-[140px]">
         <HomeSection
-          title="오늘의 추천 문제"
+          title={t('오늘의 추천 문제')}
           description={
             <>
-              오늘 풀기 좋은 문제 4개를 골랐어요.
+              {t('오늘 풀기 좋은 문제 4개를 골랐어요.')}
               <br />
-              아직 안 푼 문제를 언어와 난이도별로 섞었어요.
+              {t('아직 안 푼 문제를 언어와 난이도별로 섞었어요.')}
             </>
           }
-          link={{ label: '전체 문제 보기', to: '/problems' }}
+          link={{ label: t('전체 문제 보기'), to: '/problems' }}
         >
           {recommendLoading ? (
             <div className="flex flex-wrap gap-[16px]">
@@ -303,14 +304,14 @@ export default function HomePage() {
             </div>
           ) : (
             <p className="rounded-card bg-surface px-[28px] py-[32px] text-[15px] text-muted shadow-card">
-              {!isAuthenticated ? '로그인하면 오늘의 추천 문제를 볼 수 있어요.' : allSolved ? '오늘 문제를 모두 풀었어요.' : '이번 회차에 준비된 추천 문제가 없어요.'}
+              {!isAuthenticated ? t('로그인하면 오늘의 추천 문제를 볼 수 있어요.') : allSolved ? t('오늘 문제를 모두 풀었어요.') : t('이번 회차에 준비된 추천 문제가 없어요.')}
             </p>
           )}
         </HomeSection>
 
         <HomeSection
-          title="문제 찾기"
-          link={{ label: '문제 목록으로', to: '/problems' }}
+          title={t('문제 찾기')}
+          link={{ label: t('문제 목록으로'), to: '/problems' }}
         >
           <SearchFilterCard
             keyword={keyword}
@@ -333,19 +334,19 @@ export default function HomePage() {
               ))
             ) : (
               <p className="rounded-card bg-surface px-[28px] py-[32px] text-[15px] text-muted shadow-card">
-                {isAuthenticated ? '조건에 맞는 문제가 없어요.' : '로그인하면 문제를 찾아볼 수 있어요.'}
+                {isAuthenticated ? t('조건에 맞는 문제가 없어요.') : t('로그인하면 문제를 찾아볼 수 있어요.')}
               </p>
             )}
           </div>
         </HomeSection>
 
         <HomeSection
-          title="지금 풀고 있는 문제"
+          title={t('지금 풀고 있는 문제')}
           description={
             <>
-              하던 문제를 이어서 풀고
+              {t('하던 문제를 이어서 풀고')}
               <br />
-              바로 제출 결과를 확인해요.
+              {t('바로 제출 결과를 확인해요.')}
             </>
           }
         >
@@ -364,18 +365,18 @@ export default function HomePage() {
         </HomeSection>
 
         <HomeSection
-          title="내 기록"
+          title={t('내 기록')}
           description={
             <>
-              이번 주에 푼 문제와
+              {t('이번 주에 푼 문제와')}
               <br />
-              난이도·언어 비율을 한눈에 봐요.
+              {t('난이도·언어 비율을 한눈에 봐요.')}
             </>
           }
         >
           <RecordPanel
-            name={user?.name ?? '로그인이 필요해요'}
-            affiliation={user ? `${user.grade}학년 ${user.classNo}반 · ${departmentLabel(user.department)}` : '학생 계정으로 로그인해주세요'}
+            name={user?.name ?? t('로그인이 필요해요')}
+            affiliation={user ? `${t('{grade}학년 {classNo}반', { grade: user.grade, classNo: user.classNo })} · ${departmentLabel(user.department)}` : t('학생 계정으로 로그인해주세요')}
             rankLabel={rankLabel}
             weeklySolved={submissionsLoading ? null : weeklySolved}
             progressPercent={submissionsLoading ? null : progressPercent}
@@ -386,12 +387,12 @@ export default function HomePage() {
         </HomeSection>
 
         <HomeSection
-          title="더 둘러보기"
+          title={t('더 둘러보기')}
           description={
             <>
-              출제 일정과 랭킹으로
+              {t('출제 일정과 랭킹으로')}
               <br />
-              다음 목표를 정해 보세요.
+              {t('다음 목표를 정해 보세요.')}
             </>
           }
         >

@@ -14,10 +14,13 @@ import SchedulePage from './pages/SchedulePage'
 import SignupPage from './pages/SignupPage'
 import SolvePage from './pages/SolvePage'
 import SundayPage from './pages/SundayPage'
+import { useLang } from './hooks/useLang'
 
 const OAUTH_CALLBACK_PATHS = ['/', '/auth/callback']
 
 export default function App() {
+  // 언어를 바꾸면 여기서부터 화면 전체를 다시 그린다. 각 컴포넌트는 t()만 부르면 된다.
+  useLang()
   const location = useLocation()
   const params = new URLSearchParams(location.search)
 

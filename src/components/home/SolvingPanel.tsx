@@ -4,6 +4,7 @@ import LevelPill from '../ui/LevelPill'
 import { formatScore } from '../../lib/ranking'
 import Skeleton from '../ui/Skeleton'
 import type { ProblemLevel } from '../../lib/problem'
+import { t, type Message } from '../../lib/i18n'
 import type { Verdict } from '../../api/types'
 
 export type SubmissionView = {
@@ -17,14 +18,15 @@ export type SolvingProblem = {
   id: number
   title: string
   level: ProblemLevel
-  description: string
+  /** 마지막으로 제출한 언어 */
+  language: string
 }
 
 type SolvingPanelProps = {
   loading: boolean
   problem: SolvingProblem | null
   submission: SubmissionView | null
-  error: string
+  error: Message | ''
   language: string
   /** 마감돼서 더 제출할 수 없는 문제인지 */
   closed: boolean
@@ -34,13 +36,12 @@ type SolvingPanelProps = {
   submitting: boolean
 }
 
-const verdictLabel: Record<Verdict, string> = {
+const verdictLabel: Record<Exclude<Verdict, 'PENDING'>, string> = {
   AC: '✓  Accepted',
   WA: '✗  Wrong Answer',
   TLE: '✗  Time Limit',
   RE: '✗  Runtime Error',
   CE: '✗  Compile Error',
-  PENDING: '채점 중',
 }
 
 export default function SolvingPanel({ loading, problem, submission, error, language, closed, code, onCodeChange, onSubmit, submitting }: SolvingPanelProps) {
@@ -65,19 +66,19 @@ export default function SolvingPanel({ loading, problem, submission, error, lang
             <>
               <LevelPill level={problem.level} />
               <h3 className="mt-[8px] truncate text-[22px] font-bold text-ink">
-                {problem.id}번 {problem.title}
+                {t('{id}번 {title}', { id: problem.id, title: problem.title })}
               </h3>
-              <p className="mt-[10px] truncate text-[14px] text-muted">{problem.description}</p>
+              <p className="mt-[10px] truncate text-[14px] text-muted">{t('마지막 제출 언어: {language}', { language: problem.language })}</p>
             </>
           ) : (
-            <p className="text-[14px] text-muted">아직 풀던 문제가 없어요. 추천 문제부터 시작해 보세요.</p>
+            <p className="text-[14px] text-muted">{t('아직 풀던 문제가 없어요. 추천 문제부터 시작해 보세요.')}</p>
           )}
         </article>
 
         <article className="h-[150px] min-w-0 sm:flex-1 overflow-hidden rounded-card bg-surface px-[28px] pt-[28px] shadow-card" aria-live="polite">
-          <p className="text-[15px] font-medium text-muted">제출 결과</p>
+          <p className="text-[15px] font-medium text-muted">{t('제출 결과')}</p>
           {error ? (
-            <p className="mt-[20px] text-[14px] font-medium text-danger">{error}</p>
+            <p className="mt-[20px] text-[14px] font-medium text-danger">{t(error)}</p>
           ) : submission ? (
             <>
               <span
@@ -86,15 +87,15 @@ export default function SolvingPanel({ loading, problem, submission, error, lang
                   accepted ? 'bg-[#dbf7e5] text-[#17994d]' : 'bg-danger-soft text-danger',
                 )}
               >
-                {verdictLabel[submission.verdict]}
+                {submission.verdict === 'PENDING' ? t('채점 중') : verdictLabel[submission.verdict]}
               </span>
               <p className="mt-[16px] text-[14px] font-medium text-muted">
-                {submission.totalCount === undefined ? '' : `테스트 케이스 ${submission.passedCount}/${submission.totalCount} 통과  ·  `}
+                {submission.totalCount === undefined ? '' : `${t('테스트 케이스 {passed}/{total} 통과', { passed: submission.passedCount ?? 0, total: submission.totalCount })}  ·  `}
                 {formatScore(Number(submission.score))}
               </p>
             </>
           ) : (
-            <p className="mt-[20px] text-[14px] font-medium text-muted">아직 제출 기록이 없습니다.</p>
+            <p className="mt-[20px] text-[14px] font-medium text-muted">{t('아직 제출 기록이 없습니다.')}</p>
           )}
         </article>
       </div>
@@ -105,21 +106,21 @@ export default function SolvingPanel({ loading, problem, submission, error, lang
           <i className="size-[10px] rounded-full bg-[#febc2e]" />
           <i className="size-[10px] rounded-full bg-[#28c840]" />
           <span className="ml-[26px] text-[12px] font-bold text-[#99a6bf]">{language}</span>
-          {closed && <span className="ml-[10px] text-[12px] text-[#f2c75c]">마감된 문제라 제출할 수 없어요</span>}
+          {closed && <span className="ml-[10px] text-[12px] text-[#f2c75c]">{t('마감된 문제라 제출할 수 없어요')}</span>}
         </div>
         <textarea
           className="mt-[18px] h-[104px] w-full resize-none bg-transparent pr-[160px] pl-[24px] font-mono text-[15px] leading-[1.75] text-[#e0e5f2] outline-none"
           value={code}
           onChange={(event) => onCodeChange(event.target.value)}
           spellCheck={false}
-          aria-label="풀이 코드"
+          aria-label={t('풀이 코드')}
         />
         {closed ? (
           <Link
             to="/problems?tab=recommended"
             className="absolute right-[24px] bottom-[24px] h-[44px] rounded-control bg-white px-[16px] text-[14px] leading-[44px] font-bold text-ink"
           >
-            오늘 문제 보러 가기
+            {t('오늘 문제 보러 가기')}
           </Link>
         ) : (
           <button
@@ -128,7 +129,7 @@ export default function SolvingPanel({ loading, problem, submission, error, lang
             disabled={submitting || !problem}
             className="absolute right-[24px] bottom-[24px] h-[44px] w-[112px] rounded-control bg-white text-[14px] font-bold text-ink disabled:opacity-50"
           >
-            {submitting ? '제출 중' : '제출하기'}
+            {submitting ? t('제출 중') : t('제출하기')}
           </button>
         )}
       </div>

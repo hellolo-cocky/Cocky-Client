@@ -1,15 +1,22 @@
+import { t, type Message } from './i18n'
 import type { SubmissionSummary } from '../api/types'
 
 export const WEEKLY_GOAL = 20
 
-export const weekdayNames = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일']
+export const weekdayNames: Message[] = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일']
+
+const shortWeekdays: Message[] = ['일', '월', '화', '수', '목', '금', '토']
+
+export function weekdayLabel(date: Date) {
+  return t(shortWeekdays[date.getDay()])
+}
 
 export type DayKind = 'open' | 'close' | 'rest'
 export type DayStatus = 'running' | 'closed' | 'upcoming' | 'readonly'
 
 export type ScheduleDay = {
   date: Date
-  name: string
+  name: Message
   kind: DayKind
   status: DayStatus
   isToday: boolean
@@ -71,7 +78,7 @@ export function formatRange(start: Date, end: Date) {
 export function formatRoundMoment(value: string) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return '—'
-  const weekday = ['일', '월', '화', '수', '목', '금', '토'][date.getDay()]
+  const parts = { month: date.getMonth() + 1, date: date.getDate(), weekday: weekdayLabel(date), hours: date.getHours() }
   const minutes = date.getMinutes()
-  return `${date.getMonth() + 1}월 ${date.getDate()}일 (${weekday}) ${date.getHours()}시${minutes > 0 ? ` ${minutes}분` : ''}`
+  return minutes > 0 ? t('{month}월 {date}일 ({weekday}) {hours}시 {minutes}분', { ...parts, minutes }) : t('{month}월 {date}일 ({weekday}) {hours}시', parts)
 }

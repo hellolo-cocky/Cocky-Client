@@ -14,6 +14,8 @@ import { toLevel } from '../lib/problem'
 import { languageLabel } from '../lib/language'
 import { pickNextProblem } from '../lib/recommend'
 import { verdictLabel } from '../lib/verdict'
+import { t, type Message } from '../lib/i18n'
+import { formatDateTime } from '../lib/datetime'
 import type { ProblemSummary, SubmissionDetail } from '../api/types'
 
 type AiFeedback = { timeComplexityScore: number; readabilityScore: number; originalityScore: number; comment: string }
@@ -28,8 +30,8 @@ export default function FeedbackPage() {
   const isSunday = useSundayMode()
   const openProblemIds = useOpenProblemIds()
   const requestTokenRef = useRef(0)
-  const [error, setError] = useState('')
-  const [loadErrorMessage, setLoadErrorMessage] = useState('')
+  const [error, setError] = useState<Message | ''>('')
+  const [loadErrorMessage, setLoadErrorMessage] = useState<Message | ''>('')
   const [candidates, setCandidates] = useState<{ problems: ProblemSummary[]; solvedIds: Set<number> } | null>(null)
 
   const id = Number(submissionId)
@@ -116,12 +118,12 @@ export default function FeedbackPage() {
   if (error) {
     return (
       <div className="mt-[40px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
-        <span aria-hidden="true">💡</span> {error}
+        <span aria-hidden="true">💡</span> {t(error)}
       </div>
     )
   }
 
-  if (!submission) return <p className="pt-[40px] text-[15px] text-muted">제출 정보를 불러오는 중이에요.</p>
+  if (!submission) return <p className="pt-[40px] text-[15px] text-muted">{t('제출 정보를 불러오는 중이에요.')}</p>
 
   const accepted = submission.verdict === 'AC'
   const closed = openProblemIds?.has(submission.problemId) === false
@@ -139,13 +141,13 @@ export default function FeedbackPage() {
   return (
     <div>
       <Link to={isSunday ? '/sunday?view=feedback' : `/submissions/${submission.submissionId}`} className="text-[14px] font-semibold text-muted">
-        {isSunday ? '‹ 지난 풀이 피드백' : '‹ 채점 결과'}
+        {isSunday ? t('‹ 지난 풀이 피드백') : t('‹ 채점 결과')}
       </Link>
       <h1 className="mt-[15px] text-[32px] leading-[39px] font-bold text-ink">
-        {submission.problemId}번 {submission.problemTitle} AI 피드백
+        {t('{id}번 {title} AI 피드백', { id: submission.problemId, title: submission.problemTitle })}
       </h1>
       <p className="mt-[11px] text-[14px] leading-[18px] text-muted">
-        {accepted ? 'Accepted' : verdictLabel(submission.verdict)} · {languageLabel(submission.language)} · {new Date(submission.submittedAt).toLocaleString('ko-KR')} 제출
+        {accepted ? 'Accepted' : verdictLabel(submission.verdict)} · {languageLabel(submission.language)} · {t('{time} 제출', { time: formatDateTime(submission.submittedAt) })}
       </p>
 
       {isSunday && <SundayNotice className="mt-[22px]" />}
@@ -153,18 +155,18 @@ export default function FeedbackPage() {
       <div className="mt-[32px] flex flex-col gap-[16px] xl:flex-row xl:items-start">
         {state === 'ready' && totalScore !== null ? (
           <section className="w-full rounded-card xl:w-[420px] xl:shrink-0 bg-surface px-[32px] py-[32px] shadow-card">
-            <h2 className="text-[15px] font-bold text-muted">총 AI 피드백 점수</h2>
+            <h2 className="text-[15px] font-bold text-muted">{t('총 AI 피드백 점수')}</h2>
             <strong className="mt-[14px] block text-[46px] leading-[1.1] font-extrabold text-ink">
               {totalScore.toFixed(2)}
-              <span className="ml-[10px] text-[17px] font-bold text-subtle">/ {AI_SCORE_MAX}점</span>
+              <span className="ml-[10px] text-[17px] font-bold text-subtle">/ {t('{score}점', { score: AI_SCORE_MAX })}</span>
             </strong>
             <div className="mt-[22px] h-[8px] w-full overflow-hidden rounded-full bg-pill">
               <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, (totalScore / AI_SCORE_MAX) * 100)}%` }} />
             </div>
 
             <div className="mt-[26px] border-t border-line pt-[22px]">
-              <h3 className="text-[15px] font-bold text-ink">한 줄 요약</h3>
-              <p className="mt-[12px] text-[14px] leading-[1.7] whitespace-pre-line text-muted">{parsed.summary || '요약이 아직 없어요.'}</p>
+              <h3 className="text-[15px] font-bold text-ink">{t('한 줄 요약')}</h3>
+              <p className="mt-[12px] text-[14px] leading-[1.7] whitespace-pre-line text-muted">{parsed.summary || t('요약이 아직 없어요.')}</p>
             </div>
 
             {next && <NextProblemCard next={next} />}
@@ -174,28 +176,28 @@ export default function FeedbackPage() {
               onClick={() => navigate('/problems')}
               className="mt-[26px] h-[52px] w-full rounded-control bg-ink text-[15px] font-bold text-white"
             >
-              다음 문제 풀기
+              {t('다음 문제 풀기')}
             </button>
           </section>
         ) : (
           <section className="w-full rounded-card xl:w-[420px] xl:shrink-0 bg-surface px-[32px] py-[32px] shadow-card">
-            <h2 className="text-[15px] font-bold text-ink">채점 결과</h2>
+            <h2 className="text-[15px] font-bold text-ink">{t('채점 결과')}</h2>
             <Pill tone={accepted ? 'success' : 'danger'} className="mt-[14px]">
               {accepted ? '✓ Accepted' : verdictLabel(submission.verdict)}
             </Pill>
 
             <dl className="mt-[22px] flex flex-col gap-[14px] text-[14px]">
               <div className="flex items-center justify-between">
-                <dt className="text-muted">기본 점수</dt>
+                <dt className="text-muted">{t('기본 점수')}</dt>
                 <dd className="font-bold text-ink">{baseScore.toFixed(2)} / {baseMax}</dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-muted">AI 점수</dt>
+                <dt className="text-muted">{t('AI 점수')}</dt>
                 <dd className="font-bold text-ink">{submission.aiScore === null ? '—' : submission.aiScore.toFixed(2)}</dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-muted">제출 시각</dt>
-                <dd className="font-bold text-ink">{new Date(submission.submittedAt).toLocaleString('ko-KR')}</dd>
+                <dt className="text-muted">{t('제출 시각')}</dt>
+                <dd className="font-bold text-ink">{formatDateTime(submission.submittedAt)}</dd>
               </div>
             </dl>
           </section>
@@ -205,12 +207,12 @@ export default function FeedbackPage() {
           {state === 'ready' && feedback && (
             <>
               {(Object.keys(CRITERIA) as CriterionKey[]).map((k) => (
-                <CriterionCard key={k} title={CRITERIA_LABEL[k]} score={scoreOf[k]} description={parsed.reasons[k]} />
+                <CriterionCard key={k} title={t(CRITERIA_LABEL[k])} score={scoreOf[k]} description={parsed.reasons[k]} />
               ))}
 
               {parsed.suggestedCode && (
                 <section className="rounded-card bg-[#111827] px-[28px] py-[24px]">
-                  <h3 className="text-[14px] font-bold text-[#9aa6bd]">이렇게 바꿔 보세요</h3>
+                  <h3 className="text-[14px] font-bold text-[#9aa6bd]">{t('이렇게 바꿔 보세요')}</h3>
                   <pre className="mt-[16px] overflow-x-auto font-mono text-[13px] leading-[1.9] text-[#e5ebf5]">{parsed.suggestedCode}</pre>
                 </section>
               )}
@@ -219,7 +221,7 @@ export default function FeedbackPage() {
 
           {state === 'loading' && (
             <section className="flex min-h-[380px] items-center justify-center rounded-card bg-surface shadow-card">
-              <p className="text-[15px] text-muted">AI 피드백을 불러오는 중이에요.</p>
+              <p className="text-[15px] text-muted">{t('AI 피드백을 불러오는 중이에요.')}</p>
             </section>
           )}
 
@@ -228,13 +230,13 @@ export default function FeedbackPage() {
               <span className="flex size-[58px] items-center justify-center rounded-full bg-danger-soft text-[22px] font-bold text-danger" aria-hidden="true">
                 !
               </span>
-              <h2 className="mt-[22px] text-[19px] font-bold text-ink">{state === 'failed' ? 'AI 피드백을 만들지 못했어요' : 'AI 피드백을 불러오지 못했어요'}</h2>
+              <h2 className="mt-[22px] text-[19px] font-bold text-ink">{state === 'failed' ? t('AI 피드백을 만들지 못했어요') : t('AI 피드백을 불러오지 못했어요')}</h2>
               <p className="mt-[11px] text-[14px] leading-[18px] text-muted">
                 {state === 'loadError'
-                  ? loadErrorMessage
+                  ? loadErrorMessage && t(loadErrorMessage)
                   : closed
-                    ? '채점 결과는 저장됐어요. 마감된 문제라 다시 제출할 수 없어요.'
-                    : '채점 결과는 저장됐어요. 다시 제출하면 AI 피드백을 받을 수 있어요.'}
+                    ? t('채점 결과는 저장됐어요. 마감된 문제라 다시 제출할 수 없어요.')
+                    : t('채점 결과는 저장됐어요. 다시 제출하면 AI 피드백을 받을 수 있어요.')}
               </p>
 
               <div className="mt-[26px] flex gap-[12px]">
@@ -243,7 +245,7 @@ export default function FeedbackPage() {
                   onClick={() => navigate(`/submissions/${submission.submissionId}`)}
                   className="h-[46px] rounded-control border border-line bg-surface px-[22px] text-[15px] font-bold text-ink"
                 >
-                  결과만 보기
+                  {t('결과만 보기')}
                 </button>
                 {!(closed && state === 'failed') && (
                   <button
@@ -251,12 +253,12 @@ export default function FeedbackPage() {
                     onClick={() => (state === 'failed' ? navigate(`/problems/${submission.problemId}/solve`) : void loadFeedback())}
                     className="h-[46px] rounded-control bg-brand px-[22px] text-[15px] font-bold text-white"
                   >
-                    {state === 'failed' ? '다시 제출' : '다시 시도'}
+                    {state === 'failed' ? t('다시 제출') : t('다시 시도')}
                   </button>
                 )}
               </div>
 
-              {state === 'failed' && <p className="mt-[20px] text-[12px] text-subtle">여러 번 실패하면 관리자에게 알려 주세요.</p>}
+              {state === 'failed' && <p className="mt-[20px] text-[12px] text-subtle">{t('여러 번 실패하면 관리자에게 알려 주세요.')}</p>}
             </section>
           )}
         </div>

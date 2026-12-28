@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import Skeleton from '../ui/Skeleton'
 import { formatScore, initials } from '../../lib/ranking'
+import { t } from '../../lib/i18n'
 import type { RankingEntry } from '../../api/types'
 
 const badgeClass: Record<number, string> = {
@@ -45,9 +46,9 @@ export default function Podium({ entries, failed = false }: { entries: RankingEn
 
   return (
     <div className="grid grid-cols-3 items-end gap-[8px] sm:gap-[16px]">
-      <PodiumCard entry={second} place={2} loading={entries === null && !failed} empty={entries === null ? '—' : '아직 없어요'} />
-      <PodiumCard entry={first} place={1} loading={entries === null && !failed} empty={entries === null ? '—' : '아직 없어요'} />
-      <PodiumCard entry={third} place={3} loading={entries === null && !failed} empty={entries === null ? '—' : '아직 없어요'} />
+      <PodiumCard entry={second} place={2} loading={entries === null && !failed} empty={entries === null ? '—' : t('아직 없어요')} />
+      <PodiumCard entry={first} place={1} loading={entries === null && !failed} empty={entries === null ? '—' : t('아직 없어요')} />
+      <PodiumCard entry={third} place={3} loading={entries === null && !failed} empty={entries === null ? '—' : t('아직 없어요')} />
     </div>
   )
 }

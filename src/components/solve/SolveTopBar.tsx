@@ -4,6 +4,7 @@ import LevelPill from '../ui/LevelPill'
 import { closeTime } from '../../lib/closeTime'
 import { judgeLanguages } from '../../lib/judge'
 import type { ProblemLevel } from '../../lib/problem'
+import { t } from '../../lib/i18n'
 import type { Language } from '../../api/types'
 
 type SolveTopBarProps = {
@@ -17,13 +18,13 @@ type SolveTopBarProps = {
 
 function remainText(closeAt: string, now: number) {
   const left = closeTime(closeAt) - now
-  if (Number.isNaN(left) || left <= 0) return '마감되었어요'
+  if (Number.isNaN(left) || left <= 0) return t('마감되었어요')
   const days = Math.floor(left / 86_400_000)
   const hours = Math.floor((left % 86_400_000) / 3_600_000)
   const minutes = Math.floor((left % 3_600_000) / 60_000)
   const seconds = Math.floor((left % 60_000) / 1000)
   const clock = [hours, minutes, seconds].map((part) => String(part).padStart(2, '0')).join(':')
-  return days > 0 ? `마감까지 ${days}일 ${clock}` : `마감까지 ${clock}`
+  return days > 0 ? t('마감까지 {days}일 {clock}', { days, clock }) : t('마감까지 {clock}', { clock })
 }
 
 export default function SolveTopBar({ problemId, title, level, deadline, closed, language }: SolveTopBarProps) {
@@ -40,19 +41,19 @@ export default function SolveTopBar({ problemId, title, level, deadline, closed,
   return (
     <div className="flex w-full shrink-0 flex-col gap-[10px] border-b border-line bg-surface px-[16px] py-[10px] sm:h-[62px] sm:flex-row sm:items-center sm:gap-[16px] sm:px-[28px] sm:py-0">
       <div className="flex min-w-0 items-center sm:flex-1">
-        <Link to={`/problems/${problemId}`} className="shrink-0 text-[18px] text-muted" aria-label="문제 상세로 돌아가기">
+        <Link to={`/problems/${problemId}`} className="shrink-0 text-[18px] text-muted" aria-label={t('문제 상세로 돌아가기')}>
           ‹
         </Link>
         <LevelPill level={level} className="ml-[18px] shrink-0" />
         <h1 className="ml-[14px] min-w-0 flex-1 truncate text-[17px] font-bold text-ink">
-          {problemId}번 {title}
+          {t('{id}번 {title}', { id: problemId, title })}
         </h1>
       </div>
 
       <div className="flex shrink-0 items-center gap-[12px]">
         {(closed || deadline) && (
           <span className="shrink-0 rounded-full bg-[#fdf3dd] px-[14px] py-[6px] text-[13px] font-bold whitespace-nowrap text-[#a07a1d] tabular-nums">
-            {closed || !deadline ? '마감된 문제예요' : remainText(deadline, now)}
+            {closed || !deadline ? t('마감된 문제예요') : remainText(deadline, now)}
           </span>
         )}
 

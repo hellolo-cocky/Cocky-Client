@@ -9,6 +9,8 @@ import Skeleton from '../components/ui/Skeleton'
 import { maxScore, scoreRule } from '../lib/judge'
 import { toLevel, type ProblemLevel } from '../lib/problem'
 import { verdictLabel } from '../lib/verdict'
+import { t, type Message } from '../lib/i18n'
+import { formatDateTime } from '../lib/datetime'
 import type { BestScore, SubmissionDetail } from '../api/types'
 
 const levels: ProblemLevel[] = ['Bronze', 'Normal', 'Gold']
@@ -29,7 +31,7 @@ export default function JudgeResultPage() {
   const [submission, setSubmission] = useState<SubmissionDetail | null>(null)
   const [bestScores, setBestScores] = useState<BestScore[] | null>(null)
   const [bestFailed, setBestFailed] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<Message | ''>('')
   const [refreshing, setRefreshing] = useState(false)
   const detailTokenRef = useRef(0)
   const openProblemIds = useOpenProblemIds()
@@ -82,12 +84,12 @@ export default function JudgeResultPage() {
   if (error) {
     return (
       <div className="mt-[40px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
-        <span aria-hidden="true">💡</span> {error}
+        <span aria-hidden="true">💡</span> {t(error)}
       </div>
     )
   }
 
-  if (!submission) return <p className="pt-[40px] text-[15px] text-muted">채점 결과를 불러오는 중이에요.</p>
+  if (!submission) return <p className="pt-[40px] text-[15px] text-muted">{t('채점 결과를 불러오는 중이에요.')}</p>
 
   const level = toLevel(submission.difficulty)
   const accepted = submission.verdict === 'AC'
@@ -106,9 +108,9 @@ export default function JudgeResultPage() {
   return (
     <div>
       <Link to={`/problems/${submission.problemId}`} className="text-[14px] font-semibold text-muted">
-        ‹ {submission.problemId}번 {submission.problemTitle}
+        ‹ {t('{id}번 {title}', { id: submission.problemId, title: submission.problemTitle })}
       </Link>
-      <h1 className="mt-[15px] text-[32px] leading-[39px] font-bold text-ink">채점 결과</h1>
+      <h1 className="mt-[15px] text-[32px] leading-[39px] font-bold text-ink">{t('채점 결과')}</h1>
 
       <section
         className={`mt-[26px] flex flex-col items-start gap-[20px] rounded-card px-[20px] py-[24px] md:flex-row md:px-[40px] md:pt-[40px] md:pb-[19px] ${pending ? 'bg-[linear-gradient(104deg,#eef1f7_0%,#f8f9fc_100%)]' : accepted ? 'bg-[linear-gradient(104deg,#e9f8ef_0%,#f4fbf7_100%)]' : 'bg-[linear-gradient(104deg,#fdeeee_0%,#fdf6f6_100%)]'}`}
@@ -125,12 +127,12 @@ export default function JudgeResultPage() {
             {accepted ? 'Accepted' : verdictLabel(submission.verdict)}
           </h2>
           <p className="mt-[8px] text-[14px] leading-[18px] text-muted">
-            {pending ? '채점이 끝나면 점수가 올라와요' : accepted ? '모든 테스트를 통과했어요' : closed ? '마감된 문제라 다시 제출할 수 없어요' : '다시 제출해 볼 수 있어요'} · {languageLabel(submission.language)} ·{' '}
-            {new Date(submission.submittedAt).toLocaleString('ko-KR')}
+            {pending ? t('채점이 끝나면 점수가 올라와요') : accepted ? t('모든 테스트를 통과했어요') : closed ? t('마감된 문제라 다시 제출할 수 없어요') : t('다시 제출해 볼 수 있어요')} · {languageLabel(submission.language)} ·{' '}
+            {formatDateTime(submission.submittedAt)}
           </p>
           {judged?.totalCount && !pending ? (
             <p className="mt-[8px] text-[14px] font-bold text-ink">
-              테스트 {judged.totalCount}개 중 {judged.passedCount ?? 0}개 통과
+              {t('테스트 {total}개 중 {passed}개 통과', { total: judged.totalCount, passed: judged.passedCount ?? 0 })}
             </p>
           ) : null}
 
@@ -142,34 +144,34 @@ export default function JudgeResultPage() {
                 disabled={refreshing}
                 className="h-[42px] rounded-control bg-ink px-[20px] text-[14px] font-bold text-white disabled:opacity-55"
               >
-                {refreshing ? '확인 중' : '채점 결과 새로고침'}
+                {refreshing ? t('확인 중') : t('채점 결과 새로고침')}
               </button>
             )}
             <Link
               to={`/submissions/${submission.submissionId}/feedback`}
               className="h-[42px] rounded-control bg-brand px-[20px] text-[14px] leading-[42px] font-bold text-white"
             >
-              AI 피드백 보기
+              {t('AI 피드백 보기')}
             </Link>
             <button
               type="button"
               onClick={() => navigate(`/problems/${submission.problemId}/solve?language=${submission.language}`)}
               className="h-[42px] rounded-control border border-line bg-surface px-[20px] text-[14px] font-bold text-ink"
             >
-              {closed ? '연습하기' : '다시 제출'}
+              {closed ? t('연습하기') : t('다시 제출')}
             </button>
           </div>
         </div>
 
         <div className="shrink-0 whitespace-nowrap md:ml-auto md:text-right">
-          <span className="block text-[13px] font-medium text-muted">이번 점수</span>
+          <span className="block text-[13px] font-medium text-muted">{t('이번 점수')}</span>
           <strong className="text-[46px] leading-[58px] font-extrabold text-ink">
             {submission.score.toFixed(2)}
-            <span className="ml-[8px] text-[16px] font-bold text-subtle">/ {total}점</span>
+            <span className="ml-[8px] text-[16px] font-bold text-subtle">/ {t('{score}점', { score: total })}</span>
           </strong>
           {!pending && myBest !== null && (
             <p className={`mt-[2px] text-[13px] ${isNewBest ? 'font-bold text-brand' : 'text-muted'}`}>
-              {isNewBest ? `내 ${level} 최고 기록이에요!` : `내 ${level} 최고 기록 ${myBest.toFixed(2)}점`}
+              {isNewBest ? t('내 {level} 최고 기록이에요!', { level }) : t('내 {level} 최고 기록 {score}점', { level, score: myBest.toFixed(2) })}
             </p>
           )}
         </div>
@@ -180,18 +182,18 @@ export default function JudgeResultPage() {
           !
         </span>
         <span>
-          <strong className="block text-[14px] font-bold text-brand">같은 문제는 마지막 제출 점수만 랭킹에 반영돼요</strong>
-          {!closed && <span className="mt-[4px] block text-[13px] text-muted">다시 제출하면 이 점수 대신 새 점수가 반영되니 신중하게 제출해 주세요.</span>}
+          <strong className="block text-[14px] font-bold text-brand">{t('같은 문제는 마지막 제출 점수만 랭킹에 반영돼요')}</strong>
+          {!closed && <span className="mt-[4px] block text-[13px] text-muted">{t('다시 제출하면 이 점수 대신 새 점수가 반영되니 신중하게 제출해 주세요.')}</span>}
         </span>
       </div>
 
-      <h2 className="mt-[34px] text-[20px] font-bold text-ink">제출한 코드</h2>
-      <pre className="mt-[18px] max-h-[480px] overflow-auto rounded-card bg-[#111827] px-[28px] py-[24px] font-mono text-[13px] leading-[1.9] text-[#e5ebf5]" tabIndex={0} aria-label="제출한 코드">
+      <h2 className="mt-[34px] text-[20px] font-bold text-ink">{t('제출한 코드')}</h2>
+      <pre className="mt-[18px] max-h-[480px] overflow-auto rounded-card bg-[#111827] px-[28px] py-[24px] font-mono text-[13px] leading-[1.9] text-[#e5ebf5]" tabIndex={0} aria-label={t('제출한 코드')}>
         {submission.code}
       </pre>
 
-      <h2 className="mt-[34px] text-[20px] font-bold text-ink">내 난이도별 최고 기록</h2>
-      <p className="mt-[6px] text-[13px] text-muted">지금까지 제출한 모든 문제 기준이에요</p>
+      <h2 className="mt-[34px] text-[20px] font-bold text-ink">{t('내 난이도별 최고 기록')}</h2>
+      <p className="mt-[6px] text-[13px] text-muted">{t('지금까지 제출한 모든 문제 기준이에요')}</p>
       <div className="mt-[18px] grid grid-cols-1 gap-[16px] sm:grid-cols-2 lg:grid-cols-3">
         {levels.map((item) => {
           const entry = bestByLevel.get(item)
@@ -201,16 +203,16 @@ export default function JudgeResultPage() {
             <article key={item} className={`min-h-[200px] rounded-card px-[28px] py-[28px] shadow-card ${item === level ? 'ring-2 ring-brand bg-surface' : 'bg-surface'}`}>
               <Pill tone={item === level ? 'brand' : 'neutral'}>{item}</Pill>
               <p className="mt-[14px] text-[13px] text-muted">
-                기본 {scoreRule[item].base} + AI {scoreRule[item].ai}
+                {t('기본 {base} + AI {ai}', scoreRule[item])}
               </p>
               <strong className="mt-[8px] block text-[34px] leading-[41px] font-extrabold text-ink">
                 {bestScores === null ? <Skeleton className="inline-block h-[30px] w-[80px] align-middle" /> : best === null ? <span className="inline-block h-[4px] w-[26px] rounded-full bg-line-strong align-middle" /> : best.toFixed(2)}
-                <span className="ml-[10px] text-[14px] font-bold text-subtle">/ 최대 {limit}점</span>
+                <span className="ml-[10px] text-[14px] font-bold text-subtle">/ {t('최대 {score}점', { score: limit })}</span>
               </strong>
               <div className="mt-[21px] h-[8px] w-full overflow-hidden rounded-full bg-pill">
                 <div className={`h-full rounded-full ${levelBarClass[item]}`} style={{ width: `${Math.min(100, ((best ?? 0) / limit) * 100)}%` }} />
               </div>
-              {bestScores !== null && best === null && <p className="mt-[8px] text-right text-[12px] text-subtle">{bestFailed ? '최고 점수를 불러오지 못했어요' : '아직 풀지 않았어요'}</p>}
+              {bestScores !== null && best === null && <p className="mt-[8px] text-right text-[12px] text-subtle">{bestFailed ? t('최고 점수를 불러오지 못했어요') : t('아직 풀지 않았어요')}</p>}
             </article>
           )
         })}

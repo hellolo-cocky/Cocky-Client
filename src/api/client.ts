@@ -1,4 +1,5 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
+import type { Message } from '../lib/i18n'
 import type { ApiError } from './types'
 
 const API_BASE_URL = (import.meta.env.DEV ? '/api/v1' : (import.meta.env.VITE_API_BASE_URL || 'https://cocky-api.https.gsmsv.site/api/v1')).replace(/\/$/, '')
@@ -104,11 +105,12 @@ export function getApiErrorCode(error: unknown) {
   return axios.isAxiosError<ApiError>(error) ? error.response?.data?.code : undefined
 }
 
-export function getApiErrorMessage(error: unknown, fallback = '요청을 처리하지 못했습니다.') {
+/** 언어를 바꿔도 안내가 따라 바뀌도록 번역하지 않은 문구를 돌려준다. 화면에 그릴 때 t()로 번역한다. */
+export function getApiErrorMessage(error: unknown, fallback: Message = '요청을 처리하지 못했습니다.'): Message {
   if (axios.isAxiosError(error) && error.code === 'ECONNABORTED') return '서버 응답이 늦어요. 잠시 후 다시 시도해 주세요'
   const code = getApiErrorCode(error)
   if (!code) return fallback
-  const messages: Record<string, string> = {
+  const messages: Record<string, Message> = {
     INVALID_REQUEST: '요청 값을 확인해주세요.',
     TOKEN_EXPIRED: '로그인이 만료되었습니다. 다시 로그인해주세요.',
     TOKEN_INVALID: '로그인 정보를 확인할 수 없습니다. 다시 로그인해주세요.',

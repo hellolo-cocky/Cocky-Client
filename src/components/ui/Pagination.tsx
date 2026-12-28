@@ -1,4 +1,5 @@
 import clsx from 'clsx'
+import { t } from '../../lib/i18n'
 
 type PaginationProps = {
   page: number
@@ -19,8 +20,8 @@ export default function Pagination({ page, totalPages, onChange, className }: Pa
   if (totalPages <= 1) return null
 
   return (
-    <nav className={clsx('inline-flex items-center gap-[4px] rounded-control bg-surface px-[8px] py-[6px] shadow-card', className)} aria-label="페이지 이동">
-      <button type="button" className="size-[36px] rounded-chip text-[14px] font-bold text-muted disabled:opacity-40" onClick={() => onChange(page - 1)} disabled={page === 0} aria-label="이전 페이지">
+    <nav className={clsx('inline-flex items-center gap-[4px] rounded-control bg-surface px-[8px] py-[6px] shadow-card', className)} aria-label={t('페이지 이동')}>
+      <button type="button" className="size-[36px] rounded-chip text-[14px] font-bold text-muted disabled:opacity-40" onClick={() => onChange(page - 1)} disabled={page === 0} aria-label={t('이전 페이지')}>
         ‹
       </button>
       {pageWindow(page, totalPages).map((item) => (
@@ -34,7 +35,7 @@ export default function Pagination({ page, totalPages, onChange, className }: Pa
           {item + 1}
         </button>
       ))}
-      <button type="button" className="size-[36px] rounded-chip text-[14px] font-bold text-muted disabled:opacity-40" onClick={() => onChange(page + 1)} disabled={page === totalPages - 1} aria-label="다음 페이지">
+      <button type="button" className="size-[36px] rounded-chip text-[14px] font-bold text-muted disabled:opacity-40" onClick={() => onChange(page + 1)} disabled={page === totalPages - 1} aria-label={t('다음 페이지')}>
         ›
       </button>
     </nav>

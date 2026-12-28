@@ -1,4 +1,6 @@
 import type { PeriodType } from '../api/types'
+import { weekdayLabel } from './schedule'
+import { t } from './i18n'
 
 export const periodLabels: Record<PeriodType, string> = {
   TWO_DAY: '2일',
@@ -13,16 +15,16 @@ export function initials(name: string) {
 export function weekRangeLabel(now: Date) {
   const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7))
   const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6)
-  return `${monday.getMonth() + 1}/${monday.getDate()} (월) ~ ${sunday.getMonth() + 1}/${sunday.getDate()} (일)`
+  return `${monday.getMonth() + 1}/${monday.getDate()} (${weekdayLabel(monday)}) ~ ${sunday.getMonth() + 1}/${sunday.getDate()} (${weekdayLabel(sunday)})`
 }
 
 export function todayLabel(now: Date) {
-  return `${now.getMonth() + 1}/${now.getDate()} (${'일월화수목금토'[now.getDay()]})`
+  return `${now.getMonth() + 1}/${now.getDate()} (${weekdayLabel(now)})`
 }
 
 /** 랭킹·홈·일요일 화면에서 점수를 항상 `98.50점` 형식으로 보여줘요. */
 export function formatScore(score: number) {
-  return `${score.toFixed(2)}점`
+  return t('{score}점', { score: score.toFixed(2) })
 }
 
 /** 월간 랭킹은 그 달 네 번째 일요일 0시에 공개돼요. */
@@ -38,7 +40,7 @@ export function daysUntil(target: Date, now: Date) {
 }
 
 export function monthlyRevealLabel(target: Date) {
-  return `${target.getMonth() + 1}월 ${target.getDate()}일 (일) 0시`
+  return t('{month}월 {date}일 (일) 0시', { month: target.getMonth() + 1, date: target.getDate() })
 }
 
 export function rankChangeLabel(rankChange: number | null | undefined) {

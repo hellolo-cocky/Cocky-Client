@@ -1,6 +1,7 @@
 import clsx from 'clsx'
+import { t, type Message } from '../../lib/i18n'
 
-export type TabItem<T extends string> = { value: T; label: string }
+export type TabItem<T extends string> = { value: T; label: Message }
 
 type TabsProps<T extends string> = {
   items: readonly TabItem<T>[]
@@ -24,7 +25,7 @@ export default function Tabs<T extends string>({ items, value, onChange, classNa
             item.value === value ? 'bg-ink text-white' : 'text-muted',
           )}
         >
-          {item.label}
+          {t(item.label)}
         </button>
       ))}
     </div>

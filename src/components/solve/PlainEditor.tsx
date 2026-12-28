@@ -1,5 +1,6 @@
 import { useMemo, useRef, type KeyboardEvent } from 'react'
 import { breakLine, indentCode, outdentCode, type CodeEdit } from '../../lib/codeIndent'
+import { t } from '../../lib/i18n'
 import type { CodeInputProps } from './CodeEditor'
 
 /** 실행 취소(Ctrl+Z)가 되도록 값을 직접 바꾸지 않고 입력한 것처럼 넣는다. */
@@ -55,7 +56,7 @@ export default function PlainEditor({ value, onChange, disabled }: CodeInputProp
         onBlur={() => {
           leavingRef.current = false
         }}
-        aria-label="코드 입력"
+        aria-label={t('코드 입력')}
         aria-describedby="code-editor-hint"
       />
     </div>

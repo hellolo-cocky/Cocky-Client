@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import Skeleton from '../ui/Skeleton'
+import { t } from '../../lib/i18n'
 
 export type RatioSegment = { label: string; value: number; color: string }
 
@@ -80,18 +81,18 @@ export default function RecordPanel({ name, affiliation, rankLabel, weeklySolved
       </div>
 
       <div className="flex flex-col gap-[16px] sm:flex-row">
-        <Tile label="이번 주 푼 문제" value={weeklySolved} unit="문제" />
-        <Tile label="진행률" value={progressPercent} unit="%">
+        <Tile label={t('이번 주 푼 문제')} value={weeklySolved} unit={t('문제|단위')} />
+        <Tile label={t('진행률')} value={progressPercent} unit="%">
           <span className="mb-[6px] ml-[32px] block h-[8px] w-[120px] overflow-hidden rounded-[4px] bg-line">
             <i className="block h-full rounded-[4px] bg-brand" style={{ width: `${Math.min(100, Math.max(0, progressPercent ?? 0))}%` }} />
           </span>
         </Tile>
-        <Tile label="연속 풀이" value={streakDays} unit="일째" />
+        <Tile label={t('연속 풀이')} value={streakDays} unit={t('일째')} />
       </div>
 
       <div className="flex w-full flex-col gap-[32px] rounded-card bg-surface px-[28px] py-[28px] shadow-card">
-        <RatioBar title="난이도" segments={difficulty} />
-        <RatioBar title="언어" segments={languages} />
+        <RatioBar title={t('난이도')} segments={difficulty} />
+        <RatioBar title={t('언어')} segments={languages} />
       </div>
     </div>
   )
