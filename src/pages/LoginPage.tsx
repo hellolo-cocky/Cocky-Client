@@ -3,6 +3,7 @@ import { useLocation, useNavigate, type Location } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { authApi } from '../api/services'
 import { useAuth } from '../auth/useAuth'
+import LanguageToggle from '../components/ui/LanguageToggle'
 import { readReturnPath, saveReturnPath } from '../lib/returnPath'
 import { t, type Message } from '../lib/i18n'
 
@@ -117,7 +118,8 @@ export default function LoginPage() {
       </section>
 
       {/* 오른쪽: 로그인 영역 */}
-      <section className="flex flex-1 flex-col items-center justify-center bg-white px-[24px]">
+      <section className="relative flex flex-1 flex-col items-center justify-center bg-white px-[24px]">
+        <LanguageToggle className="absolute top-[16px] right-[16px] sm:top-[24px] sm:right-[24px]" />
         <div className="flex w-full max-w-[380px] flex-col items-center">
           <img src="/images/cocky-logo.webp" alt="" className="size-[64px] rounded-[16px] object-cover shadow-sm" />
           <h1 className="mt-[20px] text-[28px] font-extrabold tracking-tight text-ink">Cocky</h1>

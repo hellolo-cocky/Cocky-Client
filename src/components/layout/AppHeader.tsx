@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import { learningApi } from '../../api/services'
 import { departmentLabel } from '../../lib/department'
+import LanguageToggle from '../ui/LanguageToggle'
 import { t, type Message } from '../../lib/i18n'
 
 const navItems: { to: string; label: Message; matches: string[] }[] = [
@@ -53,7 +54,7 @@ export default function AppHeader() {
       <div className="relative mx-auto flex h-full max-w-[1280px] items-center gap-[8px] sm:gap-[16px] px-[16px] sm:px-[24px] lg:px-[32px]">
         <Link to="/" className="flex shrink-0 items-center gap-[8px]" aria-label={t('Cocky 홈')}>
           <img src="/images/cocky-logo.webp" alt="" className="size-[28px] rounded-[8px] object-cover lg:size-[32px]" />
-          <span className="text-[18px] font-bold text-ink">Cocky</span>
+          <span className="text-[18px] font-bold text-ink max-[420px]:hidden">Cocky</span>
         </Link>
 
         <nav className="flex items-center sm:ml-[32px] sm:gap-[4px] lg:ml-[48px]" aria-label={t('주요 메뉴')}>
@@ -64,7 +65,7 @@ export default function AppHeader() {
                 key={item.to}
                 to={item.to}
                 className={clsx(
-                  'rounded-[8px] px-[6px] py-[7px] text-[14px] font-medium whitespace-nowrap transition-colors sm:px-[14px]',
+                  'rounded-[8px] px-[6px] max-[350px]:px-[3px] py-[7px] text-[14px] font-medium whitespace-nowrap transition-colors sm:px-[14px]',
                   isActive ? 'bg-brand-soft text-brand' : 'text-muted hover:bg-pill hover:text-ink',
                 )}
                 aria-current={isActive ? 'page' : undefined}
@@ -75,7 +76,9 @@ export default function AppHeader() {
           })}
         </nav>
 
-        <div className="relative ml-auto shrink-0" ref={menuRef}>
+        <LanguageToggle className="ml-auto" />
+
+        <div className="relative shrink-0" ref={menuRef}>
           {loading ? (
               <div className="size-[36px] animate-pulse rounded-full bg-line" />
             ) : user ? (
