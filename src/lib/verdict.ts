@@ -1,6 +1,7 @@
+import { t, type Message } from './i18n'
 import type { Verdict } from '../api/types'
 
-const labels: Record<Verdict, string> = {
+const labels: Record<Verdict, Message> = {
   AC: '맞았어요',
   WA: '틀렸어요',
   TLE: '시간 초과',
@@ -10,5 +11,5 @@ const labels: Record<Verdict, string> = {
 }
 
 export function verdictLabel(verdict: Verdict) {
-  return labels[verdict] ?? verdict
+  return labels[verdict] ? t(labels[verdict]) : verdict
 }

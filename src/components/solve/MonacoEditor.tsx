@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import Editor, { type OnMount } from '@monaco-editor/react'
 import { MONACO_THEME, monacoLanguageIds } from '../../lib/monaco'
+import { t } from '../../lib/i18n'
 import type { CodeInputProps } from './CodeEditor'
 
 const FONT_SIZE = 13
@@ -29,7 +30,7 @@ const handleMount: OnMount = (editor, monaco) => {
   editor.onDidBlurEditorWidget(() => setLeaving(false))
   editor.addAction({
     id: 'cocky.leaveEditor',
-    label: 'Tab으로 에디터 벗어나기',
+    label: t('Tab으로 에디터 벗어나기'),
     keybindings: [monaco.KeyCode.Escape],
     keybindingContext: NOTHING_TO_CLOSE,
     run: () => setLeaving(true),
@@ -40,11 +41,13 @@ const handleMount: OnMount = (editor, monaco) => {
 }
 
 export default function MonacoEditor({ language, value, onChange, disabled }: CodeInputProps) {
+  const readOnlyMessage = t('지금은 코드를 고칠 수 없어요')
+  const ariaLabel = t('코드 입력. Esc를 누른 뒤 Tab을 누르면 다음 버튼으로 이동해요')
   const options = useMemo(
     () => ({
       readOnly: disabled,
-      readOnlyMessage: { value: '지금은 코드를 고칠 수 없어요' },
-      ariaLabel: '코드 입력. Esc를 누른 뒤 Tab을 누르면 다음 버튼으로 이동해요',
+      readOnlyMessage: { value: readOnlyMessage },
+      ariaLabel,
       fontFamily: getComputedStyle(document.documentElement).getPropertyValue('--font-mono'),
       fontSize: FONT_SIZE,
       lineHeight: 1.75,
@@ -57,7 +60,7 @@ export default function MonacoEditor({ language, value, onChange, disabled }: Co
       // 이미 다 입력한 단어에서는 Enter가 바로 줄바꿈이 되게 한다.
       acceptSuggestionOnEnter: 'smart' as const,
     }),
-    [disabled],
+    [disabled, readOnlyMessage, ariaLabel],
   )
 
   return (

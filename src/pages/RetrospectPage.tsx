@@ -11,6 +11,7 @@ import { useOpenProblemIds } from '../hooks/useOpenProblemIds'
 import { toLevel } from '../lib/problem'
 import { toIsoOffset } from '../lib/datetime'
 import { WEEKLY_GOAL, startOfWeek } from '../lib/schedule'
+import { t, type Message } from '../lib/i18n'
 import type { PeriodFeedback, SubmissionSummary } from '../api/types'
 
 type TabValue = 'all' | 'wrong' | 'goal' | 'retrospect'
@@ -19,7 +20,7 @@ const tabs: TabItem<TabValue>[] = [
   { value: 'all', label: '전체' },
   { value: 'wrong', label: '오답' },
   { value: 'goal', label: '목표' },
-  { value: 'retrospect', label: '회고' },
+  { value: 'retrospect', label: '회고|탭' },
 ]
 
 const WRONG_NOTE_PREVIEW = 3
@@ -42,9 +43,9 @@ export default function RetrospectPage() {
   const [wrongTotalPages, setWrongTotalPages] = useState(0)
   const [wrongTotal, setWrongTotal] = useState(0)
   const [wrongPage, setWrongPage] = useState(0)
-  const [wrongError, setWrongError] = useState('')
+  const [wrongError, setWrongError] = useState<Message | ''>('')
   const [feedbackFailed, setFeedbackFailed] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<Message | ''>('')
   const openProblemIds = useOpenProblemIds()
 
   const now = useMemo(() => new Date(), [])
@@ -140,7 +141,7 @@ export default function RetrospectPage() {
 
   return (
     <div className="pt-[8px]">
-      <PageHeading title="회고" description="틀린 문제와 이번 주 목표를 한곳에서 관리해요." />
+      <PageHeading title={t('회고')} description={t('틀린 문제와 이번 주 목표를 한곳에서 관리해요.')} />
 
       <Tabs
         className="mt-[14px]"
@@ -154,17 +155,17 @@ export default function RetrospectPage() {
 
       {error && (
         <div className="mt-[20px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
-          <span aria-hidden="true">💡</span> {error}
+          <span aria-hidden="true">💡</span> {t(error)}
         </div>
       )}
 
       {showGoal && (
         <div className="mt-[20px]">
           <section className="rounded-card bg-surface px-[28px] py-[28px] shadow-card">
-            <h2 className="text-[15px] font-bold text-muted">이번 주 목표</h2>
+            <h2 className="text-[15px] font-bold text-muted">{t('이번 주 목표')}</h2>
             <div className="mt-[14px] flex items-end">
               {submissions === null && !error ? <Skeleton className="h-[44px] w-[48px]" /> : error ? <strong className="text-[40px] leading-[1.1] font-extrabold text-subtle">—</strong> : <strong className="text-[40px] leading-[1.1] font-extrabold text-ink">{weeklySolved}</strong>}
-              <span className="ml-[8px] pb-[6px] text-[17px] font-bold text-muted">/ {WEEKLY_GOAL}문제</span>
+              <span className="ml-[8px] pb-[6px] text-[17px] font-bold text-muted">/ {t('{count}문제', { count: WEEKLY_GOAL })}</span>
               <span className="ml-auto pb-[6px] text-[17px] font-bold text-brand">{goalKnown ? `${goalRatio}%` : ''}</span>
             </div>
             <div className="mt-[16px] h-[8px] w-full overflow-hidden rounded-full bg-pill">
@@ -178,24 +179,24 @@ export default function RetrospectPage() {
                   <span className="h-[8px] flex-1 overflow-hidden rounded-full bg-pill">
                     <span className={`block h-full rounded-full ${row.color}`} style={{ width: `${row.ratio}%` }} />
                   </span>
-                  <span className="ml-[16px] w-[60px] shrink-0 text-right font-bold text-muted">{row.count}문제</span>
+                  <span className="ml-[16px] w-[60px] shrink-0 text-right font-bold text-muted">{t('{count}문제', { count: row.count })}</span>
                 </div>
               ))}
               {feedback === null && !feedbackFailed && <Skeleton className="h-[14px] w-full" />}
-              {feedbackFailed && <p className="text-[14px] text-muted">난이도별 기록을 불러오지 못했어요.</p>}
-              {feedback !== null && difficultyRows.length === 0 && weeklySolved === 0 && <p className="text-[14px] text-muted">이번 주 기록이 아직 없어요.</p>}
+              {feedbackFailed && <p className="text-[14px] text-muted">{t('난이도별 기록을 불러오지 못했어요.')}</p>}
+              {feedback !== null && difficultyRows.length === 0 && weeklySolved === 0 && <p className="text-[14px] text-muted">{t('이번 주 기록이 아직 없어요.')}</p>}
             </div>
 
             {tab === 'all' && feedback?.aiSummary && (
               <div className="mt-[26px] border-t border-line pt-[22px]">
-                <h3 className="text-[15px] font-bold text-ink">AI 학습 요약</h3>
+                <h3 className="text-[15px] font-bold text-ink">{t('AI 학습 요약')}</h3>
                 <p className="mt-[12px] text-[14px] leading-[1.7] whitespace-pre-line text-muted">{feedback.aiSummary}</p>
               </div>
             )}
 
             {tab === 'all' && feedback?.studyRecommend && (
               <div className="mt-[22px]">
-                <h3 className="text-[15px] font-bold text-ink">추천 학습</h3>
+                <h3 className="text-[15px] font-bold text-ink">{t('추천 학습')}</h3>
                 <p className="mt-[12px] text-[14px] leading-[1.7] whitespace-pre-line text-muted">{feedback.studyRecommend}</p>
               </div>
             )}
@@ -206,17 +207,17 @@ export default function RetrospectPage() {
       {showWrong && (
         <>
           <div className="mt-[34px] flex items-center">
-            <h2 className="text-[20px] font-bold text-ink">오답 노트</h2>
+            <h2 className="text-[20px] font-bold text-ink">{t('오답 노트')}</h2>
             {tab === 'all' && wrongTotal > WRONG_NOTE_PREVIEW && (
               <button type="button" onClick={() => setSearchParams({ tab: 'wrong' }, { replace: true })} className="ml-auto text-[14px] font-semibold text-brand">
-                전체 보기 →
+                {t('전체 보기 →')}
               </button>
             )}
           </div>
 
           {wrongError && (
             <div className="mt-[16px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
-              <span aria-hidden="true">💡</span> {wrongError}
+              <span aria-hidden="true">💡</span> {t(wrongError)}
             </div>
           )}
 
@@ -226,7 +227,7 @@ export default function RetrospectPage() {
               <WrongNoteRow key={note.submissionId} note={note} closed={openProblemIds?.has(note.problemId) === false} />
             ))}
             {wrongNotes?.length === 0 && !wrongError && (
-              <div className="flex min-h-[200px] items-center justify-center rounded-card bg-surface text-[15px] text-muted shadow-card">틀린 문제가 아직 없어요.</div>
+              <div className="flex min-h-[200px] items-center justify-center rounded-card bg-surface text-[15px] text-muted shadow-card">{t('틀린 문제가 아직 없어요.')}</div>
             )}
           </div>
 
@@ -241,16 +242,16 @@ export default function RetrospectPage() {
       {tab === 'retrospect' && (
         <div className="mt-[20px]">
           <section className="rounded-card bg-surface px-[28px] py-[28px] shadow-card">
-            <h2 className="text-[15px] font-bold text-muted">이번 주 회고</h2>
+            <h2 className="text-[15px] font-bold text-muted">{t('이번 주 회고')}</h2>
             {feedback?.aiSummary ? (
               <>
                 <div className="mt-[16px]">
-                  <h3 className="text-[15px] font-bold text-ink">AI 학습 요약</h3>
+                  <h3 className="text-[15px] font-bold text-ink">{t('AI 학습 요약')}</h3>
                   <p className="mt-[12px] text-[14px] leading-[1.7] whitespace-pre-line text-muted">{feedback.aiSummary}</p>
                 </div>
                 {feedback.studyRecommend && (
                   <div className="mt-[22px] border-t border-line pt-[22px]">
-                    <h3 className="text-[15px] font-bold text-ink">추천 학습</h3>
+                    <h3 className="text-[15px] font-bold text-ink">{t('추천 학습')}</h3>
                     <p className="mt-[12px] text-[14px] leading-[1.7] whitespace-pre-line text-muted">{feedback.studyRecommend}</p>
                   </div>
                 )}
@@ -262,9 +263,9 @@ export default function RetrospectPage() {
                 <Skeleton className="h-[14px] w-[60%]" />
               </div>
             ) : feedbackFailed ? (
-              <p className="mt-[18px] text-[14px] text-muted">회고를 불러오지 못했어요. 잠시 뒤에 다시 확인해 주세요.</p>
+              <p className="mt-[18px] text-[14px] text-muted">{t('회고를 불러오지 못했어요. 잠시 뒤에 다시 확인해 주세요.')}</p>
             ) : (
-              <p className="mt-[18px] text-[14px] text-muted">이번 주 회고가 아직 없어요. 문제를 풀면 AI가 학습 요약을 작성해 줘요.</p>
+              <p className="mt-[18px] text-[14px] text-muted">{t('이번 주 회고가 아직 없어요. 문제를 풀면 AI가 학습 요약을 작성해 줘요.')}</p>
             )}
           </section>
         </div>

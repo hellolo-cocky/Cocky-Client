@@ -4,11 +4,12 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import { learningApi } from '../../api/services'
 import { departmentLabel } from '../../lib/department'
+import { t, type Message } from '../../lib/i18n'
 
-const navItems = [
+const navItems: { to: string; label: Message; matches: string[] }[] = [
   { to: '/', label: '문제', matches: ['/', '/problems'] },
   { to: '/schedule', label: '학습', matches: ['/schedule'] },
-  { to: '/ranking', label: '랭킹', matches: ['/ranking'] },
+  { to: '/ranking', label: '랭킹|메뉴', matches: ['/ranking'] },
   { to: '/retrospect', label: '회고', matches: ['/retrospect'] },
 ]
 
@@ -50,12 +51,12 @@ export default function AppHeader() {
   return (
     <header className="sticky top-0 z-50 h-[56px] w-full border-b border-line bg-white/80 backdrop-blur-xl lg:h-[64px]">
       <div className="relative mx-auto flex h-full max-w-[1280px] items-center gap-[8px] sm:gap-[16px] px-[16px] sm:px-[24px] lg:px-[32px]">
-        <Link to="/" className="flex shrink-0 items-center gap-[8px]" aria-label="Cocky 홈">
+        <Link to="/" className="flex shrink-0 items-center gap-[8px]" aria-label={t('Cocky 홈')}>
           <img src="/images/cocky-logo.webp" alt="" className="size-[28px] rounded-[8px] object-cover lg:size-[32px]" />
           <span className="text-[18px] font-bold text-ink">Cocky</span>
         </Link>
 
-        <nav className="flex items-center sm:ml-[32px] sm:gap-[4px] lg:ml-[48px]" aria-label="주요 메뉴">
+        <nav className="flex items-center sm:ml-[32px] sm:gap-[4px] lg:ml-[48px]" aria-label={t('주요 메뉴')}>
           {navItems.map((item) => {
             const isActive = isNavActive(item.matches, pathname)
             return (
@@ -68,7 +69,7 @@ export default function AppHeader() {
                 )}
                 aria-current={isActive ? 'page' : undefined}
               >
-                {item.label}
+                {t(item.label)}
               </Link>
             )
           })}
@@ -93,12 +94,12 @@ export default function AppHeader() {
                   <div className="px-[12px] py-[8px]">
                     <p className="text-[13px] font-semibold text-ink">{user.name}</p>
                     <p className="mt-[2px] text-[12px] text-muted">
-                      {user.grade}학년 {user.classNo}반 · {departmentLabel(user.department)}
+                      {t('{grade}학년 {classNo}반', { grade: user.grade, classNo: user.classNo })} · {departmentLabel(user.department)}
                     </p>
                   </div>
                   <div className="my-[4px] h-px bg-line" />
                   <label className="flex cursor-pointer items-center justify-between gap-[8px] px-[12px] py-[8px] text-[13px] font-medium text-ink">
-                    랭킹에서 익명으로 보이기
+                    {t('랭킹에서 익명으로 보이기')}
                     <input
                       type="checkbox"
                       role="switch"
@@ -108,11 +109,11 @@ export default function AppHeader() {
                       onChange={(e) => void setAnonymousDefault(e.target.checked)}
                     />
                   </label>
-                  {anonSaving && !user.isAnonymousDefault && <p className="px-[12px] pb-[6px] text-[12px] text-muted">닉네임을 만드는 중이에요…</p>}
+                  {anonSaving && !user.isAnonymousDefault && <p className="px-[12px] pb-[6px] text-[12px] text-muted">{t('닉네임을 만드는 중이에요…')}</p>}
                   {!anonSaving && user.isAnonymousDefault && user.anonymousNickname && (
-                    <p className="px-[12px] pb-[6px] text-[12px] text-muted">익명 닉네임: {user.anonymousNickname}</p>
+                    <p className="px-[12px] pb-[6px] text-[12px] text-muted">{t('익명 닉네임: {nickname}', { nickname: user.anonymousNickname })}</p>
                   )}
-                  {anonError && <p className="px-[12px] pb-[6px] text-[12px] text-danger">변경하지 못했어요</p>}
+                  {anonError && <p className="px-[12px] pb-[6px] text-[12px] text-danger">{t('변경하지 못했어요')}</p>}
                   <div className="my-[4px] h-px bg-line" />
                   <button
                     type="button"
@@ -124,7 +125,7 @@ export default function AppHeader() {
                       navigate('/login')
                     }}
                   >
-                    로그아웃
+                    {t('로그아웃')}
                   </button>
                 </div>
               )}
@@ -135,7 +136,7 @@ export default function AppHeader() {
               onClick={() => (unavailable ? void refresh() : navigate('/login'))}
               className="h-[34px] rounded-[8px] bg-brand px-[10px] text-[13px] font-semibold whitespace-nowrap text-white sm:px-[16px] transition-colors hover:bg-brand/90"
             >
-              {unavailable ? '다시 시도' : '로그인'}
+              {unavailable ? t('다시 시도') : t('로그인')}
             </button>
           )}
         </div>

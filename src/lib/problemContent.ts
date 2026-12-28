@@ -1,6 +1,8 @@
+import { t } from './i18n'
+
 export type ProblemSection = { title: string; body: string }
 
-const knownTitles = ['문제', '입력', '출력', '제한', '힌트', '노트', '예제 입력', '예제 출력']
+const knownTitles = ['문제', '입력', '출력', '제한', '힌트', '노트', '예제 입력', '예제 출력'] as const
 
 function isNumberedTitle(text: string, title: string) {
   if (!text.startsWith(`${title} `)) return false
@@ -46,6 +48,14 @@ export function parseProblemContent(content: string): ProblemSection[] {
       body: isExampleSection(section.title) ? section.body.replace(/^\s*\n/, '').trimEnd() : section.body.trim(),
     }))
     .filter((section) => section.body.trim())
+}
+
+/** 화면에 보일 제목. `예제 입력 1`처럼 뒤에 붙은 번호는 그대로 둔다. */
+export function sectionLabel(title: string) {
+  // 서버가 `## 제한 조건`으로 보낸다. 파싱 기준인 knownTitles는 건드리지 않고 표시만 옮긴다.
+  if (title === '제한 조건') return t('제한 조건')
+  const known = knownTitles.find((item) => title === item || isNumberedTitle(title, item))
+  return known ? t(known) + title.slice(known.length) : title
 }
 
 export function isExampleSection(title: string) {

@@ -1,11 +1,12 @@
 import clsx from 'clsx'
 import type { FormEvent } from 'react'
 import Dropdown from '../ui/Dropdown'
+import { t, type Message } from '../../lib/i18n'
 import type { ProblemLevel } from '../../lib/problem'
 
 export type HomeSort = 'POPULAR' | 'LATEST'
 
-const homeSortOptions: { value: HomeSort; label: string }[] = [
+const homeSortOptions: { value: HomeSort; label: Message }[] = [
   { value: 'POPULAR', label: '인기순' },
   { value: 'LATEST', label: '최신순' },
 ]
@@ -45,13 +46,13 @@ export default function SearchFilterCard({ keyword, onKeywordChange, onSubmit, l
         </span>
         <input
           className="ml-[12px] h-full flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-subtle"
-          placeholder="문제 제목, 번호로 검색"
-          aria-label="문제 검색"
+          placeholder={t('문제 제목, 번호로 검색')}
+          aria-label={t('문제 검색')}
           value={keyword}
           onChange={(event) => onKeywordChange(event.target.value)}
         />
         <button type="submit" className="h-[32px] w-[68px] rounded-chip bg-ink text-[13px] font-bold text-white">
-          검색
+          {t('검색')}
         </button>
       </div>
 
@@ -65,11 +66,11 @@ export default function SearchFilterCard({ keyword, onKeywordChange, onSubmit, l
               onClick={() => onLevelChange(item)}
               className={clsx('rounded-full px-[16px] py-[7px] text-[13px] font-bold', item === level ? 'bg-ink text-white' : clsx('bg-pill', filterClass[item]))}
             >
-              {item}
+              {item === '전체' ? t(item) : item}
             </button>
           ))}
         </div>
-        <Dropdown className="ml-auto" label="정렬 기준" value={sort} options={homeSortOptions} onChange={onSortChange} />
+        <Dropdown className="ml-auto" label={t('정렬 기준')} value={sort} options={homeSortOptions.map((option) => ({ ...option, label: t(option.label) }))} onChange={onSortChange} />
       </div>
     </form>
   )

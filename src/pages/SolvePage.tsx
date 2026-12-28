@@ -12,8 +12,9 @@ import RunConsole, { type RunLine } from '../components/solve/RunConsole'
 import SolveTopBar from '../components/solve/SolveTopBar'
 import { normalizeOutput, sourceFileName } from '../lib/judge'
 import { toLevel } from '../lib/problem'
-import { isExampleSection, parseProblemContent } from '../lib/problemContent'
+import { isExampleSection, parseProblemContent, sectionLabel } from '../lib/problemContent'
 import { useSundayMode } from '../hooks/useSundayMode'
+import { t, type Message } from '../lib/i18n'
 import type { Language, ProblemDetail } from '../api/types'
 
 const templates: Record<Language, string> = {
@@ -46,8 +47,8 @@ function SolveScreen() {
   const [lines, setLines] = useState<RunLine[]>([])
   const [running, setRunning] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [failure, setFailure] = useState<{ message: string; retryable: boolean } | null>(null)
-  const [loadError, setLoadError] = useState('')
+  const [failure, setFailure] = useState<{ message: Message; retryable: boolean } | null>(null)
+  const [loadError, setLoadError] = useState<Message | ''>('')
   const readonly = useSundayMode()
 
   const id = Number(problemId)
@@ -157,22 +158,24 @@ function SolveScreen() {
       // 예제를 읽을 때 첫 줄의 앞 공백이 지워지므로(#98) 비교할 때도 맨 앞 공백은 무시한다.
       const passed = compare && !crashed && stdout.trimStart() === normalizeOutput(example.output).trimStart()
       const next: RunLine[] = []
-      if (result.compileOutput) next.push({ tone: 'danger', text: `컴파일 메시지\n${result.compileOutput.trim()}` })
-      if (result.stderr) next.push({ tone: 'danger', text: `표준 에러\n${result.stderr.trim()}` })
-      if (result.status === 'CE') next.push({ tone: 'danger', text: '컴파일 에러' })
-      if (result.status === 'RE') next.push({ tone: 'danger', text: '런타임 에러 (메모리 초과일 수도 있어요)' })
-      if (result.status === 'TLE') next.push({ tone: 'danger', text: '시간 초과' })
-      if (compare) next.push({ tone: passed ? 'success' : 'danger', text: passed ? '✓ 예제 1 통과' : '✗ 예제 1 실패' })
+      if (result.compileOutput) next.push({ tone: 'danger', text: () => `${t('컴파일 메시지')}\n${result.compileOutput.trim()}` })
+      if (result.stderr) next.push({ tone: 'danger', text: () => `${t('표준 에러')}\n${result.stderr.trim()}` })
+      if (result.status === 'CE') next.push({ tone: 'danger', text: () => t('컴파일 에러') })
+      if (result.status === 'RE') next.push({ tone: 'danger', text: () => t('런타임 에러 (메모리 초과일 수도 있어요)') })
+      if (result.status === 'TLE') next.push({ tone: 'danger', text: () => t('시간 초과') })
+      if (compare) next.push({ tone: passed ? 'success' : 'danger', text: () => t(passed ? '✓ 예제 1 통과' : '✗ 예제 1 실패') })
       // 컴파일이 안 되면 실행한 적이 없으니 출력을 보여주지 않는다.
       if (result.status !== 'CE') {
-        if (compare) next.push({ tone: 'muted', text: `입력\n${example.input}` })
-        next.push({ tone: 'muted', text: `출력\n${stdout || '(없음)'}` })
-        if (compare && !passed) next.push({ tone: 'muted', text: `기대한 출력\n${example.output}` })
+        if (compare) next.push({ tone: 'muted', text: () => `${t('입력')}\n${example.input}` })
+        next.push({ tone: 'muted', text: () => `${t('출력')}\n${stdout || t('(없음)')}` })
+        if (compare && !passed) next.push({ tone: 'muted', text: () => `${t('기대한 출력')}\n${example.output}` })
       }
-      if (typeof result.timeMs === 'number') next.push({ tone: 'muted', text: `실행 시간 ${result.timeMs} ms` })
+      const ms = result.timeMs
+      if (typeof ms === 'number') next.push({ tone: 'muted', text: () => t('실행 시간 {ms} ms', { ms }) })
       setLines(next)
     } catch (cause) {
-      setLines([{ tone: 'danger', text: getApiErrorMessage(cause, '서버에 연결하지 못했어요. 잠시 후 다시 실행해 주세요.') }])
+      const message = getApiErrorMessage(cause, '서버에 연결하지 못했어요. 잠시 후 다시 실행해 주세요.')
+      setLines([{ tone: 'danger', text: () => t(message) }])
     } finally {
       setRunning(false)
     }
@@ -185,17 +188,17 @@ function SolveScreen() {
       return
     }
     setSubmitting(true)
-    setLines([{ tone: 'muted', text: '채점 서버에 코드를 보냈어요' }])
+    setLines([{ tone: 'muted', text: () => t('채점 서버에 코드를 보냈어요') }])
     try {
       const result = await submissionsApi.submit({ problemId: problem.problemId, language, code })
       if (draftKey) localStorage.removeItem(draftKey)
       setFailure(null)
-      setLines((previous) => [...previous, { tone: 'success', text: '채점을 마쳤어요' }])
+      setLines((previous) => [...previous, { tone: 'success', text: () => t('채점을 마쳤어요') }])
       navigate(`/submissions/${result.submissionId}`, { state: { passedCount: result.passedCount, totalCount: result.totalCount } })
     } catch (cause) {
       const retryable = isRetryableSubmitError(cause)
       const message = getApiErrorMessage(cause, retryable ? '채점 서버가 응답하지 않아요. 잠시 후 다시 시도해 주세요.' : '제출하지 못했어요.')
-      setLines((previous) => [...previous, { tone: 'danger', text: message }])
+      setLines((previous) => [...previous, { tone: 'danger', text: () => t(message) }])
       setFailure({ message, retryable })
     } finally {
       setSubmitting(false)
@@ -207,9 +210,9 @@ function SolveScreen() {
       <div className="min-h-screen bg-canvas">
         <AppHeader />
         <div className="mx-[20px] mt-[32px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card lg:mx-[60px] lg:mt-[40px]" role="status">
-          <span aria-hidden="true">💡</span> {loadError}
+          <span aria-hidden="true">💡</span> {t(loadError)}
           <Link to="/problems" className="ml-auto shrink-0 rounded-control bg-brand px-[16px] py-[9px] font-bold text-white">
-            문제 목록으로
+            {t('문제 목록으로')}
           </Link>
         </div>
       </div>
@@ -220,7 +223,7 @@ function SolveScreen() {
     return (
       <div className="min-h-screen bg-canvas">
         <AppHeader />
-        <p className="px-[20px] pt-[32px] lg:px-[60px] lg:pt-[40px] text-[15px] text-muted">문제를 불러오는 중이에요.</p>
+        <p className="px-[20px] pt-[32px] lg:px-[60px] lg:pt-[40px] text-[15px] text-muted">{t('문제를 불러오는 중이에요.')}</p>
       </div>
     )
   }
@@ -242,7 +245,7 @@ function SolveScreen() {
           <div className="flex flex-col gap-[24px]">
             {sections.map((section) => (
               <div key={section.title}>
-                <h2 className="text-[15px] font-bold text-ink">{section.title}</h2>
+                <h2 className="text-[15px] font-bold text-ink">{sectionLabel(section.title)}</h2>
                 {isExampleSection(section.title) ? (
                   <pre className="mt-[10px] overflow-x-auto rounded-control bg-pill px-[16px] py-[14px] font-mono text-[13px] leading-[1.7] text-ink">{section.body}</pre>
                 ) : (
@@ -250,7 +253,7 @@ function SolveScreen() {
                 )}
               </div>
             ))}
-            {sections.length === 0 && <p className="text-[14px] text-muted">문제 내용이 아직 없어요.</p>}
+            {sections.length === 0 && <p className="text-[14px] text-muted">{t('문제 내용이 아직 없어요.')}</p>}
           </div>
         </section>
 
@@ -266,7 +269,7 @@ function SolveScreen() {
           />
           <div className="flex shrink-0 flex-col lg:flex-row">
             <label className="flex flex-col gap-[6px] border-t border-white/8 bg-[#0f1624] px-[24px] py-[12px] lg:w-1/2">
-              <span className="font-mono text-[13px] text-[#8b97ad]">직접 입력</span>
+              <span className="font-mono text-[13px] text-[#8b97ad]">{t('직접 입력')}</span>
               <textarea
                 value={stdin}
                 onChange={(event) => {
@@ -282,15 +285,15 @@ function SolveScreen() {
           </div>
 
           <div className="flex min-h-[76px] shrink-0 flex-wrap items-center justify-end gap-[12px] border-t border-white/8 bg-[#111827] px-[16px] py-[12px] lg:px-[24px] lg:py-0">
-            {readonly && <p className="mr-auto text-[13px] text-[#f2c75c]">일요일에는 제출이 막혀 있어요. 월요일 0시에 다시 열려요.</p>}
-            {closed && !readonly && <p className="mr-auto text-[13px] text-[#f2c75c]">마감된 문제예요. 테스트 실행만 할 수 있어요.</p>}
+            {readonly && <p className="mr-auto text-[13px] text-[#f2c75c]">{t('일요일에는 제출이 막혀 있어요. 월요일 0시에 다시 열려요.')}</p>}
+            {closed && !readonly && <p className="mr-auto text-[13px] text-[#f2c75c]">{t('마감된 문제예요. 테스트 실행만 할 수 있어요.')}</p>}
             <button
               type="button"
               onClick={runTest}
               disabled={running || submitting || readonly}
               className="h-[44px] rounded-control border border-white/15 px-[22px] text-[14px] font-bold text-[#e5ebf5] disabled:opacity-50"
             >
-              {running ? '실행 중' : '테스트 실행'}
+              {running ? t('실행 중') : t('테스트 실행')}
             </button>
             <button
               type="button"
@@ -298,7 +301,7 @@ function SolveScreen() {
               disabled={submitting || readonly || closed || roundState === 'checking' || !code.trim()}
               className="h-[44px] rounded-control bg-brand px-[26px] text-[14px] font-bold text-white disabled:opacity-50"
             >
-              {submitting ? '제출 중' : readonly || closed ? '제출 잠김' : '제출하기'}
+              {submitting ? t('제출 중') : readonly || closed ? t('제출 잠김') : t('제출하기')}
             </button>
           </div>
         </div>
@@ -306,8 +309,8 @@ function SolveScreen() {
 
       {failure && (
         <JudgeFailDialog
-          title={failure.retryable ? '채점을 실행할 수 없어요' : '제출할 수 없어요'}
-          description={failure.message}
+          title={failure.retryable ? t('채점을 실행할 수 없어요') : t('제출할 수 없어요')}
+          description={t(failure.message)}
           retrying={submitting}
           onEdit={() => setFailure(null)}
           onRetry={failure.retryable ? submit : undefined}

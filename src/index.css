@@ -47,6 +47,11 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Noto Sans KR의 한자는 한국식 모양이라 일본어 글꼴을 먼저 쓴다. 글꼴은 i18n.ts에서 불러온다. */
+  html:lang(ja) {
+    --font-sans: Inter, 'Noto Sans JP', 'Noto Sans KR', system-ui, sans-serif;
+  }
+
   body {
     margin: 0;
     min-width: 320px;

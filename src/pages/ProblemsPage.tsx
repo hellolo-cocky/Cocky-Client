@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../api/client'
 import { problemsApi, submissionsApi } from '../api/services'
@@ -19,6 +19,8 @@ import { toLevel } from '../lib/problem'
 import { languageFilters, levelFilters, sortLabels, sortOptions, type LanguageFilter, type LevelFilter, type SortOption } from '../lib/problemFilters'
 import { rememberProblemList } from '../lib/problemListAddress'
 import { verdictLabel } from '../lib/verdict'
+import { t, type Message } from '../lib/i18n'
+import { formatDateTime } from '../lib/datetime'
 import type { ProblemListItem, SubmissionSummary } from '../api/types'
 
 type TabValue = 'recommended' | 'list' | 'recent'
@@ -88,7 +90,7 @@ export default function ProblemsPage() {
   const [solvedIds, setSolvedIds] = useState<Set<number>>(new Set())
   const [submissions, setSubmissions] = useState<SubmissionSummary[] | null>(null)
   const [keywordInput, setKeywordInput] = useState(keyword)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<Message | ''>('')
   const [loading, setLoading] = useState(true)
 
   const changeTab = (value: TabValue) => {
@@ -224,23 +226,21 @@ export default function ProblemsPage() {
     changeList({ keyword: '', level: '전체', language: '전체' })
   }
 
-  const emptyTitle = useMemo(() => {
-    const levelText = level === '전체' ? '' : `${level} `
-    return keyword ? `'${keyword}' ${levelText}문제가 없어요` : `${levelText}문제가 없어요`
-  }, [keyword, level])
+  const levelText = level === '전체' ? '' : `${level} `
+  const emptyTitle = keyword ? t("'{keyword}' {level}문제가 없어요", { keyword, level: levelText }) : t('{level}문제가 없어요', { level: levelText })
 
   return (
     <div className="pt-[8px]">
       <PageHeading
-        title="문제"
+        title={t('문제')}
         actions={
           tab === 'recommended' ? (
             <>
               <Button variant="outline" onClick={() => navigate('/retrospect')}>
-                피드백 보기
+                {t('피드백 보기')}
               </Button>
               <Button variant="outline" onClick={() => navigate('/ranking')}>
-                랭킹 보기
+                {t('랭킹 보기')}
               </Button>
             </>
           ) : undefined
@@ -251,7 +251,7 @@ export default function ProblemsPage() {
 
       {error && (
         <div className="mt-[20px] flex items-center gap-[10px] rounded-card bg-surface px-[20px] py-[16px] text-[14px] text-muted shadow-card" role="status">
-          <span aria-hidden="true">💡</span> {error}
+          <span aria-hidden="true">💡</span> {t(error)}
         </div>
       )}
 
@@ -261,7 +261,7 @@ export default function ProblemsPage() {
           {recommended?.map((problem) => (
             <ProblemListRow key={problem.id} problem={problem} open />
           ))}
-          {recommended?.length === 0 && !error && <EmptyResult title="추천할 문제가 아직 없어요" description="이번 회차가 열리면 추천 문제가 올라와요." />}
+          {recommended?.length === 0 && !error && <EmptyResult title={t('추천할 문제가 아직 없어요')} description={t('이번 회차가 열리면 추천 문제가 올라와요.')} />}
         </div>
       )}
 
@@ -284,7 +284,7 @@ export default function ProblemsPage() {
 
           {keyword && !loading && totalCount !== null && problems.length > 0 && (
             <p className="mt-[20px] text-[14px] font-bold text-ink">
-              '{keyword}' 검색 결과 {totalCount}개
+              {t("'{keyword}' 검색 결과 {count}개", { keyword, count: totalCount })}
             </p>
           )}
 
@@ -296,7 +296,7 @@ export default function ProblemsPage() {
 
           {!loading && problems.length === 0 && !error && (
             <div className="mt-[14px]">
-              <EmptyResult title={emptyTitle} description="검색어를 바꾸거나 필터를 풀어 보세요." actionLabel="필터 초기화" onAction={resetFilters} />
+              <EmptyResult title={emptyTitle} description={t('검색어를 바꾸거나 필터를 풀어 보세요.')} actionLabel={t('필터 초기화')} onAction={resetFilters} />
             </div>
           )}
 
@@ -306,7 +306,7 @@ export default function ProblemsPage() {
             </div>
           )}
 
-          <p className="sr-only">정렬 기준 {sortLabels[sort]}</p>
+          <p className="sr-only">{t('정렬 기준')} {t(sortLabels[sort])}</p>
         </>
       )}
 
@@ -317,18 +317,18 @@ export default function ProblemsPage() {
             <article key={submission.submissionId} className="flex min-h-[92px] w-full items-center gap-[12px] rounded-card bg-surface px-[18px] py-[12px] shadow-card sm:gap-0 sm:px-[28px]">
               <div className="min-w-0 flex-1">
                 <h3 className="truncate text-[17px] font-bold text-ink">
-                  {submission.problemId}번 {submission.problemTitle}
+                  {t('{id}번 {title}', { id: submission.problemId, title: submission.problemTitle })}
                 </h3>
                 <div className="mt-[8px] flex flex-wrap items-center gap-[6px]">
                   <Pill tone="brand">{languageLabel(submission.language)}</Pill>
-                  <span className="text-[12px] text-subtle">{new Date(submission.submittedAt).toLocaleString('ko-KR')}</span>
+                  <span className="text-[12px] text-subtle">{formatDateTime(submission.submittedAt)}</span>
                 </div>
               </div>
 
               <LevelLabel level={toLevel(submission.difficulty)} className="shrink-0 text-center sm:w-[120px]" />
 
               <div className="hidden w-[120px] shrink-0 lg:block">
-                <span className="block text-[12px] font-medium text-subtle">결과</span>
+                <span className="block text-[12px] font-medium text-subtle">{t('결과')}</span>
                 <strong className="text-[17px] font-bold text-ink">{verdictLabel(submission.verdict)}</strong>
               </div>
 
@@ -337,18 +337,18 @@ export default function ProblemsPage() {
                   to={`/submissions/${submission.submissionId}`}
                   className="h-[34px] w-[84px] rounded-control border border-line text-center text-[14px] leading-[32px] font-bold text-ink sm:h-[38px] sm:leading-[36px]"
                 >
-                  결과 보기
+                  {t('결과 보기')}
                 </Link>
                 <Link
                   to={`/problems/${submission.problemId}`}
                   className="h-[34px] w-[84px] rounded-control bg-brand text-center text-[14px] leading-[34px] font-bold text-white sm:h-[38px] sm:w-[72px] sm:leading-[38px]"
                 >
-                  다시
+                  {t('다시')}
                 </Link>
               </div>
             </article>
           ))}
-          {submissions?.length === 0 && !error && <EmptyResult title="아직 제출한 문제가 없어요" description="추천 문제부터 하나씩 풀어 보세요." />}
+          {submissions?.length === 0 && !error && <EmptyResult title={t('아직 제출한 문제가 없어요')} description={t('추천 문제부터 하나씩 풀어 보세요.')} />}
         </div>
       )}
     </div>

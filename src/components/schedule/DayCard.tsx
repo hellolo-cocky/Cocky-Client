@@ -1,8 +1,9 @@
 import clsx from 'clsx'
 import Skeleton from '../ui/Skeleton'
 import { formatMonthDay, type DayStatus, type ScheduleDay } from '../../lib/schedule'
+import { t, type Message } from '../../lib/i18n'
 
-const statusLabel: Record<DayStatus, string> = {
+const statusLabel: Record<DayStatus, Message> = {
   running: '진행 중',
   closed: '마감',
   upcoming: '예정',
@@ -37,7 +38,7 @@ export default function DayCard({ day, failed, solvedCount }: DayCardProps) {
         day.isToday && failed && 'border-2 border-danger',
       )}
     >
-      <h3 className="text-[15px] leading-[17px] font-bold text-ink">{day.name}</h3>
+      <h3 className="text-[15px] leading-[17px] font-bold text-ink">{t(day.name)}</h3>
       <p className="mt-[5px] text-[13px] leading-[16px] text-subtle">{formatMonthDay(day.date)}</p>
 
       <span
@@ -51,11 +52,11 @@ export default function DayCard({ day, failed, solvedCount }: DayCardProps) {
       </span>
 
       <div className="mt-[14px] h-[18px] text-[15px] leading-[18px] font-bold text-ink">
-        {day.kind === 'rest' ? '문제 없음' : showSolved && (solvedCount === undefined ? <Skeleton className="h-full w-[72px]" /> : solvedCount === null ? '—' : `${solvedCount}문제 해결`)}
+        {day.kind === 'rest' ? t('문제 없음') : showSolved && (solvedCount === undefined ? <Skeleton className="h-full w-[72px]" /> : solvedCount === null ? '—' : t('{count}문제 해결', { count: solvedCount }))}
       </div>
 
       <span className={clsx('mt-[14px] inline-flex rounded-full px-[10px] py-[4px] text-[12px] leading-[15px] font-bold', failed && day.isToday ? 'bg-danger-soft text-danger' : statusClass[day.status])}>
-        {failed && day.isToday ? '생성 실패' : statusLabel[day.status]}
+        {failed && day.isToday ? t('생성 실패') : t(statusLabel[day.status])}
       </span>
     </article>
   )

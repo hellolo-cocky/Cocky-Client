@@ -4,6 +4,7 @@ import { getApiErrorMessage } from '../api/client'
 import { authApi } from '../api/services'
 import { useAuth } from '../auth/useAuth'
 import { readReturnPath, saveReturnPath } from '../lib/returnPath'
+import { t, type Message } from '../lib/i18n'
 
 const OAUTH_STATE_KEY = 'cocky.datagsm.oauthState'
 
@@ -11,7 +12,7 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const { refresh, isAuthenticated } = useAuth()
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<Message | null>(null)
   const [busy, setBusy] = useState(false)
 
   const oauthHandledRef = useRef(false)
@@ -39,7 +40,8 @@ export default function LoginPage() {
     if (!code) {
       const oauthError = params.get('error')
       if (oauthError) {
-        setError(params.get('error_description') || 'DataGSM 인증을 완료하지 못했어요.')
+        // DataGSM이 보낸 설명은 사전에 없어서 받은 그대로 나온다.
+        setError((params.get('error_description') as Message | null) || 'DataGSM 인증을 완료하지 못했어요.')
         window.history.replaceState({}, '', '/login')
       }
       return
@@ -111,7 +113,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <p className="text-[13px] text-white/30">GSM 학생을 위한 코딩 연습장</p>
+        <p className="text-[13px] text-white/30">{t('GSM 학생을 위한 코딩 연습장')}</p>
       </section>
 
       {/* 오른쪽: 로그인 영역 */}
@@ -119,11 +121,11 @@ export default function LoginPage() {
         <div className="flex w-full max-w-[380px] flex-col items-center">
           <img src="/images/cocky-logo.webp" alt="" className="size-[64px] rounded-[16px] object-cover shadow-sm" />
           <h1 className="mt-[20px] text-[28px] font-extrabold tracking-tight text-ink">Cocky</h1>
-          <p className="mt-[6px] text-[14px] text-muted lg:hidden">GSM 학생을 위한 코딩 연습장</p>
+          <p className="mt-[6px] text-[14px] text-muted lg:hidden">{t('GSM 학생을 위한 코딩 연습장')}</p>
 
           {error && (
             <div className="mt-[24px] w-full rounded-[10px] bg-danger-soft px-[16px] py-[12px] text-[13px] text-danger" role="alert">
-              {error}
+              {t(error)}
             </div>
           )}
 
@@ -133,7 +135,7 @@ export default function LoginPage() {
             disabled={busy}
             className="mt-[40px] h-[48px] w-full rounded-[10px] bg-ink text-[14px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
           >
-            {busy ? '로그인 중...' : 'DataGSM으로 로그인'}
+            {busy ? t('로그인 중...') : t('DataGSM으로 로그인')}
           </button>
         </div>
       </section>

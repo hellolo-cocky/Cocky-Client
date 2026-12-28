@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { t } from '../../lib/i18n'
 
 type JudgeFailDialogProps = {
   title: string
@@ -32,7 +33,7 @@ export default function JudgeFailDialog({ title, description, onEdit, onRetry, r
 
         <div className="mt-[26px] flex gap-[12px]">
           <button ref={onRetry ? undefined : mainRef} type="button" onClick={onEdit} className="h-[46px] flex-1 rounded-control border border-line bg-surface text-[15px] font-bold text-ink">
-            코드 수정
+            {t('코드 수정')}
           </button>
           {onRetry && (
             <button
@@ -42,7 +43,7 @@ export default function JudgeFailDialog({ title, description, onEdit, onRetry, r
               disabled={retrying}
               className="h-[46px] flex-1 rounded-control bg-brand text-[15px] font-bold text-white disabled:opacity-60"
             >
-              {retrying ? '제출 중' : '다시 제출'}
+              {retrying ? t('제출 중') : t('다시 제출')}
             </button>
           )}
         </div>

@@ -1,3 +1,13 @@
+import { locale } from './i18n'
+
+export function formatDateTime(value: string) {
+  return new Date(value).toLocaleString(locale())
+}
+
+export function formatDate(value: string) {
+  return new Date(value).toLocaleDateString(locale())
+}
+
 function pad(value: number, length = 2) {
   return String(value).padStart(length, '0')
 }

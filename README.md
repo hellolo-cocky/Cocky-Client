@@ -11,6 +11,12 @@ npm run dev
 
 Vite 개발 서버는 `/api` 요청을 Cocky API로 프록시합니다. DataGSM 로그인을 사용하려면 `.env.example`을 `.env.local`로 복사한 뒤 `VITE_DATAGSM_CLIENT_ID`를 입력하고, `VITE_DATAGSM_REDIRECT_URI`가 서버의 `DATAGSM_REDIRECT_URI` 및 DataGSM 앱 등록값과 일치하도록 설정합니다. Client Secret은 프론트엔드에 두지 않습니다.
 
+## 한국어·일본어 화면
+
+브라우저 언어가 일본어이면 일본어로, 아니면 한국어로 보입니다.
+
+화면 문구는 `t('문제 목록')`처럼 한국어를 그대로 적고, 일본어는 `src/lib/ja.ts`에 추가합니다. 사전에 없는 문구를 쓰면 타입 오류가 납니다. 문제 본문, 태그, AI 피드백처럼 서버가 보내는 내용은 번역하지 않습니다.
+
 ## API 연결
 
 브라우저 API 주소는 `VITE_API_BASE_URL`로 설정합니다. 기본 운영 주소는 `https://cocky-api.https.gsmsv.site/api/v1`이며, 개발 환경은 Vite 프록시를 사용합니다.

@@ -1,4 +1,6 @@
-const labels = ['월', '화', '수', '목', '금', '토', '일']
+import type { Message } from './i18n'
+
+const labels: Message[] = ['월', '화', '수', '목', '금', '토', '일']
 
 function startOfWeek(today: Date) {
   const base = new Date(today.getFullYear(), today.getMonth(), today.getDate())
