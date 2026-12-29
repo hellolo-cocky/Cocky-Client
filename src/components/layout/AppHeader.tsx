@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import { learningApi } from '../../api/services'
-import { departmentLabel } from '../../lib/department'
+import { affiliationLabel } from '../../lib/department'
 import LanguageToggle from '../ui/LanguageToggle'
 import { t, type Message } from '../../lib/i18n'
 
@@ -97,7 +97,7 @@ export default function AppHeader() {
                   <div className="px-[12px] py-[8px]">
                     <p className="text-[13px] font-semibold text-ink">{user.name}</p>
                     <p className="mt-[2px] text-[12px] text-muted">
-                      {t('{grade}학년 {classNo}반', { grade: user.grade, classNo: user.classNo })} · {departmentLabel(user.department)}
+                      {affiliationLabel(user)}
                     </p>
                   </div>
                   <div className="my-[4px] h-px bg-line" />
