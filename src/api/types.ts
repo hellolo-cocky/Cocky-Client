@@ -120,9 +120,10 @@ export type UserMe = {
   email: string
   name: string
   department: string
-  grade: number
-  classNo: number
-  number: number
+  /** 학년·반·번호는 선생님이면 null이다. */
+  grade: number | null
+  classNo: number | null
+  number: number | null
   role: string
   isAnonymousDefault: boolean
   anonymousNickname?: string | null
